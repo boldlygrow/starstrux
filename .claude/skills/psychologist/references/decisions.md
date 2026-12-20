@@ -14,6 +14,25 @@ Write entries in a Starstrux checkout, never in a product's `vendor/` copy
 
 ## Verdicts
 
+### 2026-12-20 · SiloStack · security settings · what a setting's nested card holds
+- Asked: each of SiloStack's security settings had a nested card with
+  text on its left. In the person's words: "On security settings, use a
+  badge to indicate state, then just have an action button. The left text
+  in that nested card isn't needed."
+- Chose: the nested card shows only the setting's state, as a badge, and
+  its action button. Relayed by SiloStack's session.
+- Lesson: inside a setting's nested card, only the state and the action
+  earn their place.
+- Principle: candidate, "a settings row shows its state and its action,
+  nothing else".
+
+### 2026-12-20 · SiloStack · consent page · how its permissions are grouped
+- Chose: the consent page groups the permissions it asks for under an
+  uppercase label (an eyebrow) per category, rather than one long list.
+  Relayed by SiloStack's session without a rendered comparison.
+- Lesson: a long list someone has to approve is read by category; the
+  eyebrow names each one.
+
 ### 2026-12-20 · SiloStack · every card header · where a card's state and facts go
 - Asked: with the "…" menu holding the header's right side (0.2.3),
   SiloStack had put state badges inside card titles, at the title's size,
