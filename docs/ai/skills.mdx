@@ -1,0 +1,73 @@
+---
+title: "Skills"
+description: "The fifteen agent skills that ship with Starstrux: what each one is for, and when an agent should read it."
+icon: "book-marked"
+---
+
+Each skill is a folder with a `SKILL.md` (and sometimes references and
+scripts) in `vendor/boldlygrow/starstrux/.claude/skills/`. They're written for
+any product built on Starstrux: a product keeps no copies of its own, so it
+gets every improvement with the package.
+
+## Design and build
+
+| Skill | Read it for |
+|---|---|
+| `design-language` | Any visual decision: colour, size, weight, radius, icons, spacing, "make this look better". The point of view every other skill follows |
+| `blade-page-composition` | Building or arranging a page from `<x-strux::*>`: the page shell, the component-first rule, layout, spacing, Filament tables |
+| `component-design` | A new component, variant, prop or slot: the reuse ladder (use, compose, extend, then build), a spec, and the recipe book of exact class strings |
+| `blade-components` | A component's file mechanics: folders, docblocks, `$attributes`, and interactive components on Alpine (WAI-ARIA patterns, Livewire morphs, the top layer), Alpine under the CSP |
+| `redesign-page` | Bringing an existing page up to the current design |
+| `shadcnblocks-port` | Porting a shadcnblocks or shadcn/ui block into Starstrux components |
+| `brand-theme` | A product's or a tenant's colours, a theme file, or why a recoloured theme fails contrast |
+| `ui-copy` | Any user-facing string: buttons, errors, empty states, toasts, help text |
+
+## Review and decide
+
+| Skill | Read it for |
+|---|---|
+| `design-review` | Reviewing a page, component, pull request or screenshot: the lint, both modes, axe, a checklist, and findings ranked Blocker, Should Fix and Nit |
+| `psychologist` | Deciding what a page is for and what earns its place on it, then writing the page's brief |
+| `optometrist` | Tuning a page's spacing, sizes and proportions by rendering two to four variants side by side and asking which is right |
+
+<Note>
+  `psychologist` and `optometrist` put each choice to a person as rendered
+  options, never as text alone, and record the decision in a ledger, so the
+  next page starts from it. They need a way to render pages: a running app,
+  or a browser the agent can drive.
+</Note>
+
+## Ship
+
+| Skill | Read it for |
+|---|---|
+| `commit-message` | Commit messages and pull request descriptions: a changelog part for the developers who use the code, then a technical part |
+| `pr` | Taking one change to a pull request that's ready for review |
+| `pr-stack` | Landing a big change as a sequence of small pull requests, with a merge order |
+| `changelog` | The next release's changelog entry and version |
+
+The shipping skills follow the repository's own `CONTRIBUTING.md`, so they
+work in your product as they do in Starstrux.
+
+## How a skill is used
+
+<Steps>
+  <Step title="The agent picks the skill for the task">
+    Your `CLAUDE.md` or `AGENTS.md` maps tasks to skills (see
+    [Build with AI agents](/ai/overview#point-your-agent-at-the-skills)).
+    Agents that load skills from a folder can read them in place.
+  </Step>
+  <Step title="It reads the skill, then its references">
+    A skill's `SKILL.md` holds the rules and the procedure; its
+    `references/` hold the detail (every token's value, the recipe book, the
+    component catalog), read when the task needs them.
+  </Step>
+  <Step title="It runs the skill's scripts">
+    The design lint, the token table and the ramp generator are scripts in
+    the skills' `scripts/` folders.
+  </Step>
+  <Step title="It checks its work">
+    `design-review` is the last step after building or changing anything a
+    person sees.
+  </Step>
+</Steps>

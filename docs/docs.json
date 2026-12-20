@@ -1,0 +1,88 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "maple",
+  "name": "Starstrux",
+  "description": "Blade components for Laravel apps, built on design tokens, with light and dark mode both first-class.",
+  "colors": {
+    "primary": "#B002ED",
+    "light": "#CD60FF",
+    "dark": "#9500C8"
+  },
+  "fonts": {
+    "heading": { "family": "Geist", "weight": 600 },
+    "body": { "family": "Inter" }
+  },
+  "appearance": { "default": "system" },
+  "icons": { "library": "lucide" },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "icon": "book-open",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["index", "quickstart", "installation"]
+          },
+          {
+            "group": "Design",
+            "pages": ["design/principles", "design/tokens", "design/writing", "design/accessibility"]
+          },
+          {
+            "group": "Theming",
+            "pages": ["theming/accents", "theming/custom-themes"]
+          },
+          {
+            "group": "Page Patterns",
+            "pages": [
+              "patterns/app-shell",
+              "patterns/page-header",
+              "patterns/forms",
+              "patterns/cards",
+              "patterns/buttons",
+              "patterns/lists"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": ["integrations/livewire-and-csp", "integrations/filament"]
+          },
+          {
+            "group": "AI Agents",
+            "pages": ["ai/overview", "ai/skills", "ai/prompts"]
+          },
+          {
+            "group": "Contributing",
+            "pages": ["contributing/index", "contributing/architecture"]
+          }
+        ]
+      },
+      { "$ref": "./components/tab.json" }
+    ]
+  },
+  "navbar": {
+    "links": [
+      { "label": "Changelog", "href": "https://github.com/boldlygrow/starstrux/blob/main/CHANGELOG.md" }
+    ],
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/boldlygrow/starstrux"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/boldlygrow/starstrux"
+    }
+  },
+  "contextual": {
+    "options": ["copy", "view", "claude", "chatgpt", "cursor", "vscode", "mcp"]
+  },
+  "markdown": {
+    "instructions": [
+      "Starstrux is a Laravel Blade component library: components are used as <x-strux::name>, with props in kebab-case as attributes.",
+      "Each component's docblock, at the top of resources/views/components/<name>/index.blade.php in the package (vendor/boldlygrow/starstrux in an app), is the source of truth for its props and slots.",
+      "Pages are composed from components. Colours come from role tokens (bg-base, text-subtle, border-control), never raw palette classes such as text-gray-500, and pages never use dark: variants.",
+      "Starstrux ships agent skills in vendor/boldlygrow/starstrux/.claude/skills/. Read design-language before any visual decision and blade-page-composition before building a page."
+    ]
+  }
+}

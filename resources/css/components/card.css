@@ -1,0 +1,54 @@
+/* =========================================================================
+   Card title + description defaults
+
+   <x-strux::card.title> and <x-strux::card.description> need defaults that
+   (a) beat the h1–h6 defaults in the base layer, whatever heading tag `as`
+   picks, and (b) lose to any utility a caller puts on them (class="text-2xl").
+
+   Utilities can't do both: two same-property utilities are ordered by name,
+   not by where they appear, so a built-in `text-xl` would beat a caller's
+   `text-2xl`. The components layer sits between base and utilities, which is
+   exactly the precedence needed.
+
+   Scale: title 20px at 600 on a 24px line (text-title, in Geist), in every
+   card size; description 13px on a 20px line (text-sm), regular (400), in
+   text-subtle, which is what makes it read as secondary.
+   ========================================================================= */
+
+@layer components {
+    [data-slot="card-title"] {
+        font-family: var(--font-heading);
+        font-size: var(--text-title);
+        line-height: var(--text-title--line-height);
+        font-weight: var(--text-title--font-weight);
+        color: var(--foreground);
+    }
+
+    [data-slot="card-description"] {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        font-weight: var(--font-weight-normal);
+        color: var(--text-subtle);    /* 8.3:1 light, 8.5:1 dark on the card */
+    }
+}
+
+/* =========================================================================
+   Compatibility: content placed straight in a card
+
+   Cards used to carry their own p-5, so content put directly inside one,
+   without a <x-strux::card.header>, .body or .footer, sat at the card's inset.
+   Sections own the side padding now, so that content would touch the edges.
+   This keeps the inset for those cards. It's a margin, so a child's own
+   padding still applies, and it has no specificity, so any class on the child
+   wins. New markup should wrap content in <x-strux::card.body>.
+   ========================================================================= */
+
+@layer components {
+    :where([data-slot="card"]) > :where(:not([data-slot], script, style, template)) {
+        margin-inline: 1.5rem;        /* px-6, the sections' side padding */
+    }
+
+    :where([data-slot="card"][data-size="sm"]) > :where(:not([data-slot], script, style, template)) {
+        margin-inline: 1rem;          /* px-4 */
+    }
+}

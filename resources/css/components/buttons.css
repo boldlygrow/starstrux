@@ -1,0 +1,744 @@
+/* =========================================================================
+   Buttons — port of design-system/colors_and_type.css .btn family.
+   Source of truth: /design-system/preview/components-buttons.html
+                    /design-system/colors_and_type.css
+
+   Each variant is a complete recipe: gradient fill via padding-box +
+   matching darker gradient via border-box (cannot be expressed in
+   Tailwind utilities), inset white highlight, colored glow shadow.
+   Hover deepens the fill half a shade and strengthens the glow.
+   Disabled is universal (matches :disabled, [disabled], [aria-disabled]).
+   ========================================================================= */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    /* Center text + icons inside the button. Inline-flex buttons size to
+       content so this is a no-op in the default case; it kicks in when a
+       parent (flex column, grid track, etc.) stretches the button to a
+       fixed width — without it, text and icons stick to the left edge. */
+    justify-content: center;
+    gap: 8px;
+    /* 38px tall (the table search's height), with the 6px control radius.
+       sm is 32px, lg 44px. The heights are fixed (below), so a 20px icon or
+       a 13px label never changes them. */
+    padding: 11px 16px;
+    border-radius: 6px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1;
+    /* Button labels never wrap — a button that breaks mid-phrase reads as
+       broken UI, and the tall second line throws off any flex/grid row it
+       sits in. Use `btn-block` (full-width) for long labels instead. */
+    white-space: nowrap;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #f5f7fb;
+    cursor: pointer;
+    /* Animate only properties that don't re-rasterize text. Animating
+       `background` between layered images causes glyph blur. */
+    transition:
+        box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    /* Pin text to the GPU layer so glyph cache survives bg swap */
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+/* Filament button base: our metrics and type, but NOT `display` — Filament
+   shows and hides its buttons responsively (e.g. the mobile-only pagination
+   "Next"), and an unlayered display here would beat that. */
+.fi-btn {
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 6px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    box-shadow: none;
+    transition:
+        box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fi-btn .fi-icon {
+    width: 1rem;
+    height: 1rem;
+    color: inherit;
+}
+
+/* Filament: its action buttons are generated in PHP as `.fi-btn` with
+   `.fi-color-{name}` and `.fi-outlined`, so they can't take our classes.
+   Each recipe below also lists the Filament selector it stands for, so there
+   is one source of truth: primary→primary, gray (or none)→secondary,
+   info→tertiary, success/warning/danger→the same, and outlined
+   primary/gray/info→the outline variants. Inside tables and dropdowns every
+   Filament button uses the small size (compact). */
+
+/* ----- Sizes ----- */
+.btn-sm,
+.fi-btn.fi-size-xs,
+.fi-btn.fi-size-sm,
+.fi-ta .fi-btn,
+.fi-dropdown-panel .fi-btn {
+    padding: 8px 12px; /* 32px tall */
+    font-size: var(--text-sm);
+    border-radius: 6px;
+}
+.btn-lg,
+.fi-btn.fi-size-lg,
+.fi-btn.fi-size-xl {
+    padding: 13px 20px; /* 44px tall */
+    font-size: var(--text-base);
+}
+
+/* Fixed heights for <x-strux::button>. Height used to come from padding
+   plus content, so a button with a 20px icon was 44px next to a 38px one
+   without (Skip for Now beside Install Now). Filament's own buttons keep
+   their per-context padding. */
+.btn {
+    height: 38px;
+    padding-block: 0;
+}
+.btn.btn-sm {
+    height: 32px;
+    padding-block: 0;
+}
+.btn.btn-lg {
+    height: 44px;
+    padding-block: 0;
+}
+
+/* ----- Modifiers ----- */
+.btn-block {
+    width: 100%;
+    justify-content: center;
+}
+.btn-pill {
+    border-radius: 999px;
+}
+.btn-mono {
+    font-family: var(--font-mono);
+    letter-spacing: -0.05em;
+    gap: 12px;
+}
+
+/* Icon-only — square button, no text */
+.btn-icon-only {
+    padding: 0;
+    width: 38px;
+    height: 38px;
+    /* Hold the square in flex rows. Without this, a greedy sibling (e.g. a
+       `w-full` field next to the button in a nav) shrinks the button below
+       38px and the glyph gets compressed. */
+    flex-shrink: 0;
+    justify-content: center;
+    border-radius: 6px;
+}
+.btn-icon-only.btn-sm {
+    width: 32px;
+    height: 32px;
+}
+.btn-icon-only.btn-lg {
+    width: 44px;
+    height: 44px;
+}
+
+/* ----- One size per row -----
+   Two buttons side by side are the same size. A container that holds a row
+   of buttons says so with `data-button-size`:
+   - `auto` grows its smaller buttons to its largest one: a button group, a
+     card or modal footer, a form's actions. It never shrinks a button.
+   - `sm`, `md` or `lg` sizes every button in it, where the design sets the
+     size: a card header's actions are sm, the page header's md.
+   The `auto` rules sit inside :where(), so they weigh no more than the fixed
+   sizes, which come after them and win in a container inside another. All of
+   them come after the size and icon-only rules above, which they override. */
+:where([data-button-size="auto"]:has(.btn:not(.btn-sm, .btn-lg))) .btn.btn-sm {
+    height: 38px;
+    padding-inline: 16px;
+}
+:where([data-button-size="auto"]:has(.btn:not(.btn-sm, .btn-lg))) .btn-icon-only.btn-sm {
+    width: 38px;
+    padding: 0;
+}
+:where([data-button-size="auto"]:has(.btn-lg)) .btn:not(.btn-lg) {
+    height: 44px;
+    padding-inline: 20px;
+    font-size: var(--text-base);
+}
+:where([data-button-size="auto"]:has(.btn-lg)) .btn-icon-only:not(.btn-lg) {
+    width: 44px;
+    padding: 0;
+}
+[data-button-size="sm"] .btn {
+    height: 32px;
+    padding-inline: 12px;
+    font-size: var(--text-sm);
+}
+[data-button-size="md"] .btn {
+    height: 38px;
+    padding-inline: 16px;
+    font-size: var(--text-sm);
+}
+[data-button-size="lg"] .btn {
+    height: 44px;
+    padding-inline: 20px;
+    font-size: var(--text-base);
+}
+[data-button-size="sm"] .btn-icon-only {
+    width: 32px;
+    padding: 0;
+}
+[data-button-size="md"] .btn-icon-only {
+    width: 38px;
+    padding: 0;
+}
+[data-button-size="lg"] .btn-icon-only {
+    width: 44px;
+    padding: 0;
+}
+
+/* ----- Soft: a status as a button, in its badge's colours -----
+   `{tone}-soft` (success, warning, danger, info, neutral): the soft badge's
+   tint, edge and text, for a state that has somewhere to go (Not Verified
+   opens the verify step, Paused opens Resume). Not a filled button. Text on
+   the tint: green, yellow and sky 800 on their 100 (light), 500/400 on a
+   10% tint (dark), the same pairs the badges pass 4.5:1 with. */
+.btn-success-soft,
+.btn-warning-soft,
+.btn-danger-soft,
+.btn-info-soft,
+.btn-neutral-soft {
+    background: var(--btn-soft-fill);
+    color: var(--btn-soft-text);
+    border: 1px solid var(--btn-soft-edge);
+    box-shadow: none;
+}
+.btn-success-soft:hover,
+.btn-warning-soft:hover,
+.btn-danger-soft:hover,
+.btn-info-soft:hover,
+.btn-neutral-soft:hover {
+    background: var(--btn-soft-fill-hover);
+}
+.btn-success-soft {
+    --btn-soft-fill: var(--color-green-100);
+    --btn-soft-fill-hover: var(--color-green-200);
+    --btn-soft-text: var(--color-green-800);
+    --btn-soft-edge: var(--color-green-500);
+}
+.btn-warning-soft {
+    --btn-soft-fill: var(--color-yellow-100);
+    --btn-soft-fill-hover: var(--color-yellow-200);
+    --btn-soft-text: var(--color-yellow-800);
+    --btn-soft-edge: var(--color-yellow-500);
+}
+.btn-danger-soft {
+    --btn-soft-fill: color-mix(in oklab, var(--destructive) 10%, transparent);
+    --btn-soft-fill-hover: color-mix(in oklab, var(--destructive) 16%, transparent);
+    --btn-soft-text: var(--destructive);
+    --btn-soft-edge: var(--destructive);
+}
+.btn-info-soft {
+    --btn-soft-fill: var(--color-sky-100);
+    --btn-soft-fill-hover: var(--color-sky-200);
+    --btn-soft-text: var(--color-sky-800);
+    --btn-soft-edge: var(--color-sky-500);
+}
+.btn-neutral-soft {
+    --btn-soft-fill: var(--bg-muted);
+    --btn-soft-fill-hover: color-mix(in oklab, var(--color-ink) 10%, transparent);
+    --btn-soft-text: var(--text-default);
+    --btn-soft-edge: var(--border-base);
+}
+.dark .btn-success-soft {
+    --btn-soft-fill: color-mix(in oklab, var(--color-green-500) 10%, transparent);
+    --btn-soft-fill-hover: color-mix(in oklab, var(--color-green-500) 18%, transparent);
+    --btn-soft-text: var(--color-green-500);
+}
+.dark .btn-warning-soft {
+    --btn-soft-fill: color-mix(in oklab, var(--color-yellow-500) 10%, transparent);
+    --btn-soft-fill-hover: color-mix(in oklab, var(--color-yellow-500) 18%, transparent);
+    --btn-soft-text: var(--color-yellow-500);
+}
+.dark .btn-info-soft {
+    --btn-soft-fill: color-mix(in oklab, var(--color-sky-500) 10%, transparent);
+    --btn-soft-fill-hover: color-mix(in oklab, var(--color-sky-500) 18%, transparent);
+    --btn-soft-text: var(--color-sky-400);
+}
+.dark .btn-neutral-soft {
+    --btn-soft-fill-hover: color-mix(in oklab, var(--color-white) 10%, transparent);
+}
+
+/* ----- Focus visible (keyboard) ----- */
+/* 2px accent, the same focus colour as form fields (5.2:1 light, 5.9:1
+   dark). It was blue at 60%, which read as a different system. */
+.btn:focus-visible,
+.fi-btn:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+/* =========================================================================
+   Variants
+   ========================================================================= */
+
+/* PRIMARY — accent gradient. Everyday CTA.
+   Runs from a bright accent to a deeper one. Each stop is as light as it
+   can be while the white label stays at least 4.5:1 under every glyph, at
+   any button width, at rest and on hover (worst case measured: 4.59:1
+   light, 4.6:1 dark). Steps between the named ones are mixed in OKLab:
+   light ~555 → ~675, dark 550 → ~775. Hover moves both stops half a
+   shade deeper (+50), so contrast only goes up; the same rule applies to
+   tertiary, success, warning and danger. Border runs one shade deeper
+   than the fill. */
+.btn-primary,
+.fi-btn.fi-color-primary:not(.fi-outlined) {
+    --btn-from: color-mix(in oklab, var(--color-accent-550) 90.0%, var(--color-accent-600));
+    --btn-from-hover: color-mix(in oklab, var(--color-accent-600) 95.0%, var(--color-accent-700));
+    --btn-to: color-mix(in oklab, var(--color-accent-600) 25.0%, var(--color-accent-700));
+    --btn-to-hover: color-mix(in oklab, var(--color-accent-700) 75.0%, var(--color-accent-800));
+    --btn-edge-from: color-mix(in oklab, var(--color-accent-600) 25.0%, var(--color-accent-700));
+    --btn-edge-to: color-mix(in oklab, var(--color-accent-700) 25.0%, var(--color-accent-800));
+    background:
+        linear-gradient(135deg, var(--btn-from) 0%, var(--btn-to) 100%) padding-box,
+        linear-gradient(135deg, var(--btn-edge-from) 0%, var(--btn-edge-to) 100%) border-box;
+    color: var(--text-on-accent); /* white, or dark on a light dark-mode fill (gray) */
+    border: 1px solid transparent;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 1px 2px rgba(0, 0, 0, 0.22),
+        0 4px 12px color-mix(in srgb, var(--color-accent-500) 20%, transparent); /* the accent-500 glow */
+}
+.btn-primary:hover,
+.fi-btn.fi-color-primary:not(.fi-outlined):hover {
+    background:
+        linear-gradient(135deg, var(--btn-from-hover) 0%, var(--btn-to-hover) 100%) padding-box,
+        linear-gradient(135deg, var(--btn-edge-from) 0%, var(--btn-edge-to) 100%) border-box;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 1px 2px rgba(0, 0, 0, 0.22),
+        0 5px 15px color-mix(in srgb, var(--color-accent-500) 36%, transparent);
+}
+.dark .btn-primary,
+.dark .fi-btn.fi-color-primary:not(.fi-outlined) {
+    --btn-from: var(--color-accent-550);
+    --btn-from-hover: var(--color-accent-600);
+    --btn-to: color-mix(in oklab, var(--color-accent-700) 25.0%, var(--color-accent-800));
+    --btn-to-hover: color-mix(in oklab, var(--color-accent-800) 75.0%, var(--color-accent-900));
+    --btn-edge-from: color-mix(in oklab, var(--color-accent-700) 25.0%, var(--color-accent-800));
+    --btn-edge-to: color-mix(in oklab, var(--color-accent-900) 50.0%, var(--color-accent-950));
+}
+
+/* SECONDARY — bordered surface, quiet companion to primary.
+   Light mode: white surface, slate border, dark text, soft slate glow on hover.
+   Dark mode override below.
+
+   Layer stack at top (in order from outside to inside):
+     1. Border (slate / blue-tinted) — structural edge
+     2. Inset white highlight — lit rim from above
+     3. Bg gradient overlay (subtle dark/blue tint)
+   The bg gradient is kept subtle so it doesn't compete with the highlight;
+   the highlight alpha is tuned to clearly read as a lit edge distinct from
+   the border. */
+.btn-secondary,
+.fi-btn:not(.fi-color):not(.fi-outlined), .fi-btn.fi-color-gray:not(.fi-outlined),
+.fi-ta-header-toolbar .fi-icon-btn,
+.fi-ta-cell .fi-ta-actions .fi-dropdown-trigger .fi-icon-btn {
+    background:
+        linear-gradient(180deg, rgba(15, 23, 42, 0.01) 0%, rgba(15, 23, 42, 0) 100%),
+        #ffffff;
+    border-color: var(--color-ink-150); /* the hairline's strength (ink 13%), solid */
+    color: var(--color-ink);
+    /* Non-hover skips the inset highlight (kept on :hover) so the top and
+       bottom edges read symmetrically as a single bordered surface. The
+       lit-rim treatment was reading as a doubled border at this resting
+       contrast — restored as a deliberate state change on hover. */
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.btn-secondary:hover,
+.fi-btn:not(.fi-color):not(.fi-outlined):hover, .fi-btn.fi-color-gray:not(.fi-outlined):hover,
+.fi-ta-header-toolbar .fi-icon-btn:hover,
+.fi-ta-cell .fi-ta-actions .fi-dropdown-trigger .fi-icon-btn:hover {
+    background:
+        linear-gradient(180deg, rgba(15, 23, 42, 0.04) 0%, rgba(15, 23, 42, 0) 100%),
+        #ffffff;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.6),
+        0 2px 10px rgba(51, 65, 85, 0.05); /* slate-700 @ 5% */
+}
+/* Dark mode override — use .dark (not :where) so specificity beats the
+   light-mode .btn-secondary rule above regardless of source-order quirks. */
+.dark .btn-secondary,
+.dark .fi-btn:not(.fi-color):not(.fi-outlined), .dark .fi-btn.fi-color-gray:not(.fi-outlined),
+.dark .fi-ta-header-toolbar .fi-icon-btn,
+.dark .fi-ta-cell .fi-ta-actions .fi-dropdown-trigger .fi-icon-btn {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 100%),
+        var(--color-ink-850);
+    /* Use the hover hue family for the border, just lower alpha — makes the
+       non-hover state read as a less-emphasized hover instead of a different
+       visual treatment. */
+    border-color: color-mix(in oklab, var(--color-white) 14%, transparent);
+    color: #f5f7fb;
+    /* Non-hover skips the inset highlight (kept on :hover) so the top and
+       bottom edges read symmetrically. The lit-rim is now a deliberate
+       state change on hover, not a permanent rim that doubled with the
+       border at rest. */
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.dark .btn-secondary:hover,
+.dark .fi-btn:not(.fi-color):not(.fi-outlined):hover, .dark .fi-btn.fi-color-gray:not(.fi-outlined):hover,
+.dark .fi-ta-header-toolbar .fi-icon-btn:hover,
+.dark .fi-ta-cell .fi-ta-actions .fi-dropdown-trigger .fi-icon-btn:hover {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%),
+        var(--color-ink-800);
+    border-color: color-mix(in oklab, var(--color-white) 22%, transparent);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* TERTIARY — sky → blue gradient. The accent flavour of CTA: a second
+   kind of action that should read differently from primary (connect,
+   sync, integrations). Use it standalone or apart from a primary button,
+   not side by side. Same rules as primary: each stop as light as the
+   white label allows at 4.5:1+ (worst case measured: 4.58:1 light, 4.6:1
+   dark): light sky ~637 → blue ~575, dark sky ~632 → blue ~675. Hover
+   deepens the blue end only. */
+.btn-tertiary,
+.fi-btn.fi-color-info:not(.fi-outlined) {
+    --btn-from: color-mix(in oklab, var(--color-sky-600) 63.0%, var(--color-sky-700));
+    --btn-from-hover: color-mix(in oklab, var(--color-sky-600) 13.0%, var(--color-sky-700));
+    --btn-to: color-mix(in oklab, var(--color-blue-500) 25.0%, var(--color-blue-600));
+    --btn-to-hover: color-mix(in oklab, var(--color-blue-600) 75.0%, var(--color-blue-700));
+    --btn-edge-from: color-mix(in oklab, var(--color-sky-600) 25.0%, var(--color-sky-700));
+    --btn-edge-to: color-mix(in oklab, var(--color-blue-600) 25.0%, var(--color-blue-700));
+    background:
+        linear-gradient(135deg, var(--btn-from) 0%, var(--btn-to) 100%) padding-box,
+        linear-gradient(135deg, var(--btn-edge-from) 0%, var(--btn-edge-to) 100%) border-box;
+    color: #fff;
+    border: 1px solid transparent;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 1px 2px rgba(0, 0, 0, 0.22),
+        0 4px 12px rgba(56, 189, 248, 0.18);
+}
+.btn-tertiary:hover,
+.fi-btn.fi-color-info:not(.fi-outlined):hover {
+    background:
+        linear-gradient(135deg, var(--btn-from-hover) 0%, var(--btn-to-hover) 100%) padding-box,
+        linear-gradient(135deg, var(--btn-edge-from) 0%, var(--btn-edge-to) 100%) border-box;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 1px 2px rgba(0, 0, 0, 0.22),
+        0 5px 15px rgba(56, 189, 248, 0.34);
+}
+.dark .btn-tertiary,
+.dark .fi-btn.fi-color-info:not(.fi-outlined) {
+    --btn-from: color-mix(in oklab, var(--color-sky-600) 68.0%, var(--color-sky-700));
+    --btn-from-hover: color-mix(in oklab, var(--color-sky-600) 18.0%, var(--color-sky-700));
+    --btn-to: color-mix(in oklab, var(--color-blue-600) 25.0%, var(--color-blue-700));
+    --btn-to-hover: color-mix(in oklab, var(--color-blue-700) 75.0%, var(--color-blue-800));
+    --btn-edge-from: color-mix(in oklab, var(--color-sky-700) 25.0%, var(--color-sky-800));
+    --btn-edge-to: color-mix(in oklab, var(--color-blue-800) 25.0%, var(--color-blue-900));
+}
+
+/* OUTLINES — transparent fill, coloured 1px edge and label. Lower-weight
+   versions of primary (accent), secondary (neutral) and tertiary (sky),
+   for a second action next to a filled button or for dense rows, and of
+   success, warning and danger for record actions that shouldn't shout
+   (Duplicate, Deprecate, Deactivate in a header). Hover tints the fill and
+   makes the edge solid. Labels meet 4.5:1 at rest and on hover; edges
+   clear 3:1 and go solid on hover.
+   Each variant only sets the --btn-ol-* variables; dark mode swaps them. */
+.btn-primary-outline,
+.fi-btn.fi-outlined.fi-color-primary,
+.btn-secondary-outline,
+.fi-btn.fi-outlined:not(.fi-color), .fi-btn.fi-outlined.fi-color-gray,
+.btn-tertiary-outline,
+.fi-btn.fi-outlined.fi-color-info,
+.btn-success-outline, .fi-btn.fi-outlined.fi-color-success,
+.btn-warning-outline, .fi-btn.fi-outlined.fi-color-warning,
+.btn-danger-outline, .fi-btn.fi-outlined.fi-color-danger {
+    background: transparent;
+    color: var(--btn-ol-text);
+    border: 1px solid var(--btn-ol-edge);
+    box-shadow: none;
+}
+.btn-primary-outline:hover,
+.fi-btn.fi-outlined.fi-color-primary:hover,
+.btn-secondary-outline:hover,
+.fi-btn.fi-outlined:not(.fi-color):hover, .fi-btn.fi-outlined.fi-color-gray:hover,
+.btn-tertiary-outline:hover,
+.fi-btn.fi-outlined.fi-color-info:hover,
+.btn-success-outline:hover, .fi-btn.fi-outlined.fi-color-success:hover,
+.btn-warning-outline:hover, .fi-btn.fi-outlined.fi-color-warning:hover,
+.btn-danger-outline:hover, .fi-btn.fi-outlined.fi-color-danger:hover {
+    background: var(--btn-ol-tint);
+    color: var(--btn-ol-text-hover, var(--btn-ol-text));
+    border-color: var(--btn-ol-edge-hover);
+}
+.btn-primary-outline,
+.fi-btn.fi-outlined.fi-color-primary {
+    --btn-ol-text: var(--color-accent-600);
+    --btn-ol-text-hover: var(--color-accent-700);
+    --btn-ol-edge: color-mix(in oklab, var(--color-accent-600) 65%, transparent);
+    --btn-ol-edge-hover: var(--color-accent-600);
+    --btn-ol-tint: color-mix(in oklab, var(--color-accent-600) 8%, transparent);
+}
+.dark .btn-primary-outline,
+.dark .fi-btn.fi-outlined.fi-color-primary {
+    --btn-ol-text: var(--color-accent-500);
+    --btn-ol-text-hover: var(--color-accent-450);
+    --btn-ol-edge: color-mix(in oklab, var(--color-accent-500) 72%, transparent);
+    --btn-ol-edge-hover: var(--color-accent-500);
+    --btn-ol-tint: color-mix(in oklab, var(--color-accent-500) 12%, transparent);
+}
+.btn-secondary-outline,
+.fi-btn.fi-outlined:not(.fi-color), .fi-btn.fi-outlined.fi-color-gray {
+    --btn-ol-text: var(--foreground);
+    /* The control border: ink-400 (3.2:1 on white), ink-500 on hover. */
+    --btn-ol-edge: var(--border-control);
+    --btn-ol-edge-hover: var(--border-control-hover);
+    --btn-ol-tint: var(--bg-muted);
+}
+.dark .btn-secondary-outline,
+.dark .fi-btn.fi-outlined:not(.fi-color), .dark .fi-btn.fi-outlined.fi-color-gray {
+    /* The control border: ink-500 (3.5:1 on a field), ink-400 on hover. */
+    --btn-ol-edge: var(--border-control);
+    --btn-ol-edge-hover: var(--border-control-hover);
+    --btn-ol-tint: color-mix(in oklab, var(--color-white) 6%, transparent);
+}
+.btn-tertiary-outline,
+.fi-btn.fi-outlined.fi-color-info {
+    --btn-ol-text: var(--color-sky-800);
+    --btn-ol-edge: color-mix(in oklab, var(--color-sky-700) 72%, transparent);
+    --btn-ol-edge-hover: var(--color-sky-700);
+    --btn-ol-tint: color-mix(in oklab, var(--color-sky-700) 8%, transparent);
+}
+.dark .btn-tertiary-outline,
+.dark .fi-btn.fi-outlined.fi-color-info {
+    --btn-ol-sky-450: color-mix(in oklab, var(--color-sky-400) 50%, var(--color-sky-500));
+    --btn-ol-text: var(--color-sky-400);
+    --btn-ol-edge: color-mix(in oklab, var(--btn-ol-sky-450) 65%, transparent);
+    --btn-ol-edge-hover: var(--btn-ol-sky-450);
+    --btn-ol-tint: color-mix(in oklab, var(--btn-ol-sky-450) 12%, transparent);
+}
+
+/* Semantic outlines: -700 label and edge in light mode (-800 label for
+   amber, whose -700 misses 4.5:1), -400 in dark. */
+.btn-success-outline,
+.fi-btn.fi-outlined.fi-color-success {
+    --btn-ol-text: var(--color-emerald-700);
+    --btn-ol-text-hover: var(--color-emerald-800);
+    --btn-ol-edge: color-mix(in oklab, var(--color-emerald-700) 72%, transparent);
+    --btn-ol-edge-hover: var(--color-emerald-700);
+    --btn-ol-tint: color-mix(in oklab, var(--color-emerald-700) 8%, transparent);
+}
+.dark .btn-success-outline,
+.dark .fi-btn.fi-outlined.fi-color-success {
+    --btn-ol-text: var(--color-emerald-400);
+    --btn-ol-text-hover: var(--color-emerald-300);
+    --btn-ol-edge: color-mix(in oklab, var(--color-emerald-400) 65%, transparent);
+    --btn-ol-edge-hover: var(--color-emerald-400);
+    --btn-ol-tint: color-mix(in oklab, var(--color-emerald-400) 12%, transparent);
+}
+.btn-warning-outline,
+.fi-btn.fi-outlined.fi-color-warning {
+    --btn-ol-text: var(--color-amber-800);
+    --btn-ol-text-hover: var(--color-amber-900);
+    --btn-ol-edge: color-mix(in oklab, var(--color-amber-700) 72%, transparent);
+    --btn-ol-edge-hover: var(--color-amber-700);
+    --btn-ol-tint: color-mix(in oklab, var(--color-amber-700) 8%, transparent);
+}
+.dark .btn-warning-outline,
+.dark .fi-btn.fi-outlined.fi-color-warning {
+    --btn-ol-text: var(--color-amber-400);
+    --btn-ol-text-hover: var(--color-amber-300);
+    --btn-ol-edge: color-mix(in oklab, var(--color-amber-400) 65%, transparent);
+    --btn-ol-edge-hover: var(--color-amber-400);
+    --btn-ol-tint: color-mix(in oklab, var(--color-amber-400) 12%, transparent);
+}
+.btn-danger-outline,
+.fi-btn.fi-outlined.fi-color-danger {
+    --btn-ol-text: var(--color-red-700);
+    --btn-ol-text-hover: var(--color-red-800);
+    --btn-ol-edge: color-mix(in oklab, var(--color-red-700) 72%, transparent);
+    --btn-ol-edge-hover: var(--color-red-700);
+    --btn-ol-tint: color-mix(in oklab, var(--color-red-700) 8%, transparent);
+}
+.dark .btn-danger-outline,
+.dark .fi-btn.fi-outlined.fi-color-danger {
+    --btn-ol-text: var(--color-red-400);
+    --btn-ol-text-hover: var(--color-red-300);
+    --btn-ol-edge: color-mix(in oklab, var(--color-red-400) 65%, transparent);
+    --btn-ol-edge-hover: var(--color-red-400);
+    --btn-ol-tint: color-mix(in oklab, var(--color-red-400) 12%, transparent);
+}
+
+/* GHOST — transparent, lowest weight. */
+.btn-ghost {
+    /* The raw tokens, not --color-*: those resolve at :root, so a nested
+       .dark scope (a dark panel inside a light page) would get light ink. */
+    color: var(--muted-foreground);
+}
+.btn-ghost:hover {
+    color: var(--foreground);
+}
+
+/* SUCCESS — emerald gradient. Saves, approvals, confirmations.
+   The fill starts at a deep emerald (emerald-600 with 60% of emerald-700,
+   --btn-emerald) and runs to emerald-700 in light mode (emerald-800 in
+   dark), so the white label is at least 4.5:1 under every glyph. The old emerald-500 start put it near 3:1, and
+   the lighter hover near 2.3:1. Border one stop darker than the fill;
+   dark mode uses the deeper 800/950 border. */
+.btn-success,
+.fi-btn.fi-color-success:not(.fi-outlined) {
+    --btn-from: color-mix(in oklab, var(--color-emerald-600) 40%, var(--color-emerald-700));
+    --btn-to: var(--color-emerald-700);
+    --btn-from-hover: color-mix(in oklab, var(--color-emerald-700) 90.0%, var(--color-emerald-800));
+    --btn-to-hover: color-mix(in oklab, var(--color-emerald-700) 50.0%, var(--color-emerald-800));
+    --btn-edge-from: var(--color-emerald-700);
+    --btn-edge-to: var(--color-emerald-800);
+    background:
+        linear-gradient(135deg, var(--btn-from) 0%, var(--btn-to) 100%) padding-box,
+        linear-gradient(135deg, var(--btn-edge-from) 0%, var(--btn-edge-to) 100%) border-box;
+    color: #fff;
+    border: 1px solid transparent;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 1px 2px rgba(0, 0, 0, 0.3),
+        0 4px 12px rgba(5, 150, 105, 0.22);
+}
+.btn-success:hover,
+.fi-btn.fi-color-success:not(.fi-outlined):hover {
+    background:
+        linear-gradient(135deg, var(--btn-from-hover) 0%, var(--btn-to-hover) 100%) padding-box,
+        linear-gradient(135deg, var(--btn-edge-from) 0%, var(--btn-edge-to) 100%) border-box;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 1px 2px rgba(0, 0, 0, 0.3),
+        0 5px 15px rgba(5, 150, 105, 0.4);
+}
+.dark .btn-success,
+.dark .fi-btn.fi-color-success:not(.fi-outlined) {
+    --btn-to: var(--color-emerald-800);
+    --btn-to-hover: color-mix(in oklab, var(--color-emerald-800) 50.0%, var(--color-emerald-900));
+    --btn-edge-from: var(--color-emerald-800);
+    --btn-edge-to: var(--color-emerald-950);
+}
+
+/* WARNING — amber gradient with a white label. Caution, not a stop sign.
+   White text clears 4.5:1 on amber from about -680 down, so the fill
+   starts there (~682) and runs only a short way deeper (to ~750 light,
+   ~775 dark), which keeps it amber rather than burnt orange. Worst case
+   under the label, at rest and on hover: 4.72:1 light, 4.75:1 dark
+   (measured). Hover: both stops half a shade deeper. */
+.btn-warning,
+.fi-btn.fi-color-warning:not(.fi-outlined) {
+    --btn-from: color-mix(in oklab, var(--color-amber-600) 18.0%, var(--color-amber-700));
+    --btn-from-hover: color-mix(in oklab, var(--color-amber-700) 68.0%, var(--color-amber-800));
+    --btn-to: color-mix(in oklab, var(--color-amber-700) 50.0%, var(--color-amber-800));
+    --btn-to-hover: var(--color-amber-800);
+    --btn-edge-from: var(--color-amber-700);
+    --btn-edge-to: var(--color-amber-800);
+    background:
+        linear-gradient(135deg, var(--btn-from) 0%, var(--btn-to) 100%) padding-box,
+        linear-gradient(135deg, var(--btn-edge-from) 0%, var(--btn-edge-to) 100%) border-box;
+    color: #fff;
+    border: 1px solid transparent;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 1px 2px rgba(0, 0, 0, 0.3),
+        0 4px 12px rgba(217, 119, 6, 0.26);
+}
+.btn-warning:hover,
+.fi-btn.fi-color-warning:not(.fi-outlined):hover {
+    background:
+        linear-gradient(135deg, var(--btn-from-hover) 0%, var(--btn-to-hover) 100%) padding-box,
+        linear-gradient(135deg, var(--btn-edge-from) 0%, var(--btn-edge-to) 100%) border-box;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 1px 2px rgba(0, 0, 0, 0.3),
+        0 5px 15px rgba(217, 119, 6, 0.42);
+}
+.dark .btn-warning,
+.dark .fi-btn.fi-color-warning:not(.fi-outlined) {
+    --btn-to: color-mix(in oklab, var(--color-amber-700) 25.0%, var(--color-amber-800));
+    --btn-to-hover: color-mix(in oklab, var(--color-amber-800) 75.0%, var(--color-amber-900));
+    --btn-edge-from: var(--color-amber-800);
+    --btn-edge-to: var(--color-amber-950);
+}
+
+/* DANGER — rose gradient. Destructive actions.
+   Same rules as primary: each stop as light as the white label allows at
+   4.5:1+ under every glyph, at rest and on hover (worst case measured:
+   4.58:1 both modes; the old rose-500 start was about 3.8:1). Light rose
+   ~585 → ~775, dark rose ~575 → ~825. Hover: both stops half a shade
+   deeper. */
+.btn-danger,
+.fi-btn.fi-color-danger:not(.fi-outlined) {
+    --btn-from: color-mix(in oklab, var(--color-rose-500) 15.0%, var(--color-rose-600));
+    --btn-from-hover: color-mix(in oklab, var(--color-rose-600) 65.0%, var(--color-rose-700));
+    --btn-to: color-mix(in oklab, var(--color-rose-700) 25.0%, var(--color-rose-800));
+    --btn-to-hover: color-mix(in oklab, var(--color-rose-800) 75.0%, var(--color-rose-900));
+    --btn-edge-from: var(--color-rose-700);
+    --btn-edge-to: var(--color-rose-800);
+    background:
+        linear-gradient(135deg, var(--btn-from) 0%, var(--btn-to) 100%) padding-box,
+        linear-gradient(135deg, var(--btn-edge-from) 0%, var(--btn-edge-to) 100%) border-box;
+    color: #fff;
+    border: 1px solid transparent;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 1px 2px rgba(0, 0, 0, 0.3),
+        0 4px 12px rgba(225, 29, 72, 0.24);
+}
+.btn-danger:hover,
+.fi-btn.fi-color-danger:not(.fi-outlined):hover {
+    background:
+        linear-gradient(135deg, var(--btn-from-hover) 0%, var(--btn-to-hover) 100%) padding-box,
+        linear-gradient(135deg, var(--btn-edge-from) 0%, var(--btn-edge-to) 100%) border-box;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 1px 2px rgba(0, 0, 0, 0.3),
+        0 5px 15px rgba(225, 29, 72, 0.4);
+}
+.dark .btn-danger,
+.dark .fi-btn.fi-color-danger:not(.fi-outlined) {
+    --btn-from: color-mix(in oklab, var(--color-rose-500) 25.0%, var(--color-rose-600));
+    --btn-from-hover: color-mix(in oklab, var(--color-rose-600) 75.0%, var(--color-rose-700));
+    --btn-to: color-mix(in oklab, var(--color-rose-800) 75.0%, var(--color-rose-900));
+    --btn-to-hover: color-mix(in oklab, var(--color-rose-800) 25.0%, var(--color-rose-900));
+    --btn-edge-from: var(--color-rose-800);
+    --btn-edge-to: var(--color-rose-950);
+}
+
+/* =========================================================================
+   Disabled — universal selector, mutes color and strips glow.
+   Matches :disabled (button), [disabled] (any), [aria-disabled="true"] (a/role).
+   ========================================================================= */
+.btn:is(:disabled, [disabled], [aria-disabled='true']) {
+    opacity: 0.42;
+    cursor: not-allowed;
+    pointer-events: none;
+    filter: saturate(0.85);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 1px 2px rgba(0, 0, 0, 0.18) !important;
+}
+.btn:is(:disabled, [disabled], [aria-disabled='true']):hover,
+.btn:is(:disabled, [disabled], [aria-disabled='true']):focus-visible {
+    filter: saturate(0.85);
+}

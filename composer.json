@@ -1,0 +1,60 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "boldlygrow/starstrux",
+    "description": "Boldly Grow's UI library for Laravel: Blade components, design tokens and a Filament table skin, with Alpine.js and Tailwind CSS",
+    "type": "library",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/boldlygrow/starstrux",
+    "support": {
+        "issues": "https://github.com/boldlygrow/starstrux/issues",
+        "source": "https://github.com/boldlygrow/starstrux"
+    },
+    "authors": [
+        {
+            "name": "Boldly Grow"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "BoldlyGrow\\Starstrux\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "BoldlyGrow\\Starstrux\\Tests\\": "tests/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "illuminate/support": "^13.46",
+        "blade-ui-kit/blade-icons": "^1.11",
+        "filament/tables": "~5.12.5",
+        "codeat3/blade-phosphor-icons": "^2.4",
+        "robertboes/blade-selfhst-icons": "^0.4",
+        "outhebox/blade-flags": "^1.7"
+    },
+    "require-dev": {
+        "livewire/livewire": "^4.4.9",
+        "orchestra/testbench": "^11.3",
+        "pestphp/pest": "^5.4",
+        "symfony/yaml": "^7.4.23|^8.1.11"
+    },
+    "scripts": {
+        "test": "pest",
+        "docs:components": "bin/docs-components"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "BoldlyGrow\\Starstrux\\StarstruxServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}

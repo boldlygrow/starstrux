@@ -1,0 +1,93 @@
+---
+title: "Quickstart"
+description: "Install Starstrux in a Laravel app, publish its starter files and render a page in a few minutes."
+icon: "rocket"
+---
+
+This gets a Laravel 13 app with Livewire 4 rendering Starstrux pages. The
+[installation guide](/installation) covers each step in full, including the
+Content Security Policy every Starstrux app runs under.
+
+<Steps>
+  <Step title="Install the package">
+    ```bash
+    composer require boldlygrow/starstrux:^0.5
+    ```
+
+    Laravel discovers `StarstruxServiceProvider`, which registers every
+    `<x-strux::*>` component. Until Starstrux is on Packagist, add its
+    repository to `composer.json` first, as the
+    [installation guide](/installation#install-the-package) shows.
+
+    <Info>
+      Before 1.0, a minor version can break things (0.2 to 0.3), so pin the
+      minor version with `^0.5` or `~0.5.0`, and read the changelog before
+      raising it.
+    </Info>
+  </Step>
+
+  <Step title="Publish the starter files">
+    ```bash
+    php artisan vendor:publish --tag=strux-starter --force
+    php artisan vendor:publish --tag=strux-config
+    ```
+
+    The first writes `vite.config.js`, `resources/css/app.css`,
+    `resources/js/app.js` and `config/livewire.php`; the second
+    `config/starstrux.php`, where your app's name, logo and colours go.
+  </Step>
+
+  <Step title="Install the front-end packages and build">
+    ```bash
+    npm install @tailwindcss/forms
+    npm run dev
+    ```
+  </Step>
+
+  <Step title="Load the fonts">
+    ```bash
+    composer require spatie/laravel-google-fonts
+    ```
+
+    Point `config/google-fonts.php` at Inter, Geist and Red Hat Mono, as the
+    [installation guide](/installation#fonts) shows. The Starstrux layout
+    loads them.
+  </Step>
+
+  <Step title="Render a page">
+    ```blade resources/views/workspaces/index.blade.php
+    <x-strux::layouts.app title="Workspaces">
+        <x-strux::page-header title="Workspaces" :crumbs="[]" description="Every customer workspace and where it runs.">
+            <x-slot:primary>
+                <x-strux::button as="a" href="/workspaces/create" variant="secondary-outline" prefix-icon="phosphor-plus" text="New Workspace" />
+            </x-slot:primary>
+        </x-strux::page-header>
+
+        <x-strux::page-body>
+            <x-strux::empty-state icon="phosphor-buildings" heading="No Workspaces Yet"
+                description="A workspace appears here when a customer signs up." />
+        </x-strux::page-body>
+    </x-strux::layouts.app>
+    ```
+
+    Open it in both modes: the layout sets `class="dark"` on `<html>` from
+    the signed-in user's `ui_mode`.
+  </Step>
+</Steps>
+
+## Next
+
+<Columns cols={2}>
+  <Card title="The app shell" icon="panels-top-left" href="/patterns/app-shell">
+    Give the layout your app's rail and section navigation.
+  </Card>
+  <Card title="Pick an accent" icon="swatch-book" href="/theming/accents">
+    Set `theme.accent` in `config/starstrux.php`.
+  </Card>
+  <Card title="Design principles" icon="palette" href="/design/principles">
+    What a page may decide, and what the components decide for it.
+  </Card>
+  <Card title="Components" icon="blocks" href="/components/overview">
+    Every component's props, slots and examples.
+  </Card>
+</Columns>

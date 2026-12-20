@@ -1,0 +1,117 @@
+/* =========================================================================
+   Toasts
+
+   One look for every toast: <x-strux::toast.container> on any page, and Filament's
+   notifications (Notification::make()->send()) on pages where Filament runs.
+   The card, title and body rules below select both, so the two can't drift.
+
+   Our overlay card, not Filament's tinted one: the status shows as a 3px
+   leading edge and the icon colour; title and body stay foreground/muted so
+   every status reads at the same contrast. Filament marks its status as
+   .fi-status-* (see components/filament.css); ours is data-status.
+   ========================================================================= */
+
+/* ----- The stack: top right, newest last, clicks pass between toasts ---- */
+.strux-toasts {
+    position: fixed;
+    inset: 1rem;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+    pointer-events: none;
+}
+
+/* ----- Status: the edge and the icon colour ----------------------------- */
+.strux-toast {
+    --strux-no-edge: transparent;
+    --strux-toast-icon: var(--color-muted-foreground);
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    pointer-events: auto;
+}
+.strux-toast[data-status="success"] { --strux-no-edge: var(--success-500); --strux-toast-icon: var(--success-600); }
+.strux-toast[data-status="warning"] { --strux-no-edge: var(--warning-500); --strux-toast-icon: var(--warning-600); }
+.strux-toast[data-status="danger"]  { --strux-no-edge: var(--danger-500);  --strux-toast-icon: var(--danger-600); }
+.strux-toast[data-status="info"]    { --strux-no-edge: var(--info-500);    --strux-toast-icon: var(--info-600); }
+.dark .strux-toast[data-status="success"] { --strux-toast-icon: var(--success-400); }
+.dark .strux-toast[data-status="warning"] { --strux-toast-icon: var(--warning-400); }
+.dark .strux-toast[data-status="danger"]  { --strux-toast-icon: var(--danger-400); }
+.dark .strux-toast[data-status="info"]    { --strux-toast-icon: var(--info-400); }
+
+/* ----- The card, shared with Filament's notifications ------------------- */
+.strux-toast,
+.fi-no-notification:not(.fi-inline),
+.fi-no-notification.fi-color:not(.fi-inline) {
+    max-width: 24rem;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem 0.875rem 1.125rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-overlay);
+    box-shadow:
+        inset 3px 0 0 var(--strux-no-edge),
+        0 16px 32px -12px rgb(0 0 0 / 0.4),
+        0 2px 6px -2px rgb(0 0 0 / 0.15);
+}
+
+.strux-toast-icon {
+    display: flex;
+    flex-shrink: 0;
+    color: var(--strux-toast-icon);
+}
+
+.strux-toast-main,
+.fi-no-notification .fi-no-notification-main {
+    gap: 0.5rem;
+}
+.strux-toast-main {
+    display: flex;
+    flex: 1 1 0%;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.strux-toast-text,
+.fi-no-notification .fi-no-notification-text {
+    gap: 0.125rem;
+}
+.strux-toast-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.strux-toast-title,
+.fi-no-notification .fi-no-notification-title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-foreground);
+}
+
+.strux-toast-body,
+.fi-no-notification .fi-no-notification-body,
+.fi-no-notification.fi-color .fi-no-notification-body,
+.fi-no-notification .fi-no-notification-date {
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+}
+
+/* ----- Close: a ghost icon button, like Filament's ---------------------- */
+.strux-toast-close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    color: var(--color-muted-foreground);
+    transition: color var(--dur-micro, 120ms);
+}
+.strux-toast-close:hover {
+    color: var(--color-foreground);
+}
+.strux-toast-close:focus-visible {
+    outline: 2px solid var(--color-control);
+    outline-offset: 2px;
+}

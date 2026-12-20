@@ -1,0 +1,104 @@
+/*
+    Starstrux design-system entry — imported by the consuming app's
+    resources/css/app.css after `@import 'tailwindcss'` and after the
+    consumer's `@plugin` directives.
+
+    The consumer's app.css owns Tailwind, plugins, and @source
+    directives because those resolve against npm packages and view paths in
+    the consuming app's tree. This file is mounted via Composer path repo as
+    a symlink, so any node_modules lookup from here resolves against the
+    package's real location (which has no node_modules) and fails.
+
+    The same applies to the consumer's vendor/ — a relative @import from here
+    is resolved against this package's real checkout, not the symlink, so
+    nothing under the app's vendor/ is reachable. It is worth being precise
+    about this one: it resolves fine in CI and production, where Composer
+    installs the package into a real vendor/ directory, and fails only for
+    developers with the package symlinked (CONTRIBUTING.md). Green pipeline,
+    broken laptop.
+
+    So Filament is split: this package owns the skin (components/filament.css)
+    and the palette (theme-filament.css), because those are theme decisions
+    and reference nothing outside this tree. The consuming app owns the vendor
+    plumbing, and must supply it or the skin styles nothing:
+
+        @import '../../vendor/filament/support/resources/css/index.css';
+        @import '../../vendor/filament/actions/resources/css/index.css';
+        @import '../../vendor/filament/forms/resources/css/index.css';
+        @import '../../vendor/filament/schemas/resources/css/index.css';
+        @import '../../vendor/filament/tables/resources/css/index.css';
+        @import '../../vendor/filament/notifications/resources/css/index.css';
+
+    Import order between those and this file does not matter: Filament's CSS
+    is layered (`layer(components)`) and ours is not, and unlayered author
+    styles beat every cascade layer. The app's JS entry has the matching
+    requirement — see resources/js/filament.js in a consuming app.
+
+    What this file owns: design-system primitives that resolve relative to
+    itself — @theme tokens, theme values, custom utilities, custom variants,
+    and component CSS.
+
+    Order matters:
+      1. Theme tokens (@theme directives)
+      2. Theme values (light + dark mode)
+      3. Browser overrides + custom utilities
+      4. Custom variants
+      5. Component CSS (depends on everything above)
+*/
+
+/* Theme tokens and per-mode values */
+@import './theme-tokens.css';
+@import './theme-light.css';
+@import './theme-dark.css';
+@import './theme-aliases.css';
+@import './theme-filament.css';
+@import './theme-shadcn-bridge.css';
+
+/* Browser default overrides and custom utilities */
+@import './overrides.css';
+@import './custom.css';
+
+/* Custom variants */
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant label (& [data-label]);
+@custom-variant focus-input-within (&:has(input:focus));
+/* `shell:` — a page header on the shell, from `md` up: in <x-strux::layouts.app>'s `header` slot, or first in a
+   page that draws its own body in <x-strux::page-body> (layouts.app marks its <main> `data-shell="page"`). Its title
+   row is level with the nav panel's header and a 44px bar sits under it. Below `md`, or on a page with no page-body,
+   the header keeps its inset layout. */
+@custom-variant shell {
+    @media (width >= 48rem) {
+        :where([data-shell-header], [data-shell="page"]:has([data-slot="page-body"])) & {
+            @slot;
+        }
+    }
+}
+/* `shell-page:` — inside a layouts.app page that draws its own body, from `md` up: where <x-strux::page-body> draws
+   the inset. */
+@custom-variant shell-page {
+    @media (width >= 48rem) {
+        :where([data-shell="page"]) & {
+            @slot;
+        }
+    }
+}
+
+/* Component-specific styles */
+@import './components/buttons.css';
+@import './components/shell.css';
+@import './components/card.css';
+@import './components/card-alerts.css';
+@import './components/chart.css';
+@import './components/controls.css';
+@import './components/eyebrow.css';
+@import './components/filament.css';
+@import './components/flow.css';
+@import './components/kanban.css';
+@import './components/markdown.css';
+@import './components/overlay.css';
+@import './components/nav-tabs.css';
+@import './components/sidebar-primary.css';
+@import './components/sidebar-item.css';
+@import './components/surfaces.css';
+@import './components/text-link.css';
+@import './components/toast.css';

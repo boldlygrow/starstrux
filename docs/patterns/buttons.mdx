@@ -1,0 +1,110 @@
+---
+title: "Buttons"
+description: "Filled buttons only submit; everything else is outline. Two buttons side by side are the same size, and related ones join in a group."
+icon: "mouse-pointer"
+---
+
+Buttons are the only lit things in Starstrux: a gradient fill, an inner
+highlight and a soft glow in their own colour. That makes a filled button
+loud, so it's kept for one job.
+
+## Filled buttons only submit
+
+A filled button (`primary`, `success`, `warning`, `danger`, `tertiary`)
+submits a form or confirms a dialog. Everything else, a page's main action
+included, is `secondary-outline`.
+
+<Columns cols={2}>
+  <Card title="Filled" icon="circle-check">
+    Save Changes and Create Workspace at the end of a form (in the page
+    header). Delete in a dialog that asks "Delete Workspace?".
+  </Card>
+  <Card title="Outline" icon="circle">
+    New Workspace, Sync Now, Open App, an empty state's call to action:
+    anything that goes somewhere or starts something.
+  </Card>
+</Columns>
+
+```blade
+{{-- A page's main action --}}
+<x-strux::button as="a" href="/workspaces/create" variant="secondary-outline" prefix-icon="phosphor-plus" text="New Workspace" />
+
+{{-- A form's submit, which the page header draws for you with `form` --}}
+<x-strux::button type="submit" text="Save Changes" />
+
+{{-- A dialog's confirm --}}
+<x-strux::button type="submit" variant="danger" text="Delete" />
+```
+
+Soft buttons (`success-soft`, `warning-soft`, `danger-soft`, `info-soft`,
+`neutral-soft`) aren't filled: they're a status in its badge's colours, for a
+state with somewhere to go, such as "Not Verified" opening the verify step.
+
+## Variants
+
+| Variant | For |
+|---|---|
+| `secondary-outline` | The everyday button: a page's main action, a card's call to action |
+| `secondary` | A muted outline: Cancel, and icon buttons in card headers |
+| `primary` | A form's submit or a dialog's confirm |
+| `danger` | A destructive dialog's confirm |
+| `success`, `warning` | A confirm that approves or warns |
+| `danger-outline`, `success-outline`, `warning-outline` | A record action that shouldn't shout |
+| `{tone}-soft` | A state with somewhere to go |
+| `ghost` | The lowest weight: Skip, Close |
+
+## Sizes
+
+| Size | Height | Where |
+|---|---|---|
+| `md` | 38px | The default, and every button in the page header |
+| `sm` | 32px | Card headers, table toolbars |
+| `lg` | 44px | Marketing pages |
+
+**Two buttons side by side are the same size.** The rows Starstrux draws hold
+it: the page header makes every button in it 38px, a card header 32px, and
+button groups, card and dialog footers, form section footers and settings
+rows grow their smaller buttons to their largest.
+
+## Button groups
+
+Join related buttons in `<x-strux::button-group>`: an action and its "…",
+the choices of one thing, Previous and Next, or secondaries that act on the
+same thing.
+
+<CodeGroup>
+```blade Choices of one thing
+<x-strux::button-group variant="secondary">
+    <x-strux::button text="Day" />
+    <x-strux::button text="Week" />
+    <x-strux::button text="Month" />
+</x-strux::button-group>
+```
+
+```blade An action and its menu
+<x-strux::button-group>
+    <x-strux::button variant="secondary-outline" text="Sync Now" />
+    <x-strux::dropdown icon="phosphor-dots-three-vertical" label="Nordhavn Shipping Actions">
+        <x-strux::dropdown.item href="/workspaces/12/edit">Edit Workspace</x-strux::dropdown.item>
+    </x-strux::dropdown>
+</x-strux::button-group>
+```
+</CodeGroup>
+
+A group is one style: outline (`secondary-outline`), muted outline
+(`secondary`) or one solid colour, never a mix. Every button takes the
+group's `variant`, or its first button's.
+
+## Every "…" is named
+
+A "…" menu button is named "*Title* Actions" ("Nordhavn Shipping Actions",
+"Members Actions"), shown as its tooltip and read by screen readers. Its icon
+is the vertical dots, `phosphor-dots-three-vertical`.
+
+## States
+
+- **Disabled** buttons say why, in a tooltip: `:disabled="true" disabled-tooltip="A deploy is already running."`.
+- **Loading** shows a spinner in place, and the layout stays put. Inside
+  `<form wire:submit="save">`, pass `wire:target="save"` to swap the label
+  for the spinner while that action runs.
+- **Icon-only** buttons need an `aria-label`, and a matching `tooltip`.

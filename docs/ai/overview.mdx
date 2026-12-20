@@ -1,0 +1,149 @@
+---
+title: "Build with AI agents"
+description: "Starstrux ships its design language as agent skills, with a lint that checks the rules. Point your coding agent at them, and at these docs."
+icon: "bot"
+---
+
+A coding agent can build a Starstrux page that looks right the first time,
+if it knows the rules. Starstrux writes its rules down for agents as well as
+people:
+
+<Columns cols={2}>
+  <Card title="Skills in the package" icon="package">
+    Fifteen agent skills ship in `vendor/boldlygrow/starstrux/.claude/skills/`:
+    the design language, page composition, component design, copy, review and
+    more. They update with the package.
+  </Card>
+  <Card title="Docblocks as the reference" icon="file-code">
+    Every component file starts with its props, slots, notes and examples, so
+    an agent reads the truth from the file it's about to use.
+  </Card>
+  <Card title="A design lint" icon="scan-search">
+    A script that flags what the rules forbid: raw colours, `dark:` on pages,
+    inline styles, off-scale sizes, legacy components.
+  </Card>
+  <Card title="These docs, for agents" icon="bot-message-square">
+    Every page as Markdown, an `llms.txt`, a search server for agents and a
+    skill file, with notes only agents see.
+  </Card>
+</Columns>
+
+## Point your agent at the skills
+
+Add a section like this to your app's `CLAUDE.md` or `AGENTS.md`. The skills
+are written for any product built on Starstrux; they read your product's own
+facts (its components, pages and glossary) from your docs.
+
+````markdown CLAUDE.md
+## Skills
+
+Our UI is built on Starstrux. Its skills ship with the package, in
+`vendor/boldlygrow/starstrux/.claude/skills/`. Read the skill before the task:
+
+| Task | Skill |
+|---|---|
+| Any visual decision: colour, size, weight, radius | `design-language` |
+| Building or arranging a page | `blade-page-composition` |
+| Bringing an old page up to the design | `redesign-page` |
+| A new component, variant, prop or slot | `component-design`, then `blade-components` |
+| Any user-facing string | `ui-copy` |
+| Reviewing a page or a pull request's views | `design-review` |
+| Our theme or a tenant's colours | `brand-theme` |
+
+Rules that always apply:
+- Compose pages from `<x-strux::*>` components. Read a component's docblock
+  (the top of its file under `vendor/boldlygrow/starstrux/resources/views/components/`)
+  before using it.
+- Colours come from role tokens (`bg-base`, `text-subtle`, `border-control`),
+  never raw palette classes, hex values or `dark:` on a page.
+- Filled buttons only submit a form or confirm a dialog; a page's main action
+  is `secondary-outline`.
+- Run the design lint on the views you changed before finishing.
+````
+
+<Note>
+  Name the skill by path when you ask for something:
+  "Build the Workspaces list page, following
+  `vendor/boldlygrow/starstrux/.claude/skills/blade-page-composition/SKILL.md`."
+</Note>
+
+[Skills](/ai/skills) describes each one.
+
+## The design lint
+
+The lint reads Blade files and reports what the rules forbid, with the fix:
+
+```bash
+python3 vendor/boldlygrow/starstrux/.claude/skills/design-review/scripts/design-lint.py resources/views --quiet
+```
+
+| It flags | Because |
+|---|---|
+| Raw palette colours, white, black and hex values | Colours come from role tokens, which switch with the mode and the theme |
+| `dark:` on a page | Tokens switch the mode; a page never needs it |
+| Inline styles and inline SVG | Appearance lives in components; icons are Phosphor |
+| Translucent text | Two text colours, each with its contrast measured |
+| Arbitrary sizes, off-scale radii, gradients | The scales are fixed |
+| Legacy `.alt` components and retired button variants | They predate the tokens |
+| A filled button that isn't a submit | Filled buttons only submit |
+| A badge inside a card title, a two-sentence card description | Cards' house rules |
+
+Treat its errors as blockers on pages. Have your agent run it as the last
+step of any view change.
+
+## Read a component before using it
+
+The docblock at the top of each component file is its reference: what it's
+for, its props with types and defaults, its slots, notes and examples. The
+[component reference](/components/overview) on this site is generated from
+those docblocks, so the two never disagree.
+
+```blade vendor/boldlygrow/starstrux/resources/views/components/code-chip/index.blade.php
+{{--
+    <x-strux::code-chip> — An ID (or any short value) in an inline code box with
+    a copy button: the record IDs in a page header's meta row, an API key's
+    prefix, a vendor's ID.
+
+    Props
+        value    string — the text shown and copied                        required
+        label    string — what it is, for the button's name ("Copy ID")    'ID'
+        prefix   string|null — the column the value comes from (`id`,      null
+                 `handle`, `vendor_id`), in a segment of its own before
+                 the value, like the first button of a button group
+
+    Notes
+    …
+--}}
+```
+
+## These docs, for agents
+
+<AccordionGroup>
+  <Accordion title="Every page as Markdown" icon="file-text">
+    Add `.md` to any page's address, or use the menu at the top of a page to
+    copy it as Markdown or open it in Claude, ChatGPT or Cursor. Agents that
+    identify themselves get Markdown at the normal address.
+  </Accordion>
+  <Accordion title="llms.txt" icon="list">
+    `/llms.txt` lists every page with its description; `/llms-full.txt` holds
+    the whole site in one file.
+  </Accordion>
+  <Accordion title="A search server for agents" icon="plug">
+    The site serves an MCP server at `/mcp`, which searches and reads these
+    docs. Add it to Claude Code with
+    `claude mcp add --transport http starstrux <this site's address>/mcp`.
+  </Accordion>
+  <Accordion title="A skill file" icon="sparkles">
+    `/skill.md` is a skill for building with Starstrux, in the Agent Skills
+    format, for agents that load skills from a URL.
+  </Accordion>
+  <Accordion title="Notes only agents see" icon="eye-off">
+    Pages carry short notes for agents (the paths to files in the package,
+    rules to check before finishing) that the website doesn't show.
+  </Accordion>
+</AccordionGroup>
+
+## Ready-made prompts
+
+[Prompts](/ai/prompts) has prompts for the common jobs: build a page,
+redesign an old one, review a pull request's views, add a form.

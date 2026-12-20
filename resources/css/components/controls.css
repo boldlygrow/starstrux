@@ -1,0 +1,23 @@
+/* =========================================================================
+   Checked marks
+   =========================================================================
+   A checked checkbox's check, its indeterminate dash and a checked radio's
+   dot are @tailwindcss/forms' SVG images, drawn in white. They follow the
+   --on-accent-* tokens (theme-light.css) instead, which default to the
+   plugin's own images, so an accent whose dark-mode fills are light
+   (Starstrux's gray) can draw them dark (Theme\Branding). The fill is
+   --control-checked, set by each component.
+
+   Unlayered, so these beat the plugin's base-layer rules. */
+
+input[type="checkbox"]:checked {
+    background-image: var(--on-accent-check);
+}
+
+input[type="checkbox"]:indeterminate {
+    background-image: var(--on-accent-dash);
+}
+
+input[type="radio"]:checked {
+    background-image: var(--on-accent-dot);
+}

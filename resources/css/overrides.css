@@ -1,0 +1,67 @@
+/* ----------------------------------------------------------------------- */
+/* Browser default overrides                                               */
+/* ----------------------------------------------------------------------- */
+
+/* Hide the expand arrow on Safari <details> */
+details summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Hide spinners on number inputs */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+/* Hide the clear (X) button on search inputs */
+input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+/* Font smoothing stays the browser's default. `antialiased` turned off the
+   slight thickening macOS gives text, so every weight read a notch lighter
+   than it is. */
+
+/* Alpine x-cloak — hide elements until Alpine boots and evaluates x-show.
+   Without this rule the attribute is a no-op and every x-cloak section flashes
+   visible before (or, if Alpine fails to start, instead of) being hidden. */
+[x-cloak] {
+    display: none !important;
+}
+
+/* Heading defaults — compact app-UI scale, medium weight.
+   Tailwind v4's preflight strips h1-h6 sizing, so set them here.
+
+   These live in the base layer on purpose. Unlayered rules beat every
+   cascade layer, so when they sat at the top level an <h2 class="text-sm
+   font-semibold"> still rendered text-xl font-medium — the utilities on the
+   element were silently ignored. In the base layer they are true defaults:
+   a bare <h2> gets text-h2, and any size/weight utility on the element wins.
+   Markup ported from shadcnblocks depends on this (its headings always carry
+   their own text-* / font-* classes). */
+@layer base {
+    /* Body text is text-base (14px) and regular (400), so text without a
+       size of its own is 14px, not the browser's 16px. Secondary text is
+       grey (text-subtle) at
+       the same 400; headings 500, titles 600. Form controls
+       inherit it (preflight sets font: inherit). h1 and h2 are titles, so
+       their sizes carry 600 (theme-tokens.css); h3 to h6 are headings. */
+    body { font-size: var(--text-base); font-weight: 400; }
+
+    h1 { @apply text-h1; font-family: var(--font-heading); }
+    h2 { @apply text-h2; font-family: var(--font-heading); }
+
+    /* The title sizes come with the title face. In the base layer, so a
+       font-* utility on the same element still wins. */
+    .text-h1,
+    .text-h2,
+    .text-title { font-family: var(--font-heading); }
+    h3 { @apply text-lg   font-medium; }
+    h4 { @apply text-base font-medium; }
+    h5 { @apply text-sm   font-medium; }
+    h6 { @apply text-xs   font-medium; }
+}

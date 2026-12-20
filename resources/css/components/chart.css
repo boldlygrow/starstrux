@@ -1,0 +1,50 @@
+/* =========================================================================
+   Charts: <x-strux::chart>
+
+   The series colours are the chart tokens (--chart-primary, --chart-1 to
+   --chart-10, set per mode in theme-light.css and theme-dark.css) and the
+   status colours below. The chrome around them (axis labels, grid lines,
+   the tooltip) comes from these variables too. The chart's script reads
+   them all off the element when it draws, so a nested .dark scope gets dark
+   colours.
+
+   Everything here points at plain theme variables (--card, --overlay…),
+   never Tailwind's --color-* bridges: those are declared @theme inline, so
+   Tailwind only emits them when something references them, and they
+   resolve on :root, which a nested .dark scope can't change.
+
+   Status series take a step that reaches 3:1 on the surface (WCAG 1.4.11):
+   -600 in light mode (emerald 3.7, amber 3.2, red 4.8, sky 4.0 on white),
+   -500 in dark (7.7, 8.9, 5.0, 7.0 on ink-925). tests/ChartTokensTest.php
+   checks every value.
+   ========================================================================= */
+
+[data-slot="chart"] {
+    --strux-chart-label: var(--chart-colors-labels);
+    --strux-chart-grid: var(--chart-colors-grid-border);
+    --strux-chart-tooltip-bg: var(--overlay);
+    --strux-chart-tooltip-fg: var(--foreground);
+    --strux-chart-tooltip-muted: var(--muted-foreground);
+    --strux-chart-tooltip-border: var(--border);
+    --strux-chart-surface: var(--card);
+    --strux-chart-success: var(--success-600);
+    --strux-chart-warning: var(--warning-600);
+    --strux-chart-danger: var(--danger-600);
+    --strux-chart-info: var(--info-600);
+}
+
+[data-slot="chart"]:where(.dark, .dark *) {
+    --strux-chart-label: var(--chart-colors-labels-inverse);
+    --strux-chart-grid: var(--chart-colors-grid-border-inverse);
+    --strux-chart-success: var(--success-500);
+    --strux-chart-warning: var(--warning-500);
+    --strux-chart-danger: var(--danger-500);
+    --strux-chart-info: var(--info-500);
+}
+
+/* The frame carries the chart's height inline, so it keeps its space before
+   the script draws, and when the app hasn't registered Chart.js. */
+[data-slot="chart"] [data-slot="chart-frame"] {
+    position: relative;
+    width: 100%;
+}

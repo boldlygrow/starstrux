@@ -1,0 +1,94 @@
+---
+title: "Accessibility"
+description: "Every Starstrux component meets WCAG 2.2 AA by default, in light and dark mode. What the components handle, and the rules pages follow."
+icon: "accessibility"
+---
+
+There is no accessibility mode: every component meets WCAG 2.2 Level AA by
+default, in both modes. Most of it comes free with the components; a few
+rules depend on how a page puts them together.
+
+## What the components handle
+
+| Area | What Starstrux does |
+|---|---|
+| Contrast | Text reaches 4.5:1 and control edges (fields, checkboxes, radios, switches) 3:1, in both modes and with every named accent |
+| Focus | A 2px accent ring on every control, never removed without a replacement |
+| Buttons | Native `<button>` or `<a>`, `aria-disabled` when disabled, `aria-busy` while loading |
+| Menus | `aria-haspopup`, `aria-expanded`, `role="menu"`, and Escape closes |
+| Dialogs | `role="dialog"`, `aria-modal`, a focus trap, and Escape closes |
+| Forms | Linked `<label>`s, `aria-required`, `aria-invalid`, and errors tied with `aria-describedby` |
+| Tables | Semantic HTML, `scope="col"`, `aria-sort` |
+| Navigation | `aria-current="page"` on the current item; the nav panel's tabs are ARIA tabs with arrow keys |
+| Tooltips | Open on keyboard focus as well as hover |
+| Status | Never colour alone: a word or a symbol with every status colour |
+| Targets | At least 24 × 24px |
+
+## Rules for pages
+
+<AccordionGroup>
+  <Accordion title="One h1 per page" icon="heading-1" defaultOpen>
+    It's the page header's title. A page that is only a Filament table calls
+    `->pageTitle()` on the table instead. A page with neither still needs
+    one, even if visually hidden.
+  </Accordion>
+  <Accordion title="Never skip a heading level" icon="list-tree">
+    Card titles and empty states are `h2` under the page header. Inside a
+    card that has its own title, or inside a dialog, pass `as="h3"`, or set
+    `<x-strux::page-body level="3">` once for a body of them. The level never
+    changes the look.
+  </Accordion>
+  <Accordion title="Name every dialog" icon="message-square">
+    Use `<x-strux::modal.header title="…">`, or give your own heading
+    `id="{modal id}-label"`.
+  </Accordion>
+  <Accordion title="Don't remove focus" icon="focus">
+    No `outline-none` or `focus:outline-hidden` without Starstrux's ring in
+    its place. In Tailwind 4, `outline-hidden` cancels an `outline-2` on the
+    same element.
+  </Accordion>
+  <Accordion title="Links in sentences are text links" icon="link">
+    Use `<x-strux::text-link>`, which underlines itself inside running text:
+    the accent alone isn't 3:1 against the body text.
+  </Accordion>
+  <Accordion title="No inline event handlers" icon="ban">
+    `onclick="…"` is blocked by the Content Security Policy. Use a link, a
+    form, Alpine or Livewire.
+  </Accordion>
+  <Accordion title="Name colours by token in charts" icon="chart-line">
+    `chart-primary`, `chart-3`, `success`; never a hex, so contrast holds in
+    both modes.
+  </Accordion>
+  <Accordion title="Give text a colour" icon="type">
+    Text outside a component gets `text-default` or `text-subtle`; don't rely
+    on what the body inherits.
+  </Accordion>
+  <Accordion title="Give drag a keyboard path" icon="move">
+    Anything that drags also works from a menu: a kanban card's menu holds
+    "Move to…".
+  </Accordion>
+</AccordionGroup>
+
+## Check a page
+
+<Steps>
+  <Step title="Run axe in both modes">
+    Run [axe](https://github.com/dequelabs/axe-core) with the WCAG 2.1 A and AA
+    rules on the page, then toggle `class="dark"` on `<html>` and run it
+    again. Zero violations is the bar. axe can't measure text on gradients
+    (button labels); Starstrux tunes those in its button CSS.
+  </Step>
+  <Step title="Tab through it once">
+    Every control shows a focus ring, nothing covers the focused element, and
+    focus never gets stuck.
+  </Step>
+  <Step title="Run the design lint">
+    It catches raw colours, missing focus replacements and legacy components
+    before they reach a page. See [Build with AI agents](/ai/overview#the-design-lint).
+  </Step>
+</Steps>
+
+<Note>
+  Screen-reader passes (VoiceOver with Safari, NVDA with Firefox) need a
+  person. Run one on a page's main flow before its release.
+</Note>

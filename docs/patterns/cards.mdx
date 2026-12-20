@@ -1,0 +1,126 @@
+---
+title: "Cards"
+description: "A card's header, its one-line description, its state at the right of the title row, and the menu that holds everything it leads to."
+icon: "square-stack"
+---
+
+A card is the page's unit of content: a white surface (a step up in dark
+mode) with an 8px corner, a hairline edge and the faintest shadow. It never
+has a coloured header, an accent fill or a gradient.
+
+## Anatomy
+
+```blade
+<x-strux::card>
+    <x-strux::card.header>
+        <x-strux::card.title>Members</x-strux::card.title>
+        <x-strux::card.description>12 people with access.</x-strux::card.description>
+        <x-strux::card.menu title="Members">
+            <x-slot:actions>
+                <x-strux::button size="sm" variant="secondary" icon="phosphor-user-plus" tooltip="Invite People" aria-label="Invite People" />
+            </x-slot:actions>
+            <x-strux::dropdown.item href="/workspaces/12/members" icon="phosphor-users">View All Members</x-strux::dropdown.item>
+            <x-strux::dropdown.divider />
+            <x-strux::dropdown.item as="button" icon="phosphor-download-simple" wire:click="export">Export Members</x-strux::dropdown.item>
+        </x-strux::card.menu>
+    </x-strux::card.header>
+
+    <x-strux::card.body>…</x-strux::card.body>
+</x-strux::card>
+```
+
+| Part | Rule |
+|---|---|
+| Title | 20px / 600 in Geist, plain text, never a link; `h2` by default, `as="h3"` in a nested context |
+| Description | One short line: what the card shows, or its current state |
+| Menu | The "…" at the top right, on the title's line |
+| Actions | Icon buttons only, joined to the "…" |
+| Body | The content; `flush` for a table or list edge to edge |
+
+## The description is one line
+
+Say what the card shows, or its state right now. Schedules, policies and how
+to use it go in the body.
+
+<Columns cols={2}>
+  <Card title="Do" icon="check">
+    **Backups** · "Last backup 2026-12-19 02:04 UTC."
+  </Card>
+  <Card title="Don't" icon="x">
+    **Backups** · "Nightly at 02:00 UTC, kept for 30 days, restored to a
+    scratch database every Sunday."
+  </Card>
+</Columns>
+
+A fact that isn't a state goes in the description too, after a dot: "Cloud
+Run + dedicated SQL · Isolation 3 of 4". Never as a badge.
+
+## Every card has a menu
+
+`<x-strux::card.menu>` is the card's "…": what the card leads to, then what
+you can do with it, so everything on a card can be reached. It's named
+"*Title* Actions", which is its tooltip and what a screen reader says.
+
+<Steps>
+  <Step title="Where it leads">
+    "View All Members". The card's own navigation lives here: no "View All"
+    footer link, and the title stays plain text.
+  </Step>
+  <Step title="What you can do">
+    "Export Members", after a divider.
+  </Step>
+  <Step title="Copy Link to This Card">
+    Added for you: it copies the page's address with the card's anchor, and
+    confirms in a toast. A card with nothing else has this alone.
+  </Step>
+  <Step title="Anything destructive, last">
+    "Remove Workspace", in red.
+  </Step>
+</Steps>
+
+The card's most-used action may stay an icon button, joined to the "…" in a
+button group (the `actions` slot), with a tooltip and a matching
+`aria-label`.
+
+## The card's state
+
+A card's state sits at the right of its title row, just before its actions
+and the "…".
+
+```blade
+{{-- Nowhere to go: a small badge --}}
+<x-strux::card.menu title="Health" status="warning" status-label="Degraded" />
+
+{{-- Somewhere to go: a soft button in its colours --}}
+<x-strux::card.menu title="Domain" status="warning" status-label="Not Verified" status-href="/domains/verify" />
+
+{{-- A Livewire action: a button of your own --}}
+<x-strux::card.menu title="Rollout">
+    <x-slot:statusButton>
+        <x-strux::button size="sm" variant="info-soft" text="Paused" wire:click="resume" />
+    </x-slot:statusButton>
+</x-strux::card.menu>
+```
+
+More small badges go before the state, in the `badges` slot. Never put a
+badge inside the title or the description.
+
+## Prompts to copy
+
+`<x-strux::card-clipboard>` holds a prompt or other text a person copies into
+another tool: a card that shows its title and opens, on a click, to its text
+and a copy button. Stack them; with a `group`, one opens at a time.
+
+```blade
+<x-strux::card-clipboard title="Summarize This Workspace" group="prompts">
+Summarize the workspace's health, its last three deploys and anything that needs attention.
+</x-strux::card-clipboard>
+```
+
+## Sizes and headings
+
+- `<x-strux::card size="sm">` tightens the padding, for tiles in a grid.
+- `<x-strux::card.header icon="phosphor-cloud">` adds an icon tile before
+  the title; `divider` rules it off from the body.
+- Card titles inside a card that has its own title, or in a dialog, take
+  `as="h3"`; `<x-strux::page-body level="3">` sets it for every card inside.

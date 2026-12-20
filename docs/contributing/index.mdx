@@ -1,0 +1,182 @@
+---
+title: "Contributing"
+description: "Work on Starstrux beside an app, add a component or a token, test it, and write the commit message and pull request the repository expects."
+icon: "git-pull-request"
+---
+
+Starstrux takes contributions as pull requests on
+[GitHub](https://github.com/boldlygrow/starstrux). Read the
+[design principles](/design/principles) and, for a component, the
+`component-design` skill before you start: most changes that don't merge
+invented a style the library already had.
+
+## Work on it beside an app
+
+Check Starstrux out as a sibling of your app and symlink it into the app's
+`vendor/`, so edits reach the app's Vite build with no publish and no
+`composer update`:
+
+```bash
+# in the app, after composer install
+rm -rf vendor/boldlygrow/starstrux
+ln -s ../../../starstrux vendor/boldlygrow/starstrux
+```
+
+The starter `vite.config.js` resolves the link's real path and allows it, so
+Vite serves the package's files.
+
+<Warning title="composer update follows the link">
+  Re-create the link after any `composer install` or `composer update`. If
+  `composer update` asks "boldlygrow/starstrux has modified files … Discard
+  changes?", answer `n`: it's offering to wipe your working tree in the
+  sibling checkout. Remove the link (`rm vendor/boldlygrow/starstrux`),
+  update, and link it again.
+</Warning>
+
+## Add a component
+
+<Steps>
+  <Step title="Climb the reuse ladder">
+    Use an existing component, compose existing ones, or extend one with a
+    prop, slot or variant. Build a new one only when none of those works,
+    from the recipe book's exact class strings.
+  </Step>
+  <Step title="Create the folder">
+    Every component is a folder with an `index.blade.php`, named in
+    kebab-case: `resources/views/components/usage-card/index.blade.php` is
+    `<x-strux::usage-card>`. Sub-components are sibling files:
+    `card/header.blade.php` is `<x-strux::card.header>`.
+  </Step>
+  <Step title="Write the docblock first">
+    The first line names the component and what it's for; then its Props,
+    Slots, Notes and Examples. The [component reference](/components/overview)
+    is generated from it.
+  </Step>
+  <Step title="Use the shared prop names">
+    `tone` (neutral, primary, info, success, warning, danger), `size` (sm, md,
+    lg), `variant`, `as`, `href`, `icon`. Never a new `color`, `type`, `kind`
+    or `intent`. Props are camelCase in PHP and kebab-case as attributes.
+  </Step>
+  <Step title="Build it from tokens">
+    Role-token utilities (`bg-base`, `text-subtle`, `border-control`) and
+    layout utilities. Component CSS under `resources/css/components/` only
+    for what utilities can't express: gradients, glows, paint areas.
+  </Step>
+  <Step title="Make it accessible">
+    Native elements, a name on every icon-only control, ARIA state, a
+    keyboard path, ids stable across Livewire renders. See
+    [Accessibility](/design/accessibility).
+  </Step>
+  <Step title="Prove it">
+    Render it in both modes beside its closest sibling, run axe on both,
+    run the design lint on it, and add tests.
+  </Step>
+</Steps>
+
+### Component CSS or a utility?
+
+| Component CSS (`resources/css/components/`) | Utility in the template |
+|---|---|
+| Multi-layer gradients | `flex`, `grid`, `gap-*` |
+| `padding-box` and `border-box` paint areas | `items-center`, `justify-between` |
+| Coloured glows | `px-6`, `py-4`, `mt-2` |
+| Hover states that change a gradient | `hidden`, `max-lg:hidden` |
+| Anything over about 80 characters as utilities | Role-token colours: `bg-base`, `text-subtle` |
+
+### Anonymous or class-based
+
+Components are anonymous by default: one `index.blade.php` with `@props`.
+Promote one to a class (`src/View/Components/<Name>.php`) only when it needs
+constructor injection or `shouldRender()`.
+
+## Add a token
+
+<Steps>
+  <Step title="Decide its role">
+    If an existing role token does the job (`bg-muted`, `text-subtle`,
+    `border-strong`), use it. A new value is a design decision first.
+  </Step>
+  <Step title="Give it a value per mode">
+    In `theme-light.css` (`:root`) and `theme-dark.css` (`.dark`), with a
+    comment giving the contrast it was tuned to.
+  </Step>
+  <Step title="Expose it in one namespace">
+    In `theme-tokens.css` under `@theme inline`: `--background-color-{name}`,
+    `--text-color-{name}` or `--border-color-{name}`, so the utility exists
+    only where it makes sense.
+  </Step>
+  <Step title="Regenerate the token table">
+    `python3 .claude/skills/design-language/scripts/token-table.py resources/css`,
+    pasted under the header of the design-language skill's `references/tokens.md`.
+  </Step>
+</Steps>
+
+## Test
+
+```bash
+composer install
+composer test
+```
+
+The suite runs on Pest with Orchestra Testbench, with Filament and Livewire
+booted as apps boot them. It checks that every Blade view compiles, renders
+the components, and renders a real Filament table through the skin. Assert
+structure (elements, attributes, the class a recipe hangs on), not whole
+class strings, so restyling doesn't break tests.
+
+```php tests/ComponentsTest.php
+it('renders a list page header with its title', function () {
+    expect($this->render('<x-strux::page-header title="Workspaces" :crumbs="[]" />'))
+        ->toMatch('/<h1[^>]*>\s*<span[^>]*>\s*Workspaces\s*<\/span>\s*<\/h1>/');
+});
+```
+
+Anything visual also needs both modes rendered in an app.
+
+## Commit messages and pull requests
+
+Git history is where Starstrux explains itself. Every commit message and pull
+request description has two parts:
+
+<Tabs>
+  <Tab title="Changelog">
+    For the developers of the apps built on Starstrux: one tagged bullet per
+    change they'd notice (Breaking, Added, Changed, Deprecated, Removed,
+    Fixed, Security), with a `How:` line when they have to act. `- None.` and
+    the reason when they'd notice nothing.
+  </Tab>
+  <Tab title="Technical">
+    For engineers: what was wrong or missing and what the change does about
+    it, a bullet per area naming the identifiers to search for, then
+    `Decisions:`, `Left in place:` and `Tests:` when they have something to
+    say.
+  </Tab>
+</Tabs>
+
+```text
+feat(card): a card's state at the title row's right, badge or button
+
+Changelog:
+- Added: `<x-strux::card.menu>` takes `status` and `statusLabel`, as the
+  page header does, at the right end of the title row.
+  - How: pass `status` and `status-label` to the card's `card.menu`
+    instead of writing a badge inside the card title.
+
+Technical:
+State badges inside card titles, at the title's size, looked broken …
+```
+
+Pull requests are merged with a merge commit, never squashed, and the merge
+commit carries the pull request's title and description. Anything a reviewer
+needs that doesn't belong in Git (what was tested, what it depends on, a
+checklist) goes in the first comment, headed **Merge Checklist**. The
+`commit-message` skill has the procedure and a checker script, and
+[`CONTRIBUTING.md`](https://github.com/boldlygrow/starstrux/blob/main/CONTRIBUTING.md)
+has every rule.
+
+## Versions
+
+Versions are semantic, `MAJOR.MINOR.PATCH`, tagged without a `v`. Before
+1.0, a breaking change bumps the minor version and anything else the patch
+version, and products pin a minor version. Each release's notes are its
+section of the changelog.

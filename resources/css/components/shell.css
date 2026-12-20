@@ -1,0 +1,25 @@
+/* ----------------------------------------------------------------------- */
+/* The page in the shell: <x-strux::layouts.app>'s <main data-shell="page">  */
+/* ----------------------------------------------------------------------- */
+/* From `md` up the page's own <x-strux::page-header> sits on the shell and */
+/* its <x-strux::page-body> draws the inset under it and scrolls, so both   */
+/* stay inside the page: a Livewire page keeps its header in its component, */
+/* where wire: actions reach it and updates re-render it.                    */
+@media (width >= 48rem) {
+    /* A Livewire page's root (it carries wire:id) lays out as if it weren't
+       there, so its header and body are rows of <main>. */
+    [data-shell="page"] > [wire\:id] {
+        display: contents;
+    }
+
+    /* A page with no page-body (an older page, or a table straight under its
+       header) keeps <main> itself as the inset, as before 0.2.4, with the
+       header inside it. */
+    [data-shell="page"]:not(:has([data-slot="page-body"])) {
+        margin: calc(var(--spacing) * 2);
+        overflow-y: auto;
+        border-radius: var(--radius-xl);
+        background-color: var(--bg-base);
+        box-shadow: 0 0 0 1px var(--color-border);
+    }
+}

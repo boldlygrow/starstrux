@@ -1,0 +1,15 @@
+Starstrux
+Copyright 2026 Boldly Grow Holdings LLC
+
+This product includes software developed by Boldly Grow Holdings LLC, licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+Parts of Starstrux's component markup began from the free examples of Preline
+UI (https://github.com/htmlstreamofficial/preline), by Preline Labs Ltd., used
+under Preline UI's dual licence, the MIT License and the Preline UI Fair Use
+License. Starstrux doesn't use or include Preline UI's JavaScript or package.
+Starstrux also began as a copy of ui-blade by Provisionr LLC, and adapts code
+from shadcn/ui and Filament, under the MIT License.
+
+The copyright notices and licence texts of all of them are in
+THIRD-PARTY-NOTICES.md.

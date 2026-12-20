@@ -1,0 +1,7 @@
+/vendor/
+/composer.lock
+/.phpunit.cache/
+/node_modules/
+/tests/Browser/build/
+/test-results/
+/playwright-report/

@@ -1,0 +1,176 @@
+---
+title: "Accents"
+description: "Pick your product's interactive colour by name, for the whole app or for one organization, with no rebuild. Every contrast holds in both modes."
+icon: "swatch-book"
+---
+
+The accent is the interactive colour: buttons, links, focus rings, checked
+controls and the current nav item. Starstrux has a named set, like
+Tailwind's palette, that a product or one of its tenants picks by name, and
+builds a palette from any hex colour for a brand of its own.
+
+<Frame caption="The nine named accents: each one's rail and nav panel, light mode beside dark mode.">
+  <img src="/images/accents/overview.webp" alt="The rail and nav panel in each of the nine named accents, light mode beside dark mode" />
+</Frame>
+
+## Pick one
+
+Name it in `config/starstrux.php`, for the whole deployment (`theme`) or for
+one organization's workspaces (`organizations`):
+
+```php config/starstrux.php
+'theme' => ['accent' => 'blue'],
+
+'organizations' => [
+    'acme' => ['theme' => ['accent' => 'green']],
+    'globex' => ['theme' => ['accent' => '#b45309']], // a palette of its own
+],
+```
+
+Then check the deployment's colours:
+
+```bash
+php artisan strux:theme
+```
+
+`<x-strux::theme.style>`, which every Starstrux layout includes, prints the
+colour's 13 steps as CSS variables after your stylesheet, with a `.dark` rule
+for a named colour's dark-mode steps. Nothing is rebuilt per tenant.
+[Custom themes](/theming/custom-themes) covers organizations, the logo colour
+and the policy the printed styles need.
+
+## The set
+
+<Color variant="table">
+  <Color.Row title="Pink · 342">
+    <Color.Item name="Light 600" value="#C32799" />
+    <Color.Item name="Dark 450" value="#E164B8" />
+  </Color.Row>
+  <Color.Row title="Red · 10">
+    <Color.Item name="Light 600" value="#9A013C" />
+    <Color.Item name="Dark 450" value="#EA6681" />
+  </Color.Row>
+  <Color.Row title="Orange · 41">
+    <Color.Item name="Light 600" value="#BA4A19" />
+    <Color.Item name="Dark 450" value="#E76E3E" />
+  </Color.Row>
+  <Color.Row title="Green · 153">
+    <Color.Item name="Light 600" value="#177E45" />
+    <Color.Item name="Dark 450" value="#3FA465" />
+  </Color.Row>
+  <Color.Row title="Teal · 197">
+    <Color.Item name="Light 600" value="#037A7C" />
+    <Color.Item name="Dark 450" value="#31A0A3" />
+  </Color.Row>
+  <Color.Row title="Blue · 242">
+    <Color.Item name="Light 600" value="#1373AC" />
+    <Color.Item name="Dark 450" value="#3C98D7" />
+  </Color.Row>
+  <Color.Row title="Violet · 289">
+    <Color.Item name="Light 600" value="#774CEE" />
+    <Color.Item name="Dark 450" value="#9484E9" />
+  </Color.Row>
+  <Color.Row title="Purple · 307">
+    <Color.Item name="Light 600" value="#9E32E7" />
+    <Color.Item name="Dark 450" value="#B277E7" />
+  </Color.Row>
+  <Color.Row title="Gray">
+    <Color.Item name="Light 600" value="#333333" />
+    <Color.Item name="Dark 450" value="#FAFAFA" />
+  </Color.Row>
+</Color>
+
+| Name | OKLCH hue | Where it sits |
+|---|---|---|
+| `pink` | 342 | 36° from danger's rose |
+| `red` | 10 | Crimson, beside danger's rose (18) and red (27); two steps darker in light mode, so it reads red, not pink |
+| `orange` | 41 | Between danger's red (27) and warning's amber (58) |
+| `green` | 153 | Beside success (168) |
+| `teal` | 197 | |
+| `blue` | 242 | Beside information (257) |
+| `violet` | 289 | |
+| `purple` | 307 | |
+| `gray` | none | Charcoal in light mode; light fills in dark mode, with dark text and marks on them |
+
+`nebula`, the purple of Starstrux's default theme, is a name too. `fuchsia`,
+`indigo` and `cyan`, from before the set, still work at their old colours;
+`php artisan strux:theme` names the colour that replaces each.
+
+## How they're built
+
+<AccordionGroup>
+  <Accordion title="Contrast holds whatever the hue" icon="contrast">
+    Every step keeps the luminance of the default accent's step, so every
+    contrast in the system holds: labels on the primary button, links on
+    cards, focus rings, checkmarks on their fills, in both modes. The package's
+    tests check each named colour against them.
+  </Accordion>
+  <Accordion title="Each as strong as its hue allows" icon="gauge">
+    At every step, the colour goes from a calm accent (0.30 of the default's
+    chroma) toward the most chroma sRGB can show there: 5/6 of the way in
+    light mode, 2/3 in dark mode, so solid fills don't glow on a dark page. A
+    hue whose gamut reaches far, like pink or purple, comes out more vivid
+    than one whose gamut stops short, like teal.
+  </Accordion>
+  <Accordion title="Beside the status colours, not on them" icon="circle-alert">
+    An accent that matched danger's red would make every button look like an
+    error, so red, orange and green sit beside their status colours. The blue
+    accent sits 15° from the information blue, close enough to look related,
+    since the information blue's button is rarely used.
+  </Accordion>
+  <Accordion title="The gray's dark mode" icon="moon">
+    Its dark-mode fills are light, so text and marks on them are dark:
+    `text-on-accent` and the checkbox, radio and indeterminate marks follow
+    it. Use `text-on-accent`, not `text-white`, on a filled accent of your
+    own.
+  </Accordion>
+</AccordionGroup>
+
+## Each colour
+
+Light mode on the left, dark mode on the right. The status card shows the
+status colours beside the accent.
+
+<Tabs>
+  <Tab title="Pink">
+    <Frame><img src="/images/accents/pink.webp" alt="The pink accent in light and dark mode" /></Frame>
+  </Tab>
+  <Tab title="Red">
+    <Frame><img src="/images/accents/red.webp" alt="The red accent in light and dark mode" /></Frame>
+  </Tab>
+  <Tab title="Orange">
+    <Frame><img src="/images/accents/orange.webp" alt="The orange accent in light and dark mode" /></Frame>
+  </Tab>
+  <Tab title="Green">
+    <Frame><img src="/images/accents/green.webp" alt="The green accent in light and dark mode" /></Frame>
+  </Tab>
+  <Tab title="Teal">
+    <Frame><img src="/images/accents/teal.webp" alt="The teal accent in light and dark mode" /></Frame>
+  </Tab>
+  <Tab title="Blue">
+    <Frame><img src="/images/accents/blue.webp" alt="The blue accent in light and dark mode" /></Frame>
+  </Tab>
+  <Tab title="Violet">
+    <Frame><img src="/images/accents/violet.webp" alt="The violet accent in light and dark mode" /></Frame>
+  </Tab>
+  <Tab title="Purple">
+    <Frame><img src="/images/accents/purple.webp" alt="The purple accent in light and dark mode" /></Frame>
+  </Tab>
+  <Tab title="Gray">
+    <Frame><img src="/images/accents/gray.webp" alt="The gray accent in light and dark mode" /></Frame>
+  </Tab>
+</Tabs>
+
+## A palette of your own
+
+A hex colour gives a palette at its hue and saturation, each step at the
+default's luminance, used in both modes. Its 600 step isn't the hex itself: a
+brand colour too light or too dark for buttons moves to the luminance buttons
+need. `php artisan strux:theme` warns about a hex whose hue reads as a status
+(reds as danger, oranges as warning, greens as success, blues as information)
+or that reads as grey.
+
+<Note>
+  A product that compiles its own theme, with its own ramp, uses a theme
+  file instead: see [Custom themes](/theming/custom-themes).
+</Note>

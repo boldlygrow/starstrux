@@ -1,0 +1,195 @@
+---
+title: "Design principles"
+description: "The ten decisions Starstrux's look follows from, how to make a visual decision, and the rules pages follow."
+icon: "palette"
+---
+
+Starstrux is for operational software: admin consoles, fleets, directories,
+billing. The people using it scan, compare and act many times a day, so the
+design favours density, exact data and calm over decoration. Every rule below
+exists so that a page built by anyone, or by an agent, looks like it was
+always part of the product.
+
+## Ten decisions
+
+<AccordionGroup>
+  <Accordion title="1. Two text colours, no more" icon="type" defaultOpen>
+    `text-default` for body text, labels and titles, and `text-subtle` (one
+    grey) for help text, descriptions, subtitles and metadata. Supporting text
+    steps back in colour only and keeps the body's 400 weight. Never
+    translucent text, a third grey or `font-light`. Both pass 8:1 on a card,
+    in both modes.
+  </Accordion>
+  <Accordion title="2. Hierarchy from size and weight" icon="heading">
+    Titles 600, headings and labels 500, body and supporting text 400.
+  </Accordion>
+  <Accordion title="3. One accent, with one meaning" icon="mouse-pointer-click">
+    The accent means "interactive, or ours": links, focus, checked controls,
+    the current nav item, the primary button. It never means a status. Focus
+    is a 2px accent ring everywhere.
+  </Accordion>
+  <Accordion title="4. Status colours are fixed and universal" icon="circle-alert">
+    Green for success, amber for warning, red for danger, blue for
+    information, the same in every theme, and always with a word or a symbol,
+    never colour alone.
+  </Accordion>
+  <Accordion title="5. Flat surfaces, translucent hairlines" icon="square">
+    Depth is a step in surface colour plus a 1px line. Lines are translucent,
+    so they sit right on any surface in either mode. Cards get the faintest
+    shadow and nothing more.
+  </Accordion>
+  <Accordion title="6. Buttons are the only lit things" icon="lightbulb">
+    Buttons have a gradient fill, an inner highlight and a soft glow in their
+    own colour. Nothing else glows: no gradient cards, coloured shadows or
+    glass.
+  </Accordion>
+  <Accordion title="7. Dense by default" icon="rows-3">
+    A 14px body and 13px tables, forms and controls; 38px buttons (32px
+    small), fields about 42px, 32px table rows, 16px between siblings.
+    Whitespace groups things; it isn't decoration.
+  </Accordion>
+  <Accordion title="8. Data is exact" icon="hash">
+    Dates are `YYYY-MM-DD` and times UTC. IDs, keys and scopes are mono, and an
+    ID someone will copy is a code chip. Counts are real numbers. An empty
+    state says why it's empty, and a disabled control says why it's disabled.
+  </Accordion>
+  <Accordion title="9. Components, not utilities" icon="blocks">
+    Appearance lives in the library. Pages carry layout utilities only. A
+    page that needs an appearance utility has found a missing prop.
+  </Accordion>
+  <Accordion title="10. Both modes, every time" icon="sun-moon">
+    Light and dark are both first-class. Dark mode is neutral grey: cards a
+    step above a near-black page, never navy. Tokens switch the mode, so no
+    page writes `dark:`.
+  </Accordion>
+</AccordionGroup>
+
+## Making a visual decision
+
+Work down the list and stop at the first answer:
+
+<Steps>
+  <Step title="Is there a component?">
+    Use it, with its props. The [component reference](/components/overview)
+    lists every one by job.
+  </Step>
+  <Step title="Is there a recipe?">
+    Inside a component, copy the exact class string another component uses
+    for the same part. `bg-primary/10` and `bg-primary/12` are two styles.
+  </Step>
+  <Step title="Is there a token?">
+    Use the role token whose job matches: `bg-base`, `text-subtle`,
+    `border-control`. Never a ramp step (`ink-400`) or a raw palette colour
+    (`text-gray-500`). See [Tokens](/design/tokens).
+  </Step>
+  <Step title="Still nothing?">
+    Then it's a design decision. Propose it with its reason and one
+    alternative, rendered side by side, before building it. Never quietly
+    invent a colour, radius, shadow, type size, icon set or animation.
+  </Step>
+</Steps>
+
+## Hierarchy, cheapest lever first
+
+When something needs more or less emphasis, reach for these in order:
+
+1. **Position and grouping**: move it up, give it its own card, or title its group.
+2. **Size**, one step on the type scale.
+3. **Weight**: 400, 500, 600.
+4. **Colour step**: `text-subtle` to push back, `text-default` to bring forward.
+5. **Accent**, for a link or a label.
+6. **Status colour**, only when it really is a status.
+7. **Fill**, as a badge or a tinted tile. The loudest lever: once per group.
+
+If you're on lever 6 or 7 for something that isn't a status or the main
+action, back up.
+
+## Type
+
+| Role | Size and weight |
+|---|---|
+| Page title | The page's breadcrumb, 16px / 600 in Geist: "Workspaces / Nordhavn Shipping", its parents as links |
+| Card, table, dialog and drawer titles | 20px / 600 in Geist (`text-title`) |
+| Body copy, lists, card bodies | 14px on 21px / 400 (`text-base`), the page default |
+| Tables, forms, controls | 13px on 20px / 400 (`text-sm`) |
+| Field, checkbox and radio labels | 13px / 500 |
+| Help text and descriptions | `text-subtle` / 400; field help 12px |
+| Uppercase labels | `eyebrow text-xs`: 12px / 600 in `text-subtle` |
+| Data | Red Hat Mono for IDs, keys, scopes and dates; tabular numbers for columns |
+
+- No more than three sizes in one card. A fourth means the card is doing two jobs.
+- The heading level is structure, not size: an `h2` and an `h3` card title look the same.
+- Left-align almost everything. Centre only empty states and single-number tiles; right-align numbers in tables.
+- The scale is 12, 13, 14, 16, 18, 20 and 24px. Never an arbitrary size.
+
+## Shape and density
+
+| Element | Radius | Height |
+|---|---|---|
+| Buttons | 6px | 38px (small 32px, large 44px) |
+| Fields, selects, menus | 6px | About 42px |
+| Cards, panels, dialogs | 8px | |
+| Badges | 4px | 28px beside code chips |
+| Table rows | Square | 32px, with 28px row icon buttons |
+
+Corners stop at 8px: the radius scale itself is capped, so nothing can be
+rounder. Elevation is only for things that float: menus, popovers, dialogs,
+drawers and a card being dragged.
+
+## States
+
+Every interactive element has all of them:
+
+| State | Treatment |
+|---|---|
+| Hover | One step: a tint, a stronger edge or a darker text colour, never all three |
+| Focus | A 2px accent ring, which is never removed without a replacement |
+| Selected or current | The accent, with `aria-current` or `aria-selected` set |
+| Disabled | Half opacity, plus a reason in a tooltip |
+| Loading | A spinner in the control that started it; the layout stays put |
+| Error | A red edge, and a message under the field that says the fix |
+| Empty | What will appear and how to make it appear, with one action |
+
+Tooltips open on keyboard focus as well as hover.
+
+## House rules for pages
+
+<Columns cols={2}>
+  <Card title="Page header" icon="panel-top" href="/patterns/page-header">
+    The title is the page's breadcrumb. Its main action is an outline button
+    joined to a "…" menu that holds the rest.
+  </Card>
+  <Card title="Buttons" icon="mouse-pointer" href="/patterns/buttons">
+    Filled buttons only submit a form or confirm a dialog. Two buttons side by
+    side are the same size; related ones join in a group.
+  </Card>
+  <Card title="Cards" icon="square-stack" href="/patterns/cards">
+    Every card has a "…" menu. Its description is one short line; its state
+    sits at the right of its title row.
+  </Card>
+  <Card title="Forms" icon="text-cursor-input" href="/patterns/forms">
+    A wizard form or a simple form. Save and Cancel sit in the page header.
+    Columns follow the form's width.
+  </Card>
+</Columns>
+
+- **No icon soup.** An icon earns its place when it speeds recognition:
+  status, navigation, a file type. Never beside every label.
+- **Badges are labels, not decoration.** At most two on a line, and never
+  repeating the column header.
+- **Drawers for records, dialogs for decisions.** Opening a record from a
+  list opens a drawer; a dialog asks one question.
+- **Toasts confirm, alerts persist.** A toast says something just happened;
+  an alert stays while it's true.
+- **No emoji, exclamation marks or illustrations in the product.**
+- **Copy proportions, not looks.** Take spacing and structure from
+  references; take colour and type from Starstrux.
+
+<Visibility for="agents">
+  Before writing any appearance class on a page, check for a component or a
+  prop that does it. The design lint
+  (`python3 vendor/boldlygrow/starstrux/.claude/skills/design-review/scripts/design-lint.py resources/views --quiet`)
+  flags raw palette colours, hex values, `dark:` on pages, inline styles,
+  translucent text, off-scale sizes and radii, and legacy components. Fix
+  everything it reports as an error before finishing.
+</Visibility>

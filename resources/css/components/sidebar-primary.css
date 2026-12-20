@@ -1,0 +1,71 @@
+/* =============================================================================
+   Sidebar primary — nav link hover + current-page treatment.
+
+   Hover  → ports the .btn-secondary recipe (soft surface + slate border +
+            inset highlight) so hovered links read as a quiet elevated chip.
+   Active → sky→blue gradient (the .btn-tertiary family) + white text +
+            glow, so the current page reads as a solid CTA-style chip.
+
+   Same shape (radius, padding, inset) as siblings — no bleed, no shell
+   fusion. Both recipes are kept in sync with buttons.css.
+   ============================================================================= */
+
+.sidebar-primary-link {
+    /* Transparent border keeps the box sized so siblings don't shift when
+       the hover/active border appears. */
+    border: 1px solid transparent;
+    color: var(--sidebar-primary-nav-foreground);
+    transition:
+        background 120ms ease,
+        border-color 120ms ease,
+        box-shadow 120ms ease,
+        color 120ms ease,
+        margin 120ms ease;
+}
+
+.sidebar-primary-link:not([aria-current="page"]):hover {
+    background:
+        linear-gradient(180deg, rgba(15, 23, 42, 0.02) 0%, rgba(15, 23, 42, 0) 100%),
+        #ffffff;
+    border-color: var(--color-ink-150);
+    color: var(--color-ink);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.6),
+        0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.sidebar-primary-link:focus-visible {
+    outline: 2px solid var(--border-focus); /* 2px accent, as on fields and buttons */
+    outline-offset: 2px;
+}
+
+.sidebar-primary-link[aria-current="page"] {
+    background:
+        linear-gradient(135deg, var(--color-sky-400) 0%, var(--color-blue-600) 100%) padding-box,
+        linear-gradient(135deg, var(--color-sky-500) 0%, var(--color-blue-700) 100%) border-box;
+    color: #fff;
+    border-color: transparent;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 1px 2px rgba(0, 0, 0, 0.22),
+        0 4px 12px color-mix(in oklab, var(--color-sky-400) 18%, transparent);
+}
+
+/* Dark mode — hover recipe and active border swap to their darker variants,
+   matching the .btn-secondary / .btn-primary dark-mode treatments. */
+.dark .sidebar-primary-link:not([aria-current="page"]):hover {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 100%),
+        var(--color-ink-850);
+    border-color: color-mix(in oklab, var(--color-white) 14%, transparent);
+    color: #f5f7fb;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.dark .sidebar-primary-link[aria-current="page"] {
+    background:
+        linear-gradient(135deg, var(--color-sky-400) 0%, var(--color-blue-600) 100%) padding-box,
+        linear-gradient(135deg, var(--color-sky-700) 0%, var(--color-blue-900) 100%) border-box;
+}

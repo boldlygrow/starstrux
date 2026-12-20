@@ -1,0 +1,473 @@
+/* ----------------------------------------------------------------------- */
+/* Theme tokens                                                            */
+/* ----------------------------------------------------------------------- */
+/* Tailwind-facing token names. Values come from theme-light.css and       */
+/* theme-dark.css. Edit here only to add/remove tokens or change palettes. */
+/* The accent ramp (accent-*) and the logo colour (brand) are declared by  */
+/* the theme the app imports after index.css (themes/starstrux.css).       */
+/* ----------------------------------------------------------------------- */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+}
+
+@theme {
+  /* Radius scale, capped at 8px (docs/internal/light-mode-brief.md, Shape). The scale
+     itself is capped rather than every component's classes, so rounded-lg
+     (controls) is 6px, rounded-xl and up (cards, panels, dialogs) are 8px,
+     and nothing on a product surface can go rounder. rounded-full stays for
+     switches, dots and progress bars. */
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.5rem;
+  --radius-4xl: 0.5rem;
+  --radius-full: calc(infinity * 1px);
+
+  /* Type sizes in rem so they follow the browser's default font size and
+     zoom. At the default 16px: xs 12px on an 18px line (labels, mono, help
+     text), sm 13px on 20px (forms, tables, tabs, sidebar links, Filament
+     cells, card descriptions), base 14px on 21px (the page default: body
+     copy, lists, card bodies, any text without a size). Body sizes have a line
+     height of about 1.5, rounded to a whole pixel. One size for everyone,
+     no per-user setting.
+
+     Body text is regular (400, set on body in overrides.css), and so is
+     supporting text: help, descriptions and metadata are set apart by the
+     grey of text-subtle, not by a lighter weight. The body sizes don't carry
+     a weight: Tailwind's text-* utility would then set it on every element
+     that uses the size, so a text-xs inside a medium or semibold parent
+     would lose that weight. Semibold is Tailwind's 600, the same as the
+     titles below, and medium is 500.
+
+     Titles do carry one, 600: text-h1 is any bare <h1> (16px on 24px; the
+     page header's title is its breadcrumb, parents included), text-h2 any bare <h2>
+     (24px on 30px), and text-title the
+     title of a card, table, dialog or drawer (20px on a 24px line, so a
+     title row stays 24px tall whatever the title size). A weight
+     utility on the same element still wins. All three are set in
+     --font-heading (overrides.css pairs the face with the size).
+
+     Uppercase labels (the `eyebrow` utility, section dividers) have their own
+     size, text-2xs (12px on a 16px line), so they stay compact whatever
+     text-xs does: wide-tracked capitals read about two sizes larger than the
+     same size in sentence case. `eyebrow text-xs` still works; it renders at
+     --text-2xs. (Not "text-eyebrow": that's the eyebrow colour,
+     --color-eyebrow.) */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.3125rem;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: calc(1 / 0.75);
+  --default-line-height: 1.5;
+
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.5rem;
+  --text-title--font-weight: 600;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.875rem;
+  --text-h2--font-weight: 600;
+  --text-h1: 1rem;
+  --text-h1--line-height: 1.5rem;
+  --text-h1--font-weight: 600;
+
+  /* Font families. The @font-face rules are emitted by Spatie's @googlefonts
+     Blade directive (see config/google-fonts.php): the app loads Inter
+     (400-700, with its optical-size axis, so larger Inter text gets its
+     tighter display shapes on its own), Geist (600-700) for titles, Red
+     Hat Mono (400-600) and, for marketing pages only, Red Hat Display. */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  /* Titles (text-h1, text-h2, text-title, bare <h1> and <h2>, card, table,
+     dialog and drawer titles) are set in Geist; everything else is Inter.
+     Geist gives titles a crisper, more geometric line than the body, in
+     the same ink. The apps load it next to Inter in config/google-fonts.php.
+     To set titles in Inter too, make this var(--font-sans). */
+  --font-heading: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-display: "Red Hat Display", var(--font-sans);
+  --font-serif: "IBM Plex Serif", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+
+  --font-custom-default: var(--font-sans);
+  /* 2026-05-04 Jeff: Not sure if/where these fonts are used. Leaving for now in-case Preline blocks use them */
+  --font-custom-serif: "Domine", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
+  --font-custom-mono: "Kode Mono", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
+
+  /* Ink: the light-mode text colour, a neutral near-black (18.9:1 on
+     white). */
+  --color-ink: oklch(0.169 0.004 267); /* Hex #0E0F11 / RGB (14, 15, 17) */
+
+  /* Ink ramp — the one neutral family for both modes: neutral greys, chroma
+     0.004 at every step (2026-12-20: backgrounds and surfaces neutral, not
+     navy), each step at the luminance of the cool ramp it replaced, so every
+     contrast holds. A theme keeps it neutral (docs/theming/custom-themes.mdx). It's in
+     @theme rather than @theme inline so that a theme's values reach the
+     ink-* utilities as well as the role tokens. Anchors (contrast pairs in
+     docs/internal/light-mode-brief.md):
+       25   light shell                     300  dark secondary text, 8.5:1
+       400  light control border, 3.2:1     500  dark control border, 3.5:1
+       600  light secondary text, 8.3:1     900  dark fields
+       925  dark cards and canvas           950  dark page */
+  --color-ink-25: oklch(0.979 0.004 267); /* Hex #F7F8FB / RGB (247, 248, 251) */
+  --color-ink-50: oklch(0.960 0.004 267); /* Hex #F0F2F4 / RGB (240, 242, 244) */
+  --color-ink-100: oklch(0.925 0.004 267); /* Hex #E5E6E9 / RGB (229, 230, 233) */
+  --color-ink-150: oklch(0.890 0.004 267); /* Hex #D9DBDD / RGB (217, 219, 221) */
+  --color-ink-200: oklch(0.850 0.004 267); /* Hex #CCCED0 / RGB (204, 206, 208) */
+  --color-ink-300: oklch(0.747 0.004 267); /* Hex #ACADAF / RGB (172, 173, 175) */
+  --color-ink-400: oklch(0.650 0.004 267); /* Hex #8E8F91 / RGB (142, 143, 145) */
+  --color-ink-500: oklch(0.527 0.004 267); /* Hex #6A6B6D / RGB (106, 107, 109) */
+  --color-ink-600: oklch(0.423 0.004 267); /* Hex #4D4E50 / RGB (77, 78, 80) */
+  --color-ink-700: oklch(0.340 0.004 267); /* Hex #37383A / RGB (55, 56, 58) */
+  --color-ink-800: oklch(0.262 0.004 267); /* Hex #232426 / RGB (35, 36, 38) */
+  --color-ink-850: oklch(0.214 0.004 267); /* Hex #18191B / RGB (24, 25, 27) */
+  --color-ink-900: oklch(0.187 0.004 267); /* Hex #121315 / RGB (18, 19, 21) */
+  --color-ink-925: oklch(0.174 0.004 267); /* Hex #0F1012 / RGB (15, 16, 18) */
+  --color-ink-950: oklch(0.130 0.004 267); /* Hex #070709 / RGB (7, 7, 9) */
+}
+
+@theme {
+  /* Green, blue and purple, refined 2026-12-19 to the hues the person chose
+     from reference screenshots: green at OKLCH hue 168, blue at 257, purple
+     at 303, calmer than Tailwind's (chroma at the 600 step 0.105, 0.135 and
+     0.180). These redefine Tailwind's own ramps, so every component, badge,
+     status and chart that names them follows. Each step keeps the WCAG
+     luminance of Tailwind's step of the same number, so every contrast the
+     system was tuned to holds. Emerald and green are one green (success);
+     sky and blue are one blue (info, the tertiary button, highlight text);
+     violet and purple are one purple. Generated by matching luminance at the
+     new hue and clamping to sRGB. */
+  --color-emerald-50: oklch(0.980 0.015 168.0); /* Hex #EFFCF6 / RGB (239, 252, 246) */
+  --color-emerald-100: oklch(0.952 0.038 168.0); /* Hex #D8F8EA / RGB (216, 248, 234) */
+  --color-emerald-200: oklch(0.908 0.067 168.0); /* Hex #B6F0D8 / RGB (182, 240, 216) */
+  --color-emerald-300: oklch(0.850 0.104 168.0); /* Hex #85E4C1 / RGB (133, 228, 193) */
+  --color-emerald-400: oklch(0.771 0.128 168.0); /* Hex #4FCEA5 / RGB (79, 206, 165) */
+  --color-emerald-500: oklch(0.701 0.123 168.0); /* Hex #3BB790 / RGB (59, 183, 144) */
+  --color-emerald-600: oklch(0.601 0.105 168.0); /* Hex #2F9474 / RGB (47, 148, 116) */
+  --color-emerald-700: oklch(0.512 0.085 168.0); /* Hex #29765D / RGB (41, 118, 93) */
+  --color-emerald-800: oklch(0.435 0.069 168.0); /* Hex #245D4A / RGB (36, 93, 74) */
+  --color-emerald-900: oklch(0.381 0.056 168.0); /* Hex #204C3D / RGB (32, 76, 61) */
+  --color-emerald-950: oklch(0.264 0.037 168.0); /* Hex #112B21 / RGB (17, 43, 33) */
+
+  --color-green-50: oklch(0.983 0.010 168.0); /* Hex #F4FCF8 / RGB (244, 252, 248) */
+  --color-green-100: oklch(0.964 0.024 168.0); /* Hex #E5F9F0 / RGB (229, 249, 240) */
+  --color-green-200: oklch(0.929 0.045 168.0); /* Hex #CBF2E2 / RGB (203, 242, 226) */
+  --color-green-300: oklch(0.878 0.081 168.0); /* Hex #A1E9CD / RGB (161, 233, 205) */
+  --color-green-400: oklch(0.801 0.113 168.0); /* Hex #6CD5B0 / RGB (108, 213, 176) */
+  --color-green-500: oklch(0.732 0.119 168.0); /* Hex #4DC09A / RGB (77, 192, 154) */
+  --color-green-600: oklch(0.634 0.105 168.0); /* Hex #3C9F7E / RGB (60, 159, 126) */
+  --color-green-700: oklch(0.533 0.083 168.0); /* Hex #337C63 / RGB (51, 124, 99) */
+  --color-green-800: oklch(0.453 0.064 168.0); /* Hex #2D624F / RGB (45, 98, 79) */
+  --color-green-900: oklch(0.397 0.051 168.0); /* Hex #295042 / RGB (41, 80, 66) */
+  --color-green-950: oklch(0.269 0.035 168.0); /* Hex #132C23 / RGB (19, 44, 35) */
+
+  --color-sky-50: oklch(0.978 0.010 257.0); /* Hex #F3F8FF / RGB (243, 248, 255) */
+  --color-sky-100: oklch(0.952 0.022 257.0); /* Hex #E6F0FF / RGB (230, 240, 255) */
+  --color-sky-200: oklch(0.904 0.047 257.0); /* Hex #CCE1FF / RGB (204, 225, 255) */
+  --color-sky-300: oklch(0.834 0.081 257.0); /* Hex #A7CBFE / RGB (167, 203, 254) */
+  --color-sky-400: oklch(0.754 0.125 257.0); /* Hex #7BB1FD / RGB (123, 177, 253) */
+  --color-sky-500: oklch(0.692 0.144 257.0); /* Hex #5E9DF4 / RGB (94, 157, 244) */
+  --color-sky-600: oklch(0.593 0.135 257.0); /* Hex #467ECD / RGB (70, 126, 205) */
+  --color-sky-700: oklch(0.504 0.114 257.0); /* Hex #3664A4 / RGB (54, 100, 164) */
+  --color-sky-800: oklch(0.447 0.094 257.0); /* Hex #305588 / RGB (48, 85, 136) */
+  --color-sky-900: oklch(0.394 0.077 257.0); /* Hex #2A476F / RGB (42, 71, 111) */
+  --color-sky-950: oklch(0.295 0.056 257.0); /* Hex #192D48 / RGB (25, 45, 72) */
+
+  --color-blue-50: oklch(0.970 0.008 257.0); /* Hex #F2F5FA / RGB (242, 245, 250) */
+  --color-blue-100: oklch(0.932 0.018 257.0); /* Hex #E1E9F5 / RGB (225, 233, 245) */
+  --color-blue-200: oklch(0.882 0.033 257.0); /* Hex #CBDAEE / RGB (203, 218, 238) */
+  --color-blue-300: oklch(0.810 0.058 257.0); /* Hex #AAC3E7 / RGB (170, 195, 231) */
+  --color-blue-400: oklch(0.706 0.091 257.0); /* Hex #7CA2D9 / RGB (124, 162, 217) */
+  --color-blue-500: oklch(0.616 0.118 257.0); /* Hex #5586CB / RGB (85, 134, 203) */
+  --color-blue-600: oklch(0.533 0.135 257.0); /* Hex #346CB9 / RGB (52, 108, 185) */
+  --color-blue-700: oklch(0.473 0.134 257.0); /* Hex #225AA5 / RGB (34, 90, 165) */
+  --color-blue-800: oklch(0.412 0.110 257.0); /* Hex #1F4A85 / RGB (31, 74, 133) */
+  --color-blue-900: oklch(0.372 0.080 257.0); /* Hex #22406A / RGB (34, 64, 106) */
+  --color-blue-950: oklch(0.278 0.050 257.0); /* Hex #182941 / RGB (24, 41, 65) */
+
+  --color-violet-50: oklch(0.969 0.010 303.0); /* Hex #F6F3FB / RGB (246, 243, 251) */
+  --color-violet-100: oklch(0.943 0.019 303.0); /* Hex #EEE9F7 / RGB (238, 233, 247) */
+  --color-violet-200: oklch(0.893 0.037 303.0); /* Hex #E0D6F0 / RGB (224, 214, 240) */
+  --color-violet-300: oklch(0.809 0.071 303.0); /* Hex #C9B6E7 / RGB (201, 182, 231) */
+  --color-violet-400: oklch(0.696 0.117 303.0); /* Hex #AC8BD9 / RGB (172, 139, 217) */
+  --color-violet-500: oklch(0.595 0.160 303.0); /* Hex #9362CC / RGB (147, 98, 204) */
+  --color-violet-600: oklch(0.525 0.180 303.0); /* Hex #8147BE / RGB (129, 71, 190) */
+  --color-violet-700: oklch(0.475 0.173 303.0); /* Hex #713AAA / RGB (113, 58, 170) */
+  --color-violet-800: oklch(0.418 0.149 303.0); /* Hex #5E308D / RGB (94, 48, 141) */
+  --color-violet-900: oklch(0.370 0.121 303.0); /* Hex #4D2B73 / RGB (77, 43, 115) */
+  --color-violet-950: oklch(0.276 0.090 303.0); /* Hex #31194B / RGB (49, 25, 75) */
+
+  --color-purple-50: oklch(0.976 0.009 303.0); /* Hex #F8F6FC / RGB (248, 246, 252) */
+  --color-purple-100: oklch(0.945 0.021 303.0); /* Hex #EFEAF9 / RGB (239, 234, 249) */
+  --color-purple-200: oklch(0.900 0.039 303.0); /* Hex #E3D8F4 / RGB (227, 216, 244) */
+  --color-purple-300: oklch(0.822 0.074 303.0); /* Hex #CEBAED / RGB (206, 186, 237) */
+  --color-purple-400: oklch(0.704 0.127 303.0); /* Hex #B08BE0 / RGB (176, 139, 224) */
+  --color-purple-500: oklch(0.612 0.166 303.0); /* Hex #9866D4 / RGB (152, 102, 212) */
+  --color-purple-600: oklch(0.539 0.180 303.0); /* Hex #854CC2 / RGB (133, 76, 194) */
+  --color-purple-700: oklch(0.478 0.166 303.0); /* Hex #713DA8 / RGB (113, 61, 168) */
+  --color-purple-800: oklch(0.424 0.136 303.0); /* Hex #5E368A / RGB (94, 54, 138) */
+  --color-purple-900: oklch(0.370 0.110 303.0); /* Hex #4C2E6F / RGB (76, 46, 111) */
+  --color-purple-950: oklch(0.281 0.093 303.0); /* Hex #331A4E / RGB (51, 26, 78) */
+}
+
+@theme inline {
+  /* ---------- Token bridges (Tailwind name → CSS variable) ---------- */
+
+  --color-background: var(--background);
+  --color-background-1: var(--background-1);
+  --color-background-2: var(--background-2);
+  --color-plain: var(--background-plain);
+  --color-foreground: var(--foreground);
+  --color-foreground-inverse: var(--foreground-inverse);
+
+  --color-inverse: var(--inverse);
+
+  --color-border: var(--border);
+  --color-line-inverse: var(--border-line-inverse);
+  --color-line-1: var(--border-line-1);
+  --color-line-2: var(--border-line-2);
+  --color-line-3: var(--border-line-3);
+  --color-line-4: var(--border-line-4);
+  --color-line-5: var(--border-line-5);
+  --color-line-6: var(--border-line-6);
+  --color-line-7: var(--border-line-7);
+  --color-line-8: var(--border-line-8);
+
+  /* Extra Tailwind slate steps, derived in OKLCH from slate-900 → slate-950.
+     930 sits 60% of the way from 900 to 950 in lightness, with chroma
+     dropped to 0.030 (Tailwind gray's saturation at this lightness) so
+     cards read cool, not navy. 970 continues the same lightness step 40%
+     past 950 (chroma eased to stay in gamut).
+     Dark-mode cards and page background use these. */
+  --color-slate-930: oklch(0.1606 0.030 265.119); /* Hex #070D1A */
+  --color-slate-970: oklch(0.0974 0.036 264.5);   /* Hex #01020E */
+
+  /* ---------- Role tokens (role + strength) ---------- */
+  /* What new work uses. Values per mode in theme-light.css / theme-dark.css;
+     the older names (card, card-line, muted-foreground-1, line-2…) are
+     aliases of these in theme-aliases.css, so existing components follow.
+     Namespaced so each utility only exists where it makes sense:
+     bg-base, text-subtle, border-control, divide-subtle. The default text
+     colour is text-default: text-base is a font size (14px here). */
+  --background-color-base: var(--bg-base);
+  --background-color-subtle: var(--bg-subtle);
+  --background-color-muted: var(--bg-muted);
+  --background-color-field: var(--bg-field);
+  --background-color-raised: var(--bg-raised);
+  --background-color-inverse: var(--bg-inverse);
+  --background-color-on-accent: var(--text-on-accent);
+
+  --text-color-default: var(--text-default);
+  --text-color-subtle: var(--text-subtle);
+  --text-color-inactive: var(--text-inactive);
+  --text-color-field-subtle: var(--text-field-subtle);
+  --text-color-accent: var(--text-accent);
+  --text-color-inverse: var(--text-inverse);
+  --text-color-on-accent: var(--text-on-accent);
+  --text-color-icon: var(--icon-default);
+  --text-color-icon-subtle: var(--icon-subtle);
+
+  --border-color-base: var(--border-base);
+  --border-color-subtle: var(--border-subtle);
+  --border-color-strong: var(--border-strong);
+  --border-color-control: var(--border-control);
+  --border-color-control-hover: var(--border-control-hover);
+  --border-color-focus: var(--border-focus);
+  --divide-color-base: var(--border-base);
+  --divide-color-subtle: var(--border-subtle);
+  --divide-color-strong: var(--border-strong);
+
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
+  --color-primary-900: var(--primary-900);
+  --color-primary-950: var(--primary-950);
+
+  --color-primary: var(--primary);
+  --color-eyebrow: var(--eyebrow);
+  --color-control: var(--control);
+  --color-control-checked: var(--control-checked);
+  --color-placeholder: var(--placeholder);
+  --color-highlight: var(--highlight);
+  --color-input-line: var(--input-line);
+  --color-input-line-hover: var(--input-line-hover);
+  --color-control-line: var(--control-line);
+  --color-switch-track: var(--switch-track);
+  --color-primary-line: var(--primary-line);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-focus: var(--primary-focus);
+  --color-primary-active: var(--primary-active);
+  --color-primary-checked: var(--primary-checked);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-line: var(--secondary-line);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-focus: var(--secondary-focus);
+  --color-secondary-active: var(--secondary-active);
+
+  --color-layer: var(--layer);
+  --color-layer-line: var(--layer-line);
+  --color-layer-foreground: var(--layer-foreground);
+  --color-layer-hover: var(--layer-hover);
+  --color-layer-focus: var(--layer-focus);
+  --color-layer-active: var(--layer-active);
+
+  --color-surface: var(--surface);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-surface-5: var(--surface-5);
+  --color-surface-line: var(--surface-line);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-focus: var(--surface-focus);
+  --color-surface-active: var(--surface-active);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted-foreground-1: var(--muted-foreground-1);
+  --color-muted-foreground-2: var(--muted-foreground-2);
+  --color-muted-hover: var(--muted-hover);
+  --color-muted-focus: var(--muted-focus);
+  --color-muted-active: var(--muted-active);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-focus: var(--destructive-focus);
+
+  --color-navbar: var(--navbar);
+  --color-navbar-line: var(--navbar-line);
+  --color-navbar-divider: var(--navbar-divider);
+  --color-navbar-nav-foreground: var(--navbar-nav-foreground);
+  --color-navbar-nav-hover: var(--navbar-nav-hover);
+  --color-navbar-nav-focus: var(--navbar-nav-focus);
+  --color-navbar-nav-active: var(--navbar-nav-active);
+  --color-navbar-nav-list-divider: var(--navbar-nav-list-divider);
+  --color-navbar-inverse: var(--navbar-inverse);
+
+  --color-navbar-1: var(--navbar-1);
+  --color-navbar-1-line: var(--navbar-1-line);
+  --color-navbar-1-divider: var(--navbar-1-divider);
+  --color-navbar-1-nav-foreground: var(--navbar-1-nav-foreground);
+  --color-navbar-1-nav-hover: var(--navbar-1-nav-hover);
+  --color-navbar-1-nav-focus: var(--navbar-1-nav-focus);
+  --color-navbar-1-nav-active: var(--navbar-1-nav-active);
+  --color-navbar-1-nav-list-divider: var(--navbar-1-nav-list-divider);
+
+  --color-navbar-2: var(--navbar-2);
+  --color-navbar-2-line: var(--navbar-2-line);
+  --color-navbar-2-divider: var(--navbar-2-divider);
+  --color-navbar-2-nav-foreground: var(--navbar-2-nav-foreground);
+  --color-navbar-2-nav-hover: var(--navbar-2-nav-hover);
+  --color-navbar-2-nav-focus: var(--navbar-2-nav-focus);
+  --color-navbar-2-nav-active: var(--navbar-2-nav-active);
+  --color-navbar-2-nav-list-divider: var(--navbar-2-nav-list-divider);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-line: var(--sidebar-line);
+  --color-sidebar-divider: var(--sidebar-divider);
+  --color-sidebar-nav-foreground: var(--sidebar-nav-foreground);
+  --color-sidebar-nav-hover: var(--sidebar-nav-hover);
+  --color-sidebar-nav-focus: var(--sidebar-nav-focus);
+  --color-sidebar-nav-active: var(--sidebar-nav-active);
+  --color-sidebar-nav-list-divider: var(--sidebar-nav-list-divider);
+  --color-sidebar-inverse: var(--sidebar-inverse);
+
+  --color-sidebar-1: var(--sidebar-1);
+  --color-sidebar-1-line: var(--sidebar-1-line);
+  --color-sidebar-1-divider: var(--sidebar-1-divider);
+  --color-sidebar-1-nav-foreground: var(--sidebar-1-nav-foreground);
+  --color-sidebar-1-nav-hover: var(--sidebar-1-nav-hover);
+  --color-sidebar-1-nav-focus: var(--sidebar-1-nav-focus);
+  --color-sidebar-1-nav-active: var(--sidebar-1-nav-active);
+  --color-sidebar-1-nav-list-divider: var(--sidebar-1-nav-list-divider);
+
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-line: var(--sidebar-primary-line);
+  --color-sidebar-primary-divider: var(--sidebar-primary-divider);
+  --color-sidebar-primary-nav-foreground: var(--sidebar-primary-nav-foreground);
+  --color-sidebar-primary-nav-hover: var(--sidebar-primary-nav-hover);
+  --color-sidebar-primary-nav-focus: var(--sidebar-primary-nav-focus);
+  --color-sidebar-primary-nav-active: var(--sidebar-primary-nav-active);
+  --color-sidebar-primary-nav-list-divider: var(--sidebar-primary-nav-list-divider);
+
+  --color-card: var(--card);
+  --color-card-line: var(--card-line);
+  --color-card-divider: var(--card-divider);
+  --color-card-header: var(--card-header);
+  --color-card-footer: var(--card-footer);
+  --color-card-inverse: var(--card-inverse);
+
+  --color-dropdown: var(--dropdown);
+  --color-dropdown-1: var(--dropdown-1);
+  --color-dropdown-line: var(--dropdown-line);
+  --color-dropdown-divider: var(--dropdown-divider);
+  --color-dropdown-header: var(--dropdown-header);
+  --color-dropdown-footer: var(--dropdown-footer);
+  --color-dropdown-item-foreground: var(--dropdown-item-foreground);
+  --color-dropdown-item-hover: var(--dropdown-item-hover);
+  --color-dropdown-item-focus: var(--dropdown-item-focus);
+  --color-dropdown-item-active: var(--dropdown-item-active);
+  --color-dropdown-inverse: var(--dropdown-inverse);
+
+  --color-select: var(--select);
+  --color-select-1: var(--select-1);
+  --color-select-line: var(--select-line);
+  --color-select-item-foreground: var(--select-item-foreground);
+  --color-select-item-hover: var(--select-item-hover);
+  --color-select-item-focus: var(--select-item-focus);
+  --color-select-item-active: var(--select-item-active);
+  --color-select-inverse: var(--select-inverse);
+
+  --color-overlay: var(--overlay);
+  --color-overlay-line: var(--overlay-line);
+  --color-overlay-divider: var(--overlay-divider);
+  --color-overlay-header: var(--overlay-header);
+  --color-overlay-footer: var(--overlay-footer);
+  --color-overlay-inverse: var(--overlay-inverse);
+
+  --color-popover: var(--popover);
+  --color-popover-line: var(--popover-line);
+
+  --color-tooltip: var(--tooltip);
+  --color-tooltip-line: var(--tooltip-line);
+  --color-tooltip-foreground: var(--tooltip-foreground);
+
+  --color-table-line: var(--table-line);
+
+  --color-switch: var(--switch);
+
+  --color-footer: var(--footer);
+  --color-footer-line: var(--footer-line);
+  --color-footer-inverse: var(--footer-inverse);
+
+  --color-scrollbar-track: var(--scrollbar-track);
+  --color-scrollbar-thumb: var(--scrollbar-thumb);
+  --color-scrollbar-track-inverse: var(--scrollbar-track-inverse);
+  --color-scrollbar-thumb-inverse: var(--scrollbar-thumb-inverse);
+
+  --color-chart-primary: var(--chart-primary);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-9: var(--chart-9);
+  --color-chart-10: var(--chart-10);
+}

@@ -1,0 +1,53 @@
+/* ----------------------------------------------------------------------- */
+/* markdown                                                                */
+/*                                                                         */
+/* Styling for rendered Markdown output (the `<x-markdown>` / spatie       */
+/* laravel-markdown component). Tailwind's preflight strips borders and    */
+/* list markers, so anything rendered from raw Markdown needs them added   */
+/* back. Scope everything under `.strux-markdown` so it only touches         */
+/* Markdown-generated HTML, never arbitrary page markup.                   */
+/* ----------------------------------------------------------------------- */
+
+.strux-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--color-table-line);
+}
+
+.strux-markdown th,
+.strux-markdown td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-table-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.strux-markdown th {
+  background-color: var(--color-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Lists — preflight resets list-style and padding, so restore markers and
+   indentation. `.strux-markdown` container sets `flex flex-col`, which would
+   collapse list items; force normal block flow on the list itself. */
+.strux-markdown ul,
+.strux-markdown ol {
+  display: block;
+  padding-left: 1.5rem;
+}
+
+.strux-markdown ul {
+  list-style: disc;
+}
+
+.strux-markdown ol {
+  list-style: decimal;
+}
+
+.strux-markdown li {
+  display: list-item;
+}
+
+.strux-markdown li + li {
+  margin-top: 0.25rem;
+}

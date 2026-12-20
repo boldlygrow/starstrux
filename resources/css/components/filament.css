@@ -1,0 +1,1268 @@
+/* =========================================================================
+   Filament — design-system skin for Filament 5 tables (and the forms,
+   actions, dropdowns, modals and toasts a table pulls in).
+
+   Written against Filament 5.8 markup, rendered from the real workspace app.
+   Replaces the v3-era port, which was inspiration only.
+
+   The look, decided 2026-10 (Filament's "Sharp" theme, our formatting):
+     • Frame      square and full-bleed: the table touches the left nav's
+                  border and the page's scrollbar. No radius, ring, shadow or
+                  margin. Inputs, buttons and dropdowns inside keep our radius.
+     • Grid       hairline row lines only (table-line token), a slightly
+                  stronger rule under the column headers. No vertical cell
+                  lines (decided 2026-10-13); ->verticalLines() puts them back
+                  for one table.
+     • Density    compact only: 32px rows, 14px cell text, 6px / 12px padding.
+     • Bands      header, toolbar, filters, active filters, table and footer
+                  stack as full-width bands separated by one hairline.
+     • Header     sticky: the column-header and column-search rows stay put
+                  while rows scroll (the table body scrolls inside a
+                  viewport-tall area; pagination sits right under it).
+     • Labels     column headers and filter labels use the library `eyebrow`
+                  (uppercase, accent, medium, wider tracking) at 11px
+                  (--strux-ta-label): wide-tracked capitals over 13px cells
+                  read larger than their size.
+     • Controls   inputs, selects, checkboxes, buttons, badges and pagination
+                  are the design system's own recipes, not Filament's.
+     • Selection  accent tint with an edge, like the current sidebar item.
+     • Bands' buttons, inputs and icon triggers are all 32px; row buttons 28px.
+                  The header band is 60px (the sidebar's h-15 header row) with
+                  standard-size buttons (HeaderActions styles and links).
+     • Row actions RecordActions::menu(): one square ghost "…" button opening
+                  View, edit, deprecate, deactivate…; no border or radius;
+                  danger items red.
+     • Icons      Phosphor; Filament's Heroicons swapped via icon aliases
+                  (src/Filament/Icons.php), the select chevron here.
+     • Col search bordered inputs inside their cells, like any other field,
+                  with only the magnifier (no "Search" text); tinted while
+                  they hold a value.
+     • Modals     the <x-strux::modal> surface; form modals get a divided footer
+                  with the actions on the right. Confirmations keep Filament's
+                  centred alert-dialog layout.
+     • Toasts     our overlay card with a 3px status edge, not a tinted card.
+     • Contrast   axe color-contrast clean in both modes on every state
+                  (default, filters, applied, menus, columns, selection,
+                  empty, modals, toasts) as of 2026-10-10.
+
+   HOW THIS WINS. The app imports Filament's CSS with `layer(components)`;
+   this file is unlayered, and unlayered author styles beat every cascade
+   layer whatever the selector specificity. So plain single-class selectors
+   here override Filament's long nested ones, and there is NO `!important`.
+   Keep it that way. Filament's buttons are generated in PHP (not a Blade
+   view), so their colours are mapped onto our button recipes in
+   buttons.css; layout-level changes live in the overridden Blade views
+   (resources/views/vendor/filament-*), each marked `STRUX:`.
+
+   Tokens: surfaces bg-card / muted; lines border (frame and rules) and
+   table-line (grid); text foreground (no muted shades); accent primary /
+   eyebrow; controls input-line / control / control-line. Light and dark
+   follow from the tokens; per-mode values only where a token can't carry it.
+   ========================================================================= */
+
+/* ----- Table metrics ---------------------------------------------------- */
+.fi-ta {
+    --strux-ta-px: 0.75rem;            /* cell side padding */
+    --strux-ta-py: 0.375rem;           /* cell top/bottom padding */
+    --strux-ta-band-px: 1rem;          /* header / toolbar / footer inset */
+    --strux-ta-head-h: 2rem;           /* column-header row height (sticky offset) */
+    --strux-ta-text: var(--text-sm);   /* cell text: body size */
+    --strux-ta-label: 0.6875rem;       /* 11px: column headers, filter labels, filter chips label */
+    --strux-ta-grid: var(--color-table-line);
+    --strux-ta-col-grid: transparent;  /* vertical cell lines: off by default; ->verticalLines() turns them on */
+    --strux-ta-rule: var(--color-border);
+    --strux-ta-header-h: 3.75rem;      /* header band = the app sidebar's h-15 header row */
+    /* "This holds a value": a column search with text, the current page. */
+    --strux-ta-filled: color-mix(in oklab, var(--color-primary) 12%, transparent);
+}
+
+/* ----- Frame: square, full-bleed, one surface --------------------------- */
+.fi-ta-ctn {
+    border-radius: 0;
+    box-shadow: none;
+    background-color: var(--color-card);
+    border-bottom: 1px solid var(--strux-ta-rule);
+}
+.fi-ta-ctn.fi-loading {
+    animation: none;            /* no full-table pulse; rows show the loading state */
+}
+
+/* ----- Header band: heading, description, header actions ---------------- */
+.fi-ta-header {
+    gap: 0.25rem;
+    box-sizing: border-box;
+    min-height: var(--strux-ta-header-h); /* its bottom line meets the sidebar header row's */
+    /* 4px above and below, so a breadcrumb title over a one-line description
+       (24px, 4px gap, 20px) still fits the 60px band with its line */
+    padding: 0.25rem var(--strux-ta-band-px);
+    border-bottom: 1px solid var(--strux-ta-rule);
+}
+/* With no header actions the header is a column, so centre the heading
+   vertically in the band (justify) and leave it start-aligned across.
+   With actions, Filament makes it a row and centres both vertically itself
+   (sm:items-center), so neither rule applies there. */
+.fi-ta-header:not(.fi-ta-header-adaptive-actions-position) {
+    justify-content: center;
+}
+.fi-ta-header-heading {
+    font-family: var(--font-heading);
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: var(--text-title--font-weight);
+    color: var(--color-foreground);
+}
+.fi-ta-header-description {
+    margin-top: 0;
+    font-size: var(--strux-ta-text);
+    font-weight: 400;
+    color: var(--color-foreground);
+}
+
+/* ----- Toolbar band: search, filter + column triggers, bulk actions ----- */
+.fi-ta-header-toolbar {
+    gap: 0.5rem;
+    padding: 0.5rem var(--strux-ta-band-px);
+    border-bottom: 1px solid var(--strux-ta-rule);
+}
+.fi-ta-header-toolbar > * {
+    min-height: 2rem;
+    column-gap: 0.5rem;
+}
+/* The toolbar's search is 20rem; column searches fill their cell (below). */
+.fi-ta-header-toolbar .fi-ta-search-field {
+    width: 20rem;
+    max-width: 100%;
+}
+
+/* ----- Filters band (above content, collapsible) ------------------------ */
+.fi-ta-filters-above-content-ctn {
+    padding: 0.75rem var(--strux-ta-band-px);
+    border-bottom: 1px solid var(--strux-ta-rule);
+    background-color: color-mix(in oklab, var(--color-foreground) 2%, var(--color-card));
+}
+/* The panel only exists while open: the trigger lives in the toolbar
+   (overridden index view), so a closed panel leaves no empty band. */
+.fi-ta-filters-above-content-ctn:not(.fi-open) {
+    display: none;
+}
+.fi-ta-filters {
+    row-gap: 0.75rem;
+}
+.fi-ta-filters .fi-sc,
+.fi-ta-filters .fi-grid {
+    column-gap: 1rem;
+    row-gap: 0.75rem;
+}
+.fi-ta-filters-header {
+    min-height: 1.5rem;
+}
+.fi-ta-filters-heading,
+.fi-ta-col-manager-heading {
+    @apply eyebrow;
+    font-size: var(--strux-ta-label);
+}
+.fi-ta-filters-actions-ctn {
+    gap: 0.5rem;
+    align-items: center;
+}
+.fi-ta-filters .fi-fo-field {
+    row-gap: 0.375rem;
+}
+.fi-ta-filters .fi-fo-field-label-content {
+    @apply eyebrow;
+    font-size: var(--strux-ta-label);
+}
+
+/* ----- Active-filter band: square chips --------------------------------- */
+.fi-ta-filter-indicators {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem var(--strux-ta-band-px);
+    border-bottom: 1px solid var(--strux-ta-rule);
+}
+.fi-ta-filter-indicators-label {
+    @apply eyebrow;
+    font-size: var(--strux-ta-label);
+}
+.fi-ta-filter-indicators-badges-ctn {
+    gap: 0.375rem;
+}
+.fi-ta-filter-indicators .fi-badge {
+    gap: 0.375rem;
+    min-height: 1.5rem;
+    padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+    border-radius: 2px;     /* square chip — sharp, against our rounded controls */
+    border: 1px solid color-mix(in oklab, var(--color-primary) 40%, transparent);
+    background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    box-shadow: none;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-primary-700);
+}
+.dark .fi-ta-filter-indicators .fi-badge {
+    color: var(--color-primary);
+}
+.fi-ta-filter-indicators .fi-badge .fi-badge-delete-btn {
+    border-radius: 2px;
+    color: inherit;
+    opacity: 0.8;
+}
+.fi-ta-filter-indicators .fi-badge .fi-badge-delete-btn:hover {
+    opacity: 1;
+    background-color: color-mix(in oklab, var(--color-primary) 18%, transparent);
+}
+
+/* ----- Selection band (bulk selection summary) -------------------------- */
+.fi-ta-selection-indicator {
+    padding: 0.375rem var(--strux-ta-band-px);
+    border-bottom: 1px solid var(--strux-ta-rule);
+    background-color: color-mix(in oklab, var(--color-primary) 8%, var(--color-card));
+    font-size: var(--strux-ta-text);
+}
+
+/* ----- Table: sticky header inside a viewport-tall scroll area ---------- */
+/* Filament wraps the table in a horizontal scroller, which makes sticky
+   rows stick to nothing. Capping that wrapper at the viewport and letting it
+   scroll both ways gives the header something to stick to; pagination stays
+   right under it. */
+.fi-ta-content-ctn {
+    max-height: 100dvh;
+    overflow: auto;
+    border-top: 0;
+}
+/* Columns past the right edge: nothing said the table scrolled sideways.
+   A shadow on the edge where columns are hidden, and a scrollbar Chrome
+   and Safari keep visible, say so. CSS-only scroll shadows:
+   covers that move with the table (background-attachment: local) hide each
+   shadow once you reach that end, so a table that fits shows none. The cells
+   are transparent, so the shadow shows through them; the sticky header rows
+   paint over it. */
+.fi-ta-content-ctn {
+    --strux-ta-edge: color-mix(in oklab, var(--color-foreground) 28%, transparent);
+    background:
+        linear-gradient(to right, var(--color-card) 30%, transparent) left center / 3rem 100% no-repeat local,
+        linear-gradient(to left, var(--color-card) 30%, transparent) right center / 3rem 100% no-repeat local,
+        linear-gradient(to right, var(--strux-ta-edge), transparent) left center / 1.5rem 100% no-repeat scroll,
+        linear-gradient(to left, var(--strux-ta-edge), transparent) right center / 1.5rem 100% no-repeat scroll,
+        var(--color-card);
+}
+.fi-ta-content-ctn::-webkit-scrollbar {
+    width: 0.625rem;
+    height: 0.625rem;
+}
+.fi-ta-content-ctn::-webkit-scrollbar-track {
+    background: transparent;
+}
+.fi-ta-content-ctn::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: color-mix(in oklab, var(--color-foreground) 28%, transparent);
+}
+.fi-ta-table {
+    border-collapse: separate;  /* sticky cells keep their borders */
+    border-spacing: 0;
+    font-size: var(--strux-ta-text);
+}
+.fi-ta-table > :not(caption) > tr > * {
+    border-bottom: 1px solid var(--strux-ta-grid);
+}
+.fi-ta-table > :not(caption) > tr > :not(:last-child) {
+    border-inline-end: 1px solid var(--strux-ta-col-grid);
+}
+/* ->verticalLines(false|true) on a table (Starstrux Table macro). */
+.fi-ta[data-strux-vertical-lines='off'] {
+    --strux-ta-col-grid: transparent;
+}
+.fi-ta[data-strux-vertical-lines='on'] {
+    --strux-ta-col-grid: var(--strux-ta-grid);
+}
+/* The footer band draws the line under the last row; don't double it. */
+.fi-ta-table > tbody > tr:last-child > * {
+    border-bottom: 0;
+}
+.fi-ta-table thead tr > * {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: color-mix(in oklab, var(--color-foreground) 3%, var(--color-card));
+}
+.fi-ta-table thead tr:last-child > * {
+    border-bottom-color: var(--strux-ta-rule);
+}
+/* Column-group band and the column-search row stack under the header row. */
+.fi-ta-table thead tr.fi-ta-table-head-groups-row > * {
+    z-index: 3;
+}
+.fi-ta-table thead tr.fi-ta-table-head-groups-row ~ tr > * {
+    top: var(--strux-ta-head-h);
+}
+
+/* Header cells */
+.fi-ta-header-cell,
+.fi-ta-header-group-cell {
+    height: var(--strux-ta-head-h);
+    padding: 0 var(--strux-ta-px);
+    @apply eyebrow;
+    font-size: var(--strux-ta-label);
+    white-space: nowrap;
+}
+.fi-ta-header-group-cell {
+    text-align: center;
+}
+.fi-ta-header-cell-sort-btn {
+    gap: 0.25rem;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+}
+.fi-ta-header-cell-sort-btn .fi-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: inherit;
+    opacity: 0.6;
+}
+.fi-ta-header-cell-sorted .fi-ta-header-cell-sort-btn .fi-icon,
+.fi-ta-header-cell-sort-btn:hover .fi-icon {
+    opacity: 1;
+}
+
+/* Column-search row — Filament renders it as the first <tbody> row, so it
+   gets its own sticky offset under the header row. */
+.fi-ta-table tbody tr.fi-ta-individual-search-row > * {
+    position: sticky;
+    top: var(--strux-ta-head-h);
+    z-index: 2;
+    background-color: var(--color-card);
+    border-bottom-color: var(--strux-ta-rule);
+}
+.fi-ta-table:has(thead tr.fi-ta-table-head-groups-row) tbody tr.fi-ta-individual-search-row > * {
+    top: calc(var(--strux-ta-head-h) * 2);
+}
+.fi-ta-individual-search-row:hover {
+    background-color: transparent;
+}
+/* Column-search inputs are ordinary bordered fields inside their cells,
+   like the toolbar's search, and show only the leading magnifier: the
+   column header right above already says what they search. The
+   "Search" placeholder stays in the markup (screen readers announce it)
+   but is transparent. A field holding a value stays tinted so active
+   column searches stand out (the value also shows as an active-filter
+   chip; removing the chip clears the field).
+
+   The column-search cells mustn't set their columns' widths. The toolbar
+   search's fixed 20rem used to reach them too, so every searchable column
+   came out 320px wide and Directory Users scrolled sideways at 1440px; and
+   Filament gives the cells min-w-48. Now the field fills its cell and the
+   columns size to their data, at least 6rem. */
+.fi-ta-individual-search-row .fi-ta-cell {
+    padding: 0.25rem 0.5rem;
+    min-width: 6rem;
+}
+.fi-ta-individual-search-row .fi-ta-search-field {
+    width: 100%;
+}
+.fi-ta-individual-search-row .fi-input {
+    width: 0;
+    min-width: 100%;
+}
+.fi-ta-individual-search-row .fi-input-wrp {
+    min-height: 1.75rem;
+}
+.fi-ta-individual-search-row .fi-input-wrp:has(.fi-input:not(:placeholder-shown)) {
+    background-color: var(--strux-ta-filled);
+}
+.fi-ta-individual-search-row .fi-input {
+    padding-block: 0.25rem;
+    font-weight: 500;
+}
+.fi-ta-individual-search-row .fi-input::placeholder {
+    color: transparent;
+}
+
+/* Body cells — padding lives on Filament's inner column wrappers. */
+.fi-ta-cell {
+    padding: 0;
+}
+/* Filament pads both the cell's link/wrapper (.fi-ta-col) and the column
+   item inside it; pad only the wrapper. */
+.fi-ta-cell > .fi-ta-col {
+    padding: var(--strux-ta-py) var(--strux-ta-px);
+}
+.fi-ta-cell .fi-ta-col > .fi-ta-text,
+.fi-ta-cell .fi-ta-col > .fi-ta-icon,
+.fi-ta-cell .fi-ta-col > .fi-ta-image,
+.fi-ta-cell .fi-ta-col > .fi-ta-color,
+.fi-ta-cell .fi-ta-col > .fi-ta-text-item {
+    padding: 0;
+}
+.fi-ta-cell .fi-ta-text-item,
+.fi-ta-cell .fi-ta-text {
+    font-size: var(--strux-ta-text);
+    line-height: 1.25rem;
+    color: var(--color-foreground);
+}
+/* Linked cells read like <x-strux::text-link>: a column with ->url() (Filament
+   marks its <a> with .fi-ta-col-has-column-url) and a value that links on its
+   own (a URL per item) are primary, with the link's dashed underline on hover
+   and keyboard focus. Before, they were foreground like every other cell, so
+   nobody could tell a Manager or Resource cell was a link. A whole-row link
+   (->recordUrl()) keeps the plain look: the row says it's clickable. */
+.fi-ta-cell .fi-ta-col-has-column-url .fi-ta-text-item,
+.fi-ta-cell .fi-ta-text-item a {
+    color: var(--color-primary);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+.fi-ta-cell .fi-ta-col-has-column-url:hover .fi-ta-text-item,
+.fi-ta-cell .fi-ta-col-has-column-url:focus-visible .fi-ta-text-item,
+.fi-ta-cell .fi-ta-text-item a:hover,
+.fi-ta-cell .fi-ta-text-item a:focus-visible {
+    color: var(--color-primary-hover);
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+}
+.fi-ta-cell.fi-ta-selection-cell,
+.fi-ta-cell.fi-ta-actions-cell,
+.fi-ta-actions-header-cell,
+.fi-ta-selection-cell {
+    width: 1px;
+    padding: 0 0.5rem;
+}
+
+/* Rows */
+.fi-ta-row {
+    transition: background-color 80ms ease;
+}
+.fi-ta-row.fi-clickable:hover,
+.fi-ta-row:hover {
+    background-color: color-mix(in oklab, var(--color-foreground) 3.5%, transparent);
+}
+.fi-ta-row.fi-selected {
+    background-color: color-mix(in oklab, var(--color-primary) 9%, transparent);
+    box-shadow: inset 2px 0 0 var(--color-primary);
+}
+.fi-ta-row.fi-striped {
+    background-color: transparent;   /* stripes fight the grid lines */
+}
+
+/* Mono identifiers (TextColumn::fontFamily(FontFamily::Mono)) */
+.fi-ta-cell .fi-font-mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+}
+
+/* Empty state */
+.fi-ta-empty-state {
+    padding: 3rem var(--strux-ta-band-px);
+}
+.fi-ta-empty-state-icon-bg {
+    background-color: color-mix(in oklab, var(--color-primary) 12%, transparent);
+}
+.fi-ta-empty-state-icon-bg .fi-icon {
+    color: var(--color-primary);
+}
+.fi-ta-empty-state-heading {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+    color: var(--color-foreground);
+}
+.fi-ta-empty-state-description {
+    font-size: var(--strux-ta-text);
+    font-weight: 400;
+    color: var(--color-foreground);
+}
+
+/* ----- Footer band: pagination ------------------------------------------ */
+.fi-ta-ctn .fi-pagination {
+    padding: 0.5rem var(--strux-ta-band-px);
+    border-top: 0;
+    column-gap: 1rem;
+}
+.fi-ta-ctn-with-footer > .fi-ta-main > :last-child,
+.fi-ta-footer-ctn {
+    border-top: 1px solid var(--strux-ta-rule);
+}
+.fi-pagination-overview {
+    font-size: var(--text-xs);
+    font-weight: 400;
+    color: var(--color-foreground);
+}
+/* Page buttons: one joined, bordered group — the same as <x-strux::pagination>,
+   at the table's compact height. */
+.fi-pagination-items {
+    gap: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    border: 0;
+    overflow: visible;
+}
+.fi-pagination-item {
+    border: 1px solid var(--color-line-2);
+}
+.fi-pagination-item:not(:first-child) {
+    margin-inline-start: -1px;
+}
+.fi-pagination-item:first-child,
+.fi-pagination-item:first-child .fi-pagination-item-btn {
+    border-start-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-lg);
+}
+.fi-pagination-item:last-child,
+.fi-pagination-item:last-child .fi-pagination-item-btn {
+    border-start-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+}
+.fi-pagination-item-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    min-height: 2rem;
+    padding: 0 0.625rem;
+    border-radius: 0;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-foreground);
+    background-color: transparent;
+}
+.fi-pagination-item-btn:hover {
+    background-color: var(--color-muted-hover);
+}
+/* The current page wears the same accent tint as a column search that
+   holds a value. */
+.fi-pagination-item.fi-active .fi-pagination-item-btn {
+    background-color: var(--strux-ta-filled);
+    color: var(--color-foreground);
+}
+/* Filament sets the page number itself semibold; it takes the button's 500,
+   the same weight as the column headers. */
+.fi-pagination-item-label,
+.fi-pagination-item-icon {
+    color: inherit;
+    font-weight: inherit;
+}
+.fi-pagination-records-per-page-select .fi-input-wrp-label {
+    @apply eyebrow;
+    font-size: var(--strux-ta-label);
+}
+/* Same height as the page buttons beside it (32px button + 1px edges),
+   with the value centred like the page numbers. */
+.fi-pagination-records-per-page-select .fi-input-wrp {
+    min-height: 2.125rem;
+}
+.fi-pagination-records-per-page-select .fi-input-wrp-content-ctn {
+    display: flex;
+}
+.fi-pagination-records-per-page-select .fi-select-input {
+    height: 100%;
+    padding-block: 0;
+    font-weight: 500;
+}
+
+/* ----- Inputs, selects, checkboxes (forms inside tables and filters) ---- */
+/* Our input: the field edge (input-line), a stronger edge on hover, the
+   control edge + ring on focus; rounded-lg; compact in tables. */
+.fi-input-wrp {
+    min-height: 2rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-input-line);
+    background-color: var(--color-card);
+    box-shadow: none;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.fi-input-wrp:hover {
+    border-color: var(--color-input-line-hover);
+}
+.fi-input-wrp:focus-within {
+    border-color: var(--color-control);
+    box-shadow: 0 0 0 1px var(--color-control);
+}
+.fi-input-wrp.fi-invalid {
+    border-color: var(--color-destructive);
+}
+.fi-input-wrp.fi-disabled {
+    opacity: 0.6;
+}
+.fi-input,
+.fi-select-input,
+.fi-select-input-btn,
+.fi-input-wrp .fi-select-input-value-ctn {
+    font-size: var(--strux-ta-text);
+    color: var(--color-foreground);
+}
+.fi-input,
+select.fi-select-input {
+    padding-block: 0.25rem;
+}
+.fi-input::placeholder,
+.fi-select-input-placeholder {
+    color: var(--color-placeholder);
+}
+.fi-input-wrp-prefix,
+.fi-input-wrp-suffix {
+    color: var(--color-foreground);
+}
+.fi-input-wrp-prefix .fi-icon,
+.fi-input-wrp-suffix .fi-icon {
+    width: 1rem;
+    height: 1rem;
+    opacity: 0.7;
+}
+/* Filament draws the box edge as a 1px ring (box-shadow) on a border-none
+   input; ours is a real 1px border in the control-line colour. */
+.fi-checkbox-input {
+    border-radius: 0.25rem;
+    border: 1px solid var(--color-control-line);
+    background-color: transparent;
+    box-shadow: none;
+}
+.fi-checkbox-input:checked,
+.fi-checkbox-input:indeterminate {
+    background-color: var(--color-control-checked);
+    border-color: var(--color-control-checked);
+}
+.fi-checkbox-input:focus-visible {
+    outline: 2px solid var(--color-control);
+    outline-offset: 2px;
+}
+
+/* ----- Dropdown panels: menus, select lists, column manager ------------- */
+/* Raised (menus stay raised in the sharp look), our radius, compact rows. */
+.fi-dropdown-panel {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-popover, var(--color-card));
+    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.45), 0 2px 6px -2px rgb(0 0 0 / 0.2);
+}
+.fi-dropdown-list {
+    padding: 0.25rem;
+    gap: 0;
+}
+.fi-dropdown-list-item {
+    min-height: 2rem;
+    padding: 0.25rem 0.5rem;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    font-size: var(--strux-ta-text);
+    color: var(--color-foreground);
+}
+.fi-dropdown-list-item:hover,
+.fi-dropdown-list-item:focus-visible,
+.fi-dropdown-list-item.fi-selected,
+.fi-select-input-option.fi-focused {
+    background-color: var(--color-muted-hover);
+}
+.fi-dropdown-list-item .fi-icon {
+    width: 1rem;
+    height: 1rem;
+    color: inherit;
+    opacity: 0.75;
+}
+.fi-dropdown-list-item-label {
+    color: inherit;
+}
+/* Destructive menu items (->color('danger')) read red, like
+   <x-strux::dropdown-item variant="danger">; every other colour stays
+   foreground — a menu is not a palette. */
+.fi-dropdown-list-item.fi-color-danger {
+    color: var(--color-destructive);
+}
+/* Dark --destructive (red-500) is 4.4:1 on the popover; menu text uses
+   red-400 to clear 4.5:1. */
+.dark .fi-dropdown-list-item.fi-color-danger {
+    color: var(--color-red-400);
+}
+.fi-dropdown-list-item.fi-color-danger:hover,
+.fi-dropdown-list-item.fi-color-danger:focus-visible {
+    background-color: color-mix(in oklab, var(--color-destructive) 10%, transparent);
+}
+.fi-select-input-option[aria-selected='true'] {
+    background-color: color-mix(in oklab, var(--color-primary) 12%, transparent);
+    color: var(--color-primary-700);
+}
+.dark .fi-select-input-option[aria-selected='true'] {
+    color: var(--color-primary);
+}
+.fi-select-input-search-ctn {
+    border-bottom: 1px solid var(--color-border);
+}
+.fi-select-input-message {
+    font-size: var(--text-xs);
+    font-weight: 400;
+    color: var(--color-foreground);
+}
+/* Column manager */
+.fi-ta-col-manager {
+    gap: 0.75rem;
+}
+/* Filament spaces the (CSS-column) list with 24px of top padding per item
+   and a -24px pull on the list; compact rows are 28px: 8px + a 20px line. */
+.fi-ta-col-manager-items {
+    margin-top: -0.5rem;
+    column-gap: 1.5rem;
+}
+.fi-ta-col-manager-item {
+    padding-top: 0.5rem;
+}
+/* A long column list scrolls inside the panel instead of running off the
+   page. ->columnManagerMaxHeight() on a table still wins (inline style). */
+.fi-ta-col-manager-dropdown .fi-dropdown-panel {
+    max-height: min(40rem, calc(100dvh - 10rem));
+    overflow-y: auto;
+}
+/* Compact panel padding; the heading and the deferred "Apply" action stay
+   pinned while the list scrolls between them. */
+.fi-ta-col-manager-dropdown .fi-ta-col-manager {
+    padding: 0 1rem;
+}
+.fi-ta-col-manager-header,
+.fi-ta-col-manager-actions-ctn {
+    position: sticky;
+    z-index: 1;
+    background-color: var(--color-popover, var(--color-card));
+}
+.fi-ta-col-manager-header {
+    top: 0;
+    padding-top: 0.75rem;
+    padding-bottom: 0.25rem;
+}
+.fi-ta-col-manager-actions-ctn {
+    bottom: 0;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--color-border);
+}
+.fi-ta-col-manager-items:last-child {
+    padding-bottom: 0.75rem;
+}
+.fi-ta-col-manager-label {
+    gap: 0.5rem;
+    font-size: var(--strux-ta-text);
+    color: var(--color-foreground);
+}
+
+/* ----- Icon buttons (filter + column triggers, row icon actions) -------- */
+.fi-icon-btn {
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-lg);
+    color: var(--color-foreground);
+}
+.fi-icon-btn:hover {
+    background-color: var(--color-muted-hover);
+}
+.fi-icon-btn .fi-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+/* Toolbar triggers (filter, columns, export) are secondary icon buttons:
+   the .btn-secondary recipe in buttons.css lists them, so they match the
+   page's other icon buttons instead of a muted outline. Filament pulls icon
+   buttons out with a -0.5rem margin (so a bare icon optically aligns);
+   bordered, that makes neighbours overlap, so the toolbar resets it. */
+.fi-ta-header-toolbar .fi-icon-btn {
+    margin: 0;
+    border-width: 1px;
+    border-style: solid;
+}
+.fi-icon-btn-badge-ctn .fi-badge {
+    min-width: 1rem;
+    height: 1rem;
+    padding: 0 0.25rem;
+    border-radius: 9999px;
+    border: 0;
+    font-size: 0.625rem;
+    font-weight: var(--font-weight-semibold);
+    background-color: var(--color-control-checked);
+    color: var(--text-on-accent);
+}
+
+/* ----- Links (Reset, "Clear") ------------------------------------------- */
+.fi-link {
+    font-size: var(--text-xs);
+    font-weight: 500;
+}
+.fi-link.fi-color-danger {
+    color: var(--color-destructive);
+}
+/* Dark --destructive (red-500) is 4.4:1 on raised surfaces (popover,
+   filters band); red-400 clears 4.5:1 on all of them. */
+.dark .fi-link.fi-color-danger {
+    color: var(--color-red-400);
+}
+
+/* ----- Badges in cells: the <x-strux::badge> soft recipe ----------------- */
+/* md size, rounded="md" (the 4px status rectangle) rather than small mono
+   pills: 26px tall, medium weight, a -100 tint with -800 text and a -500
+   border (dark: a 10% -500 tint with -500 text). Filament's colour classes
+   supply the --color-* scale; uncoloured badges take x-strux's gray (muted
+   fill, hairline border). */
+.fi-ta-cell .fi-badge {
+    gap: 0.375rem;
+    min-height: 1.625rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    box-shadow: none;
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1rem;
+    font-weight: 500;
+    letter-spacing: normal;
+}
+.dark .fi-ta-cell .fi-badge {
+    border-color: var(--color-line-2);
+}
+.fi-ta-cell .fi-badge.fi-color {
+    border-color: var(--color-500);
+    background-color: var(--color-100);
+    color: var(--color-800);
+}
+.dark .fi-ta-cell .fi-badge.fi-color {
+    background-color: color-mix(in oklab, var(--color-500) 10%, transparent);
+    color: var(--color-500);
+}
+.fi-ta-cell .fi-badge .fi-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: currentColor;
+}
+
+/* ----- Toolbar layout: search on the left, triggers on the right -------- */
+/* Filament's toolbar is [actions][search · filters · columns]. Let the second
+   group take the row so search sits left and the triggers sit right. */
+.fi-ta-header-toolbar > :nth-child(2) {
+    flex: 1 1 auto;
+    margin-inline-start: 0;
+    justify-content: flex-end;
+}
+.fi-ta-header-toolbar .fi-ta-search-field {
+    margin-inline-end: auto;
+}
+.fi-ta-header-toolbar > :nth-child(1):empty {
+    display: none;
+}
+/* Filters trigger, moved into the toolbar by the overridden index view. */
+.fi-ta-header-toolbar .fi-ta-filters-trigger-action-ctn {
+    display: inline-flex;
+    margin: 0;
+}
+/* Filters applied: the trigger keeps its brand tint (the shorthand, so it
+   replaces the secondary recipe's gradient rather than sitting under it). */
+.fi-ta-header-toolbar .fi-ta-filters-trigger-action-ctn.fi-active .fi-icon-btn {
+    border-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
+    background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+    color: var(--color-primary-700);
+}
+.dark .fi-ta-header-toolbar .fi-ta-filters-trigger-action-ctn.fi-active .fi-icon-btn {
+    color: var(--color-primary);
+}
+
+/* ----- Button groups (ActionGroup::buttonGroup): one joined control ---- */
+.fi-btn-group {
+    display: inline-flex;
+    border-radius: 8px;
+    box-shadow: none;
+}
+.fi-btn-group > .fi-btn,
+.fi-btn-group > .fi-dropdown .fi-btn {
+    border-radius: 0;
+}
+.fi-btn-group > :first-child,
+.fi-btn-group > :first-child .fi-btn {
+    border-start-start-radius: 8px;
+    border-end-start-radius: 8px;
+}
+.fi-btn-group > :last-child,
+.fi-btn-group > :last-child .fi-btn {
+    border-start-end-radius: 8px;
+    border-end-end-radius: 8px;
+}
+.fi-btn-group > :not(:first-child) {
+    margin-inline-start: -1px;
+}
+.fi-btn-group .fi-dropdown .fi-btn {
+    padding-inline: 0.4375rem;
+}
+
+/* ----- Row actions: one bordered "…" menu button ------------------------- */
+/* RecordActions::menu() renders one "…" (three dots) button that opens the
+   record's actions. Every "…" menu in the app is a normal bordered button
+   (the secondary recipe, buttons.css), this one 28px to fit the 32px row;
+   an open menu stays tinted; keyboard focus draws an inset ring. */
+.fi-ta-cell .fi-ta-actions .fi-icon-btn {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0;
+    border-radius: 0.375rem;
+    color: var(--color-foreground);
+}
+.fi-ta-cell .fi-ta-actions .fi-dropdown-trigger .fi-icon-btn {
+    border-width: 1px;
+    border-style: solid;
+}
+.fi-ta-cell .fi-ta-actions .fi-icon-btn .fi-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+.fi-ta-cell .fi-ta-actions .fi-icon-btn:hover,
+.fi-ta-cell .fi-ta-actions .fi-dropdown-trigger[aria-expanded='true'] .fi-icon-btn {
+    background-color: var(--color-muted-hover);
+}
+.fi-ta-cell .fi-ta-actions .fi-icon-btn:focus-visible {
+    outline: 2px solid var(--color-control);
+    outline-offset: -2px;
+}
+
+/* ----- Compact row furniture: icons and row actions --------------------- */
+.fi-ta-cell .fi-ta-icon .fi-icon,
+.fi-ta-cell .fi-ta-icon-item {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+/* 28px buttons + 2px above and below = the 32px row a text cell makes
+   (20px line + 6px padding each side). Text buttons, when a table uses
+   them, stay compact too. */
+.fi-ta-actions-cell .fi-ta-actions,
+.fi-ta-cell .fi-ta-actions {
+    gap: 0;
+    padding: 0.125rem 0.25rem;
+}
+.fi-ta-actions-cell .fi-btn,
+.fi-ta-cell .fi-ta-actions .fi-btn {
+    padding: 0.3125rem 0.625rem;
+    font-size: var(--text-xs);
+}
+
+/* ----- Compact selects (filters, per-page) ------------------------------ */
+/* The JS select's wrapper div and its x-ref="select" box both carry
+   Filament's 36px minimum and our input padding; the button alone sets the
+   height (32px, the same as text inputs). */
+div.fi-select-input {
+    padding-block: 0;
+}
+.fi-select-input div[x-ref='select'] {
+    min-height: 0;
+}
+.fi-select-input-btn {
+    min-height: 2rem;
+    padding-block: 0.3125rem;
+    line-height: 1.25rem;
+}
+.fi-select-input {
+    line-height: 1.25rem;
+}
+/* Toolbar triggers: 32px squares, 8px apart, never overlapping. */
+.fi-ta-header-toolbar > :nth-child(2) > .fi-ta-filters-trigger-action-ctn,
+.fi-ta-header-toolbar > :nth-child(2) > .fi-dropdown {
+    flex: none;
+    display: inline-flex;
+}
+.fi-ta-header-toolbar .fi-icon-btn-badge-ctn {
+    inset-inline-end: -0.375rem;
+    top: -0.375rem;
+}
+
+/* ----- Compact band buttons: toolbar, filters, selection ---------------- */
+/* Every button in the table's bands is 32px — one height with the inputs
+   and icon triggers beside it. (The design system's .btn-sm is 36px; the
+   table is compact-only.) */
+.fi-ta-header-toolbar .fi-btn,
+.fi-ta-filters .fi-btn,
+.fi-ta-selection-indicator .fi-btn {
+    min-height: 2rem;
+    padding: 0.4375rem 0.875rem;
+    font-size: var(--text-sm);
+}
+
+/* ----- Filters footer: "Apply filters" on the "Add rule" line ----------- */
+/* With a query builder, the last thing in the filters form is its "Add rule"
+   picker (left-aligned). Pull the apply/reset actions up onto that line,
+   right-aligned, instead of stacking a second footer row under it. The
+   -2.75rem is one 32px button plus the panel's 12px row gap. */
+.fi-ta-filters:has(.fi-fo-builder) > .fi-ta-filters-actions-ctn {
+    justify-self: end;
+    align-items: flex-start;
+    position: relative;
+    height: 2rem;
+    margin-top: -2.75rem;
+}
+
+/* Selected values in filter selects stay on one line (ellipsis), so a long
+   option never makes one filter taller than its row. */
+.fi-ta-filters .fi-select-input-value-ctn,
+.fi-ta-filters .fi-select-input-value-badges-ctn {
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow: hidden;
+}
+.fi-ta-filters .fi-select-input-value-ctn .fi-badge {
+    flex-shrink: 1;
+    min-width: 0;
+}
+.fi-ta-filters .fi-select-input-value-ctn .fi-badge-label-ctn,
+.fi-ta-filters .fi-select-input-value-ctn .fi-badge-label {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+
+/* ----- Modals: action forms, confirmations, slide-overs ----------------- */
+/* The <x-strux::modal> surface: overlay colour, rounded-xl, a 1px edge and a
+   raised shadow. Start-aligned (form) modals take our footer: a divider and
+   the actions on the right, Cancel before the primary. Centred confirmations
+   keep Filament's alert-dialog layout (icon, stacked text, two equal
+   buttons); only their colours change. */
+.fi-modal-window {
+    border: 1px solid var(--color-border);
+    background-color: var(--color-overlay);
+    box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.45), 0 4px 12px -4px rgb(0 0 0 / 0.2);
+}
+/* Titled like a card: 20px on a 24px line at 600, larger than Filament's own
+   modal heading. */
+.fi-modal-heading {
+    font-family: var(--font-heading);
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: var(--text-title--font-weight);
+    color: var(--color-foreground);
+}
+.fi-modal-description {
+    margin-top: 0.375rem;
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+}
+.fi-modal-window.fi-modal-window-has-content > .fi-modal-footer.fi-align-start,
+.fi-modal-window.fi-modal-window-has-content > .fi-modal-footer.fi-align-left {
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-overlay-divider);
+}
+.fi-modal-footer.fi-align-start .fi-modal-footer-actions,
+.fi-modal-footer.fi-align-left .fi-modal-footer-actions {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    gap: 0.5rem;
+}
+/* Sticky header / footer (long forms) sit on the overlay colour too. */
+.fi-modal.fi-modal-has-sticky-header > .fi-modal-window-ctn > .fi-modal-window > .fi-modal-header,
+.fi-modal.fi-modal-has-sticky-footer > .fi-modal-window-ctn > .fi-modal-window > .fi-modal-footer {
+    border-color: var(--color-overlay-divider);
+    background-color: var(--color-overlay);
+}
+/* Form labels in modals: the design system's field label, not the eyebrow
+   the filters band uses. */
+.fi-modal .fi-fo-field-label-content {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-foreground);
+}
+
+/* ----- Select lists: taller, and they show there's more ------------------ */
+/* Filament caps a select's option list at 15rem, about six options, so a
+   filter like Title or Reports To showed a sliver of its choices with no sign
+   the list went on. The list is twice as tall (within the
+   viewport), its scrollbar always shows, and a soft shadow at the top or
+   bottom edge marks options scrolled out of view. The shadows are the classic
+   CSS-only scroll shadows: covers that scroll with the content
+   (background-attachment: local) hide them at either end. */
+.fi-select-input .fi-dropdown-panel {
+    --strux-list-bg: var(--color-popover, var(--color-card));
+    --strux-list-shadow: color-mix(in oklab, var(--color-foreground) 35%, transparent);
+    max-height: min(30rem, 60dvh);
+    overflow-y: auto;
+    background:
+        linear-gradient(var(--strux-list-bg) 30%, transparent) top / 100% 2.5rem no-repeat local,
+        linear-gradient(transparent, var(--strux-list-bg) 70%) bottom / 100% 2.5rem no-repeat local,
+        radial-gradient(farthest-side at 50% 0, var(--strux-list-shadow), transparent) top / 100% 1.25rem no-repeat scroll,
+        radial-gradient(farthest-side at 50% 100%, var(--strux-list-shadow), transparent) bottom / 100% 1.25rem no-repeat scroll,
+        var(--strux-list-bg);
+}
+/* A styled scrollbar stays visible in Chrome and Safari, even where macOS
+   would hide an unstyled one until you scroll. */
+.fi-select-input .fi-dropdown-panel::-webkit-scrollbar {
+    width: 0.5rem;
+}
+.fi-select-input .fi-dropdown-panel::-webkit-scrollbar-track {
+    background: transparent;
+}
+.fi-select-input .fi-dropdown-panel::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: color-mix(in oklab, var(--color-foreground) 28%, transparent);
+}
+
+/* ----- Drawer scrollbar ---------------------------------------------------- */
+/* A slide-over's window is what scrolls (its sticky header rides inside it).
+   macOS hides overlay scrollbars until you scroll, so a long drawer gave no
+   sign that more was below the fold. A styled WebKit scrollbar is a classic
+   one, shown whenever the content overflows, in the theme's scrollbar
+   colours. Chrome ignores ::-webkit-scrollbar once scrollbar-width or
+   scrollbar-color is set, so those are only for browsers without it
+   (Firefox), which get a thin bar in the same colours. */
+.fi-modal.fi-modal-slide-over > .fi-modal-window-ctn > .fi-modal-window::-webkit-scrollbar {
+    width: 0.625rem;
+}
+.fi-modal.fi-modal-slide-over > .fi-modal-window-ctn > .fi-modal-window::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track);
+}
+.fi-modal.fi-modal-slide-over > .fi-modal-window-ctn > .fi-modal-window::-webkit-scrollbar-thumb {
+    border: 2px solid var(--scrollbar-track);
+    border-radius: 9999px;
+    background-color: var(--scrollbar-thumb);
+}
+@supports not selector(::-webkit-scrollbar) {
+    .fi-modal.fi-modal-slide-over > .fi-modal-window-ctn > .fi-modal-window {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+}
+
+/* ----- Drawer tools: RecordActions::preview() ------------------------------ */
+/* <x-strux::drawer-tools> is the first thing in a preview drawer's content;
+   here it joins the header row, just before the close button (end-6 top-5 on
+   a slide-over), and the heading leaves room for it. Elsewhere it's a plain
+   row of icon buttons. */
+.strux-drawer-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+.fi-modal-window .strux-drawer-tools {
+    position: absolute;
+    top: 1.0625rem;
+    inset-inline-end: 3.75rem;
+    z-index: 10;
+}
+.fi-modal-window:has(.strux-drawer-tools) .fi-modal-heading {
+    margin-inline-end: 6rem;
+}
+.strux-drawer-tools-copied {
+    margin-inline-end: 0.25rem;
+    font-size: var(--text-xs);
+    color: var(--color-muted-foreground);
+    white-space: nowrap;
+}
+
+/* ----- Describe sidebar in a drawer ---------------------------------------- */
+/* In a preview drawer (RecordActions::preview()) the slide-over is the frame,
+   so <x-strux::describe-sidebar> drops its own edge and background (the
+   border down its left side wasn't needed). It reaches 12px into the drawer's
+   24px padding, and its body pads 12px back, so the text lines up with the
+   drawer's heading while each section's hairline runs 12px past the text to
+   the right, the way the app sidebar's group lines run past its labels. */
+.fi-modal-content .strux-describe-sidebar {
+    margin-inline: -0.75rem;
+    border: 0;
+    background: transparent;
+}
+.fi-modal-content .strux-describe-sidebar-body {
+    padding-inline: 0.75rem;
+}
+.fi-modal-content .strux-describe-sidebar .strux-describe-section-title {
+    margin-inline-end: -0.75rem;
+}
+.fi-modal-content .strux-describe-sidebar > div > div > .border-t {
+    margin-inline: 0;
+    padding-inline: 0.75rem;
+}
+
+/* ----- Toasts: Filament notifications ----------------------------------- */
+/* The card, title and body are shared with <x-strux::toast.container> in
+   components/toast.css, so both kinds of toast look the same. Here: the edge
+   colour, from the status (->success(), ->danger(), …), which Filament marks
+   as .fi-status-*, or from an explicit ->color() (.fi-color). */
+.fi-no-notification {
+    --strux-no-edge: transparent;
+}
+.fi-no-notification.fi-status-success { --strux-no-edge: var(--success-500); }
+.fi-no-notification.fi-status-warning { --strux-no-edge: var(--warning-500); }
+.fi-no-notification.fi-status-danger  { --strux-no-edge: var(--danger-500); }
+.fi-no-notification.fi-status-info    { --strux-no-edge: var(--info-500); }
+.fi-no-notification.fi-color          { --strux-no-edge: var(--color-500); }
+.fi-no-notification .fi-no-notification-icon.fi-color {
+    color: var(--color-600);
+}
+.dark .fi-no-notification .fi-no-notification-icon.fi-color {
+    color: var(--color-400);
+}
+
+/* ----- Header band buttons: compact, like the rest of the table --------- */
+/* The header band's actions (docs link, API, CLI, exports, a create
+   button) are the same 32px secondary buttons as the toolbar's filter and
+   column triggers under them: the export and link helpers default to
+   `secondary`, not the outline. The height is fixed, so a 16px icon doesn't
+   make one taller than the rest, and HeaderActions::link(…, iconOnly: true)
+   is a 32px square. */
+.fi-ta-header .fi-btn {
+    min-height: 0;
+    height: 32px;
+    padding-block: 0;
+}
+.fi-ta-header .fi-btn.strux-btn-icon-only {
+    width: 32px;
+    padding: 0;
+}
+.fi-ta-header .fi-ta-actions {
+    gap: 0.5rem;
+}
+
+
+/* ----- Select chevron: Phosphor caret ------------------------------------ */
+/* Filament draws the select chevron as a CSS background (a Heroicon); this
+   is Phosphor's caret-down in the muted icon grey, so it matches the
+   Phosphor icons everywhere else (see src/Filament/Icons.php). */
+select.fi-select-input,
+.fi-select-input .fi-select-input-btn {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%2364748b'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+    background-position: right 0.625rem center;
+    background-repeat: no-repeat;
+    background-size: 0.875rem 0.875rem;
+}
+.dark select.fi-select-input,
+.dark .fi-select-input .fi-select-input-btn {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%2394a3b8'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+}
+
+/* ----- Contrast (WCAG AA) -------------------------------------------------- */
+/* Filament's empty-cell placeholder (gray-400 / gray-500) and its light info
+   badge (sky-600 on sky-50, 3.81:1) miss 4.5:1. Row subtext (gray-500, now
+   ink-500) is 5.3:1 on white but drops on the hover and selected-row tints;
+   the secondary-text grey (ink-600, 8.3:1) clears it. */
+.fi-ta-cell .fi-ta-placeholder {
+    color: var(--color-muted-foreground-1);
+}
+:root:not(.dark) .fi-badge.fi-color-info {
+    color: var(--color-sky-800);
+}
+:root:not(.dark) .fi-ta-row.strux-row-selected .fi-ta-text-description,
+:root:not(.dark) .fi-ta-row:hover .fi-ta-text-description {
+    color: var(--text-subtle);
+}
+
+/* ----- Options: selected row, actions after the triggers -------------------- */
+/* `.strux-row-selected` on a row (->recordClasses()) marks the record open
+   beside the table, e.g. in a sidebar inspector: a brand tint and a 2px
+   inset edge on the first cell. */
+.fi-ta-row.strux-row-selected,
+.fi-ta-row.strux-row-selected:hover {
+    background-color: color-mix(in oklab, var(--color-primary) 8%, transparent);
+}
+.fi-ta-row.strux-row-selected > .fi-ta-cell:first-child {
+    box-shadow: inset 2px 0 0 var(--color-primary);
+}
+/* `.strux-toolbar-actions-end` on a table (->extraAttributes()) moves the
+   toolbar actions (an Export menu) after the filter and column triggers
+   instead of before search; the toolbar's own gap sits between them. */
+.strux-toolbar-actions-end .fi-ta-header-toolbar > .fi-ta-actions {
+    order: 2;
+}

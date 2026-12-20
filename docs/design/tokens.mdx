@@ -1,0 +1,166 @@
+---
+title: "Tokens"
+description: "Role tokens name a colour by its job and switch with the mode. Use them in components; pages use components."
+icon: "swatch-book"
+---
+
+A role token's name is its job plus a strength: `bg-base` for cards,
+`text-subtle` for supporting text, `border-control` for a field's edge. Each
+has a value per mode, so `.dark` on `<html>` switches every one of them and
+nothing on a page needs `dark:`.
+
+<Note>
+  The default text colour is `text-default`, because `text-base` is a font
+  size (14px, the page's body).
+</Note>
+
+## Role tokens
+
+<Tabs>
+  <Tab title="Backgrounds" icon="square">
+    | Utility | Job | Light | Dark |
+    |---|---|---|---|
+    | `bg-base` | Cards, the content canvas, panels | white | ink-925 |
+    | `bg-subtle` | The app shell behind the canvas | ink-25 | ink-950 |
+    | `bg-muted` | Quiet fills: wells, chips, hover rows | ink-50 | white at 6% |
+    | `bg-field` | Text fields and other inputs | white | ink-900 |
+    | `bg-raised` | Menus, popovers, dialogs | white | ink-900 |
+    | `bg-inverse` | Tooltips | ink | white |
+  </Tab>
+  <Tab title="Text" icon="type">
+    | Utility | Job | Light | Dark |
+    |---|---|---|---|
+    | `text-default` | Body text, labels, titles | ink | white |
+    | `text-subtle` | Help text, descriptions, metadata | ink-600, 8.3:1 | ink-300 |
+    | `text-inactive` | Disabled text | ink at 60% | white at 55% |
+    | `text-field-subtle` | A field's floating label, help text and icons | neutral grey, 6.7:1 | neutral grey |
+    | `text-field-placeholder` | Placeholders | neutral grey | neutral grey |
+    | `text-accent` | Accent text | accent-600 | accent-450 |
+    | `text-inverse` | Text on `bg-inverse` | white | ink |
+    | `text-on-accent` | Text and marks on a filled accent | white | white, or dark for a light accent |
+    | `text-icon`, `text-icon-subtle` | Icons, following the two text colours | | |
+  </Tab>
+  <Tab title="Lines" icon="minus">
+    | Utility | Job | Light | Dark |
+    |---|---|---|---|
+    | `border-base` | Card edges, section rules, the canvas edge | ink at 13% | white at 14% |
+    | `border-subtle` | Between rows, inside tiles | ink at 6% | white at 6% |
+    | `border-strong` | A line that has to hold its own | ink at 22% | white at 22% |
+    | `border-control` | Edges of fields, selects, checkboxes and radios: 3:1 | neutral grey | neutral grey, 3.2:1 on the field |
+    | `border-control-hover` | The same, on hover | | |
+    | `border-focus` | Focus, 2px | accent-600 | accent-450 |
+
+    `divide-base`, `divide-subtle` and `divide-strong` match the border roles.
+    Lines are translucent, so they sit right on any surface; they're
+    decorative and have no contrast minimum. Control edges are solid and
+    reach 3:1.
+  </Tab>
+</Tabs>
+
+Older names (`card`, `foreground`, `muted-foreground-1`, `line-2`,
+`input-line`) are aliases of these and keep working. New code uses the role
+names.
+
+## The ink ramp
+
+Every neutral in both modes comes from one ramp, neutral grey at every step
+(OKLCH chroma 0.004), so surfaces never read blue or navy. A theme leaves it
+alone.
+
+<Color variant="table">
+  <Color.Row title="25 to 400">
+    <Color.Item name="ink-25" value="#F7F8FB" />
+    <Color.Item name="ink-50" value="#F0F2F4" />
+    <Color.Item name="ink-100" value="#E5E6E9" />
+    <Color.Item name="ink-150" value="#D9DBDD" />
+    <Color.Item name="ink-200" value="#CCCED0" />
+    <Color.Item name="ink-300" value="#ACADAF" />
+    <Color.Item name="ink-400" value="#8E8F92" />
+  </Color.Row>
+  <Color.Row title="500 to 950">
+    <Color.Item name="ink-500" value="#6A6B6D" />
+    <Color.Item name="ink-600" value="#4D4E50" />
+    <Color.Item name="ink-700" value="#37383A" />
+    <Color.Item name="ink-800" value="#242426" />
+    <Color.Item name="ink-850" value="#18191B" />
+    <Color.Item name="ink-900" value="#121315" />
+    <Color.Item name="ink-925" value="#0F1012" />
+    <Color.Item name="ink-950" value="#070709" />
+  </Color.Row>
+  <Color.Row title="Light-mode text">
+    <Color.Item name="ink" value="#0E0F11" />
+  </Color.Row>
+</Color>
+
+| Step | Where it shows |
+|---|---|
+| ink-25 | The light shell |
+| ink-300 | Dark mode's supporting text |
+| ink-600 | Light mode's supporting text |
+| ink-900 | Dark mode's fields and menus |
+| ink-925 | Dark mode's cards |
+| ink-950 | Dark mode's page |
+
+## The accent
+
+The theme declares the accent ramp (`accent-50` to `accent-950`) and the logo
+colour (`brand`). Links, focus rings, checked controls, the current nav item
+and the primary button use it: the 600 step in light mode, 450 for text and
+outlines and 550 for fills in dark mode. Starstrux's default theme uses this
+purple; [Accents](/theming/accents) has the named set a product picks from.
+
+<Color variant="compact">
+  <Color.Item name="accent-50" value="#FBF5FF" />
+  <Color.Item name="accent-100" value="#F6E8FF" />
+  <Color.Item name="accent-200" value="#EFD2FF" />
+  <Color.Item name="accent-300" value="#E4AFFF" />
+  <Color.Item name="accent-400" value="#D479FF" />
+  <Color.Item name="accent-450" value="#CD60FF" />
+  <Color.Item name="accent-500" value="#C541FF" />
+  <Color.Item name="accent-550" value="#BB2CF6" />
+  <Color.Item name="accent-600" value="#B002ED" />
+  <Color.Item name="accent-700" value="#9500C8" />
+  <Color.Item name="accent-800" value="#7D0AA3" />
+  <Color.Item name="accent-900" value="#661582" />
+  <Color.Item name="accent-950" value="#44015B" />
+</Color>
+
+## Status colours
+
+Status colours are the same in every theme. Starstrux redraws Tailwind's
+palette at calmer hues, each step as light as Tailwind's so contrast holds:
+emerald and green are one green (OKLCH hue 168), sky and blue one blue
+(257), violet and purple one purple (303).
+
+| Status | Colour | Shown with |
+|---|---|---|
+| Success | Green | A word or a check |
+| Warning | Amber | A word or a warning symbol |
+| Danger | Red | A word or an error symbol |
+| Information | Blue | A word or an info symbol |
+
+Tinted labels follow one rule, which keeps every one at 4.5:1 or better:
+fills at 10 to 15% in light mode and 12 to 18% in dark, text at the 700 or
+800 step in light mode and 200 or 300 in dark.
+
+## Type, shape and size
+
+| | |
+|---|---|
+| Fonts | `--font-sans` Inter, `--font-heading` Geist, `--font-mono` Red Hat Mono, `--font-display` Red Hat Display (marketing pages only) |
+| Sizes | `text-xs` 12px, `text-sm` 13px, `text-base` 14px, then 18, 20 and 24px; `text-2xs` 12px for uppercase labels |
+| Titles | `text-h1` 16px (the page header's title), `text-title` 20px (card, table, dialog and drawer titles), `text-h2` 24px, all at 600 in Geist |
+| Radius | `rounded-lg` 6px (buttons, fields, menus), `rounded-xl` and up 8px (cards, panels, dialogs): the scale stops at 8px |
+| Buttons | 38px, 32px small, 44px large |
+| Fields | About 42px |
+| Table rows | 32px |
+| Chips | 28px (`h-7`); count pills 20px (`h-5`) |
+
+Sizes are in rem, so the browser's font size and zoom scale them.
+
+<Visibility for="agents">
+  The full token table, every value in both modes, is generated from the CSS
+  into `vendor/boldlygrow/starstrux/.claude/skills/design-language/references/tokens.md`.
+  If that file and the CSS disagree, the CSS wins. Pick a token by its job,
+  never by the colour it resolves to today.
+</Visibility>

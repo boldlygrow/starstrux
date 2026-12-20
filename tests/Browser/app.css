@@ -1,0 +1,8 @@
+/* The browser fixtures' stylesheet: what an app's app.css loads, without the app. */
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@import '../../resources/css/index.css';
+@import '../../resources/css/themes/starstrux.css';
+
+@source '../../resources/views';
+@source './fixtures';

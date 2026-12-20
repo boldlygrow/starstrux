@@ -1,0 +1,173 @@
+---
+title: "Custom themes"
+description: "Colours per deployment and per organization from config, or a theme file of your own: what a theme may change, and how to keep every contrast target."
+icon: "paintbrush"
+---
+
+A theme changes values, never roles. The accent still means "interactive,
+or ours"; status colours still mean success, warning, danger and
+information; every component measures and behaves the same. That is what
+keeps every brand accessible without auditing each component again.
+
+| A theme may change | A theme keeps |
+|---|---|
+| The accent ramp (`accent-50` to `accent-950`) | Status colours and their meanings |
+| The logo colour (`brand`) and the brand text built from it | Every role token's job and contrast target |
+| The logo, logomark, favicons and product name | Radius, spacing, density and the type scale |
+| | The typefaces: Inter, Geist and Red Hat Mono |
+| | The neutral `ink` ramp, neutral grey in every product |
+
+## Colours from config
+
+Most products need no theme file. `config/starstrux.php` holds the
+deployment's colours and each organization's override; the app names the
+current organization per request.
+
+<CodeGroup>
+```php config/starstrux.php
+'theme' => ['accent' => 'blue', 'brand' => '#4338ca'],
+
+'organizations' => [
+    'acme' => ['theme' => ['accent' => 'teal', 'brand' => '#0f766e']],
+    'globex' => ['theme' => ['brand' => '#b45309']], // keeps the deployment's accent
+],
+```
+
+```php app/Http/Middleware/SetOrganization.php
+// On the tenant's routes, once the organization is known:
+config(['starstrux.organization' => $organization->slug]);
+```
+</CodeGroup>
+
+<ResponseField name="accent" type="string">
+  A named accent (`pink`, `red`, `orange`, `green`, `teal`, `blue`, `violet`,
+  `purple`, `gray`, or `nebula`, the default) or a hex colour. From a hex,
+  Starstrux builds the 13 steps at its hue and saturation, each at the default
+  step's luminance, so every contrast holds in both modes. See
+  [Accents](/theming/accents).
+</ResponseField>
+
+<ResponseField name="brand" type="string">
+  The logo colour: a hex, used as given for brand marks. Brand text
+  (`brand-strong`, `brand-bright`, for brand badges and alerts) is built from
+  it, so even a pale yellow logo gives readable badges.
+</ResponseField>
+
+An organization's entry overrides only what it sets. What neither sets comes
+from the compiled theme.
+
+### How the colours reach the page
+
+`<x-strux::theme.style>` prints the result as a `:root` rule of CSS variables
+(and a `.dark` rule for a named accent's dark-mode steps) after your
+stylesheet, with the request's nonce. The Starstrux layouts include it; a
+Filament panel or a layout of your own adds it to its `<head>`.
+
+<Warning>
+  Under a strict Content Security Policy, `style-src` must allow the
+  request's nonce, as `script-src` does. Otherwise the browser drops the rule
+  and pages keep the compiled colours. See [Livewire and CSP](/integrations/livewire-and-csp).
+</Warning>
+
+A colour that can't be read is reported and skipped, so a typo in a
+deployment's config never takes pages down. Check the config before
+deploying:
+
+```bash
+php artisan strux:theme        # a row per theme, with warnings
+php artisan strux:theme --css  # and the CSS each one adds
+```
+
+It warns about an accent whose hue reads as a status, or that reads as grey,
+and fails on a colour it can't read.
+
+## A theme file
+
+Write a theme file when config can't give you what you need: a ramp from a
+designer's palette, or a compiled default that works without config. It's
+one CSS file in your app, imported in place of Starstrux's default theme.
+
+<Steps>
+  <Step title="Choose the accent hue">
+    Stay clear of the hues that carry meaning:
+
+    | Reserved for | OKLCH hue, approx. |
+    |---|---|
+    | Danger (red, rose) | 16–28° |
+    | Warning (amber, yellow) | 49–86° |
+    | Success (green) | 150–175° |
+    | Information and the tertiary button (blue) | 237–264° |
+
+    The roomiest band is purple to magenta, about 305–345°. If your brand
+    colour sits on a reserved hue (a green brand), use it for the logo
+    (`brand`) and pick a neighbouring free hue for the accent. Status colours
+    never move.
+  </Step>
+  <Step title="Build the ramp by luminance, not lightness">
+    Every accent contrast in the system was tuned against the default
+    accent's steps. Keep each step's WCAG luminance equal to the default's and
+    all of them carry over; matching OKLCH lightness isn't enough, since hues
+    differ in luminance at the same lightness.
+
+    ```bash
+    python3 vendor/boldlygrow/starstrux/.claude/skills/brand-theme/scripts/brand-ramp.py 205 --chroma-scale 0.8
+    ```
+
+    It prints the 13 `--color-accent-*` declarations with each step's
+    contrast on white. With a designer's palette instead, match each step's
+    contrast against white:
+
+    | Step | 50 | 100 | 200 | 300 | 400 | 450 | 500 | 550 | 600 | 700 | 800 | 900 | 950 |
+    |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    | Contrast with white | 1.07 | 1.17 | 1.37 | 1.76 | 2.64 | 3.14 | 3.76 | 4.39 | 5.15 | 6.75 | 8.61 | 10.51 | 14.95 |
+  </Step>
+  <Step title="Write the file">
+    ```css resources/css/theme.css
+    @theme {
+      /* the brand-ramp.py output: --color-accent-50 to -950 */
+      --color-brand: #057983;
+      /* brand text: the 700 and 450 steps of a ramp at the logo's hue
+         (php artisan strux:theme --css, with theme.brand set) */
+      --color-brand-strong: oklch(0.464 0.079 205.0);
+      --color-brand-bright: oklch(0.650 0.074 205.0);
+    }
+    ```
+  </Step>
+  <Step title="Import it in place of the default">
+    ```css resources/css/app.css
+    @import '../../vendor/boldlygrow/starstrux/resources/css/index.css';
+    @import './theme.css';
+    ```
+
+    The `@theme` block registers the `accent-*` and `brand` names, so
+    Tailwind generates their utilities and the role tokens read them.
+  </Step>
+  <Step title="Check both modes">
+    Render a page with buttons, links, checked controls, the nav panel and
+    status badges in both modes, and run axe on it. Put the accent beside the
+    status colours: if a button reads as a status, move the hue.
+  </Step>
+</Steps>
+
+<Warning>
+  Leave the `ink` ramp alone. Every neutral in both modes comes from it, and
+  Starstrux keeps it neutral grey so surfaces never read tinted or navy.
+  Brand colours that aren't the accent or the logo belong in a decorative
+  ramp with a prefix of your own (`grow-emerald-*`), used inside components
+  for charts and brand marks, never for text.
+</Warning>
+
+## Identity
+
+| What | Where |
+|---|---|
+| Logo and logomark | `config/starstrux.php` (`logo.light`, `logo.dark`, `logomark.light`, `logomark.dark`), or a slot on `<x-strux::logo>` and `<x-strux::logomark>` |
+| Name and meta | `name`, `description` and `og_image` in `config/starstrux.php` |
+| Favicons | `favicon.png`, `favicon.svg` and `apple-touch-icon.png` in your app's `public/` |
+| Fonts | Not part of a theme: every product uses the same faces |
+
+<Visibility for="agents">
+  The `brand-theme` skill (`vendor/boldlygrow/starstrux/.claude/skills/brand-theme/SKILL.md`)
+  has the full procedure, the hue rules and the ramp generator. Never fork
+  component CSS for a brand, and never change a role token's job.
+</Visibility>

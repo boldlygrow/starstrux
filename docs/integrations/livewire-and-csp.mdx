@@ -1,0 +1,149 @@
+---
+title: "Livewire and CSP"
+description: "Run Starstrux under a strict Content Security Policy with Livewire 4 and Alpine's CSP build: one nonce per request, made before the page renders."
+icon: "shield-check"
+---
+
+Starstrux is built for a strict Content Security Policy: no `'unsafe-eval'`,
+and no inline script without the request's nonce. The published
+`config/livewire.php` sets `csp_safe = true`, so Livewire 4 starts Alpine's
+CSP build. Your app sends the policy itself; this page sets it up with
+[`spatie/laravel-csp`](https://github.com/spatie/laravel-csp).
+
+## How Starstrux's JavaScript runs
+
+- **Alpine components** that Starstrux needs (copying an ID, the nav panel's
+  tabs, a card's prompt) are registered with `Alpine.data()` in `<script>`
+  tags carrying the nonce (`@cspNonce`), on `alpine:init`. Markup refers to
+  them by name (`x-data="codeBlockCopy"`), with no logic in attributes.
+- **Interactive components** (menus, dialogs, tabs, tooltips, the select)
+  are Starstrux's own Alpine components, loaded by the layout, so markup that
+  arrives in a Livewire update works too. There is no UI JavaScript library
+  to initialise.
+- **Styles Starstrux prints** at runtime (`<x-strux::theme.style>`, an
+  organization's colours) carry the nonce.
+
+## What the policy needs
+
+<Steps>
+  <Step title="A nonce on scripts and styles">
+    `script-src` and `style-src` both allow the request's nonce. Without it on
+    `style-src`, the browser drops the theme's colours and the font
+    stylesheets.
+  </Step>
+  <Step title="A nonce on Livewire's style tags">
+    Livewire creates `<style>` elements in JavaScript (the `wire:navigate`
+    progress bar, view transitions), with no nonce option. The starter's
+    `resources/js/csp-nonce.js`, imported first in `app.js`, stamps the
+    request's nonce on every `<style>` created after boot. An app with its
+    own `app.js` copies the file and imports it first.
+  </Step>
+  <Step title="Inline style attributes">
+    `style-src-attr 'unsafe-inline'`. Components set `style` attributes for
+    computed values (a progress bar's width, a spinner's thickness), and a
+    nonce can't
+    cover an attribute.
+  </Step>
+  <Step title="One nonce per request, made before the page renders">
+    The layouts print fonts and Vite's tags with `Vite::cspNonce()`, and the
+    components use spatie's `@cspNonce`, so both must be the same value, and
+    it must exist before the layout's `<head>` renders. Spatie makes its
+    nonce only when something first asks for it, which on many pages is its
+    middleware, after the page has rendered.
+  </Step>
+</Steps>
+
+## Make the nonce in middleware
+
+<CodeGroup>
+```php app/Http/Middleware/UseViteNonce.php
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
+use Symfony\Component\HttpFoundation\Response;
+
+class UseViteNonce
+{
+    /**
+     * @param  Closure(Request): Response  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (config('csp.nonce_enabled', true)) {
+            Vite::useCspNonce();
+        }
+
+        return $next($request);
+    }
+}
+```
+
+```php bootstrap/app.php
+use App\Http\Middleware\UseViteNonce;
+use Illuminate\Foundation\Configuration\Middleware;
+use Spatie\Csp\AddCspHeaders;
+
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->web(append: [
+        UseViteNonce::class,
+        AddCspHeaders::class,
+    ]);
+})
+```
+</CodeGroup>
+
+Appended to the `web` group, it covers Livewire's own update, upload and
+preview routes as well as your pages.
+
+Then point spatie at Vite's nonce, with a fallback for a response the
+middleware didn't see:
+
+<CodeGroup>
+```php app/Support/ViteNonce.php
+namespace App\Support;
+
+use Illuminate\Support\Facades\Vite;
+use Spatie\Csp\Nonce\NonceGenerator;
+
+class ViteNonce implements NonceGenerator
+{
+    public function generate(): string
+    {
+        return Vite::cspNonce() ?? Vite::useCspNonce();
+    }
+}
+```
+
+```php config/csp.php
+use App\Support\ViteNonce;
+
+'nonce_generator' => ViteNonce::class,
+```
+</CodeGroup>
+
+## Writing your own interactive markup
+
+Follow the order Starstrux follows, and stop at the first that works:
+
+1. **CSS**: `:hover`, `:focus-within`, transitions.
+2. **Alpine**: `x-data` naming a component registered with `Alpine.data()`
+   in a nonced script, `x-show`, `x-on:click`, `x-transition`.
+3. **Livewire**: server state and updates.
+
+To build a new interactive component, follow the recipe in the
+`blade-components` skill ("Interactive components: building on Alpine").
+
+<Warning>
+  No inline event handlers (`onclick="…"`): the policy blocks them. Use a
+  link, a form, Alpine or Livewire.
+</Warning>
+
+<Visibility for="agents">
+  Under Alpine's CSP build an attribute may name a method (`x-on:click="copy"`)
+  or a property, never an arrow function, template literal or object spread.
+  When you need logic, register a component with `Alpine.data()` inside
+  `document.addEventListener('alpine:init', …)` in a `<script @cspNonce>` and
+  reference it by name.
+</Visibility>

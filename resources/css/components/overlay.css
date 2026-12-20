@@ -1,0 +1,94 @@
+/* =========================================================================
+   Overlays: <x-strux::modal>, the sidebar drawers and the profile pane, each
+   a native <dialog> run by struxDialog (<x-strux::overlay.script>).
+
+   What utilities can't say: the ::backdrop scrim per mode, the enter and
+   exit motion of an element entering and leaving the top layer (display and
+   overlay transition discretely), and the page's scroll lock while a dialog
+   is modal. In the components layer, so a component's own utilities (a
+   docked panel's `lg:translate-none lg:flex`) still win.
+   ========================================================================= */
+
+/* The scrim under an open dialog: ink-900 at 50% in light mode, ink-950 at
+   80% in dark, the tints of the backdrop it replaces. It only dims; nothing
+   is read against it. */
+:root {
+    --overlay-scrim: color-mix(in oklab, var(--color-ink-900) 50%, transparent);
+}
+
+.dark {
+    --overlay-scrim: color-mix(in oklab, var(--color-ink-950) 80%, transparent);
+}
+
+@layer components {
+    .overlay-dialog::backdrop {
+        background-color: var(--overlay-scrim);
+        opacity: 0;
+        transition: opacity 200ms, overlay 200ms allow-discrete, display 200ms allow-discrete;
+    }
+
+    .overlay-dialog[open]::backdrop {
+        opacity: 1;
+    }
+
+    /* A modal fades in and out over 200ms */
+    .overlay-modal {
+        opacity: 0;
+        transition: opacity 200ms, overlay 200ms allow-discrete, display 200ms allow-discrete;
+    }
+
+    .overlay-modal[open] {
+        opacity: 1;
+    }
+
+    /* A drawer slides in from its edge: the start edge, or the end with .overlay-drawer-end */
+    .overlay-drawer {
+        translate: -100% 0;
+        transition: translate 200ms, overlay 200ms allow-discrete, display 200ms allow-discrete;
+    }
+
+    .overlay-drawer:dir(rtl),
+    .overlay-drawer-end {
+        translate: 100% 0;
+    }
+
+    .overlay-drawer-end:dir(rtl) {
+        translate: -100% 0;
+    }
+
+    .overlay-drawer[open] {
+        translate: none;
+    }
+
+    @starting-style {
+        .overlay-dialog[open]::backdrop,
+        .overlay-modal[open] {
+            opacity: 0;
+        }
+
+        .overlay-drawer[open] {
+            translate: -100% 0;
+        }
+
+        .overlay-drawer[open]:dir(rtl),
+        .overlay-drawer-end[open] {
+            translate: 100% 0;
+        }
+
+        .overlay-drawer-end[open]:dir(rtl) {
+            translate: -100% 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .overlay-dialog,
+        .overlay-dialog::backdrop {
+            transition: none;
+        }
+    }
+}
+
+/* The page behind a modal dialog doesn't scroll */
+:root:has(.overlay-dialog:modal) {
+    overflow: hidden;
+}

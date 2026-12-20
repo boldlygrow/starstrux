@@ -1,0 +1,198 @@
+{
+    "tab": "Components",
+    "icon": "component",
+    "groups": [
+        {
+            "group": "Overview",
+            "pages": [
+                "components/overview"
+            ]
+        },
+        {
+            "group": "Actions",
+            "pages": [
+                "components/button",
+                "components/button-group",
+                "components/dropdown",
+                "components/text-link",
+                "components/check-button",
+                "components/action-links",
+                "components/input-submit"
+            ]
+        },
+        {
+            "group": "Forms",
+            "pages": [
+                "components/field",
+                "components/input",
+                "components/textarea",
+                "components/select",
+                "components/select-search",
+                "components/select-scroll",
+                "components/select-expect",
+                "components/checkbox",
+                "components/radio",
+                "components/switch",
+                "components/card-radio",
+                "components/card-checkbox",
+                "components/choice-list",
+                "components/tri-toggle",
+                "components/file-input",
+                "components/searchbox",
+                "components/form-section",
+                "components/form-grid",
+                "components/form-control-row",
+                "components/form-save-bar",
+                "components/form-repeater",
+                "components/form-media",
+                "components/form-image-picker",
+                "components/settings-block",
+                "components/settings-row",
+                "components/settings-panel"
+            ]
+        },
+        {
+            "group": "Containers and Structure",
+            "pages": [
+                "components/card",
+                "components/divider-hr-labeled",
+                "components/list-group",
+                "components/lists",
+                "components/descriptor-card",
+                "components/card-tabs"
+            ]
+        },
+        {
+            "group": "Feedback and Status",
+            "pages": [
+                "components/card-alert",
+                "components/toast",
+                "components/audit-note",
+                "components/badge",
+                "components/progress",
+                "components/loading-spinner",
+                "components/tooltip",
+                "components/popover",
+                "components/stat",
+                "components/stat-cluster",
+                "components/success-panel"
+            ]
+        },
+        {
+            "group": "Data Display",
+            "pages": [
+                "components/tables",
+                "components/kanban",
+                "components/avatar",
+                "components/avatar-group",
+                "components/code-block",
+                "components/card-clipboard",
+                "components/code-chip",
+                "components/chart",
+                "components/flow",
+                "components/member-list",
+                "components/data-table",
+                "components/stats-table",
+                "components/team-table"
+            ]
+        },
+        {
+            "group": "Record Details",
+            "pages": [
+                "components/describe-sidebar",
+                "components/describe-card",
+                "components/card-access-metadata",
+                "components/meta-panel",
+                "components/profile-pane",
+                "components/detail-layout",
+                "components/transaction-detail",
+                "components/recipient-detail"
+            ]
+        },
+        {
+            "group": "Timelines and Progress",
+            "pages": [
+                "components/activity-timeline",
+                "components/progress-timeline",
+                "components/setup-step",
+                "components/timeline",
+                "components/event-timeline",
+                "components/event-log",
+                "components/file-upload-progress"
+            ]
+        },
+        {
+            "group": "Navigation and Shell",
+            "pages": [
+                "components/layouts-app",
+                "components/layouts-guest",
+                "components/layouts-error",
+                "components/layouts-footer",
+                "components/app-sidebar",
+                "components/page-header",
+                "components/page-body",
+                "components/navs",
+                "components/tabs",
+                "components/breadcrumb",
+                "components/pagination",
+                "components/crumb-trail",
+                "components/sidebar",
+                "components/sidebar-icon",
+                "components/page-tabs",
+                "components/subnav",
+                "components/mega-menu",
+                "components/sidebar-primary",
+                "components/org-switcher",
+                "components/org-list"
+            ]
+        },
+        {
+            "group": "Overlays",
+            "pages": [
+                "components/modal",
+                "components/drawer-tools"
+            ]
+        },
+        {
+            "group": "Empty States",
+            "pages": [
+                "components/card-empty-state",
+                "components/empty-state",
+                "components/empty-stat",
+                "components/empty-data",
+                "components/empty-actions",
+                "components/empty-illustration"
+            ]
+        },
+        {
+            "group": "Product-Specific and Marketing",
+            "pages": [
+                "components/video-embed",
+                "components/logo",
+                "components/logomark",
+                "components/video-card",
+                "components/welcome-header",
+                "components/integration-card",
+                "components/connection-card",
+                "components/onboarding",
+                "components/marketshare-card",
+                "components/location-card",
+                "components/project-card",
+                "components/projects-card",
+                "components/talent-card",
+                "components/editor-layout"
+            ]
+        },
+        {
+            "group": "Other",
+            "pages": [
+                "components/accordion",
+                "components/disclosure",
+                "components/dismiss",
+                "components/overlay",
+                "components/range-slider",
+                "components/theme"
+            ]
+        }
+    ]
+}

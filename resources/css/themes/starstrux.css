@@ -1,0 +1,57 @@
+/* ----------------------------------------------------------------------- */
+/* Starstrux: the default theme                                            */
+/* ----------------------------------------------------------------------- */
+/* A theme sets values, never roles (docs/internal/design-spec.md, section 5.3).     */
+/* It's one file, imported by the app after the package's index.css:       */
+/*                                                                         */
+/*   @import '../../vendor/boldlygrow/starstrux/resources/css/index.css';  */
+/*   @import '../../vendor/boldlygrow/starstrux/resources/css/themes/starstrux.css'; */
+/*                                                                         */
+/* This file declares the accent ramp and the logo colour. Core declares   */
+/* everything else, including the ink neutrals, which a theme may also     */
+/* redefine at one hue. A product's theme lives in the product's repo:     */
+/* copy this file, generate a ramp for the product's hue with the          */
+/* brand-theme skill's brand-ramp.py, and import it instead of this one.   */
+/* ----------------------------------------------------------------------- */
+
+@theme {
+  /* The accent means "interactive, or ours": links, icons, labels, focus
+     rings, checked controls, the current nav item, the primary button.
+     Never a status. These are ui-blade's Nebula values, so the default
+     looks the same as ui-blade: hue ~313°, between Tailwind purple and
+     fuchsia, interpolated in OKLCH and clamped to sRGB.
+
+     Every accent contrast in the system was tuned against these steps'
+     WCAG luminance. A theme's ramp keeps each step's luminance (contrast
+     with white in the comment), and the contrasts carry over:
+       600  light: links, focus, checked fills, primary button (5.2:1)
+       450  dark: links, focus, outlines (6.1:1 on the card, ink-925)
+       550  dark: checked fills (white mark 4.4:1)
+       950  dark: text on the filled primary (4.8:1) */
+  --color-accent-50: oklch(0.977 0.015 314.2); /* Hex #FBF5FF, 1.07:1 on white */
+  --color-accent-100: oklch(0.949 0.034 313.0); /* Hex #F6E8FF, 1.17:1 on white */
+  --color-accent-200: oklch(0.902 0.067 313.2); /* Hex #EFD2FF, 1.37:1 on white */
+  --color-accent-300: oklch(0.830 0.122 313.9); /* Hex #E4AFFF, 1.77:1 on white */
+  --color-accent-400: oklch(0.727 0.204 313.8); /* Hex #D479FF, 2.63:1 on white */
+  --color-accent-450: oklch(0.687 0.237 313.4); /* Hex #CD60FF, 3.13:1 on white */
+  --color-accent-500: oklch(0.647 0.270 313.0); /* Hex #C541FF, 3.77:1 on white */
+  --color-accent-550: oklch(0.611 0.278 312.8); /* Hex #BB2BF6, 4.38:1 on white */
+  --color-accent-600: oklch(0.575 0.286 312.6); /* Hex #B002ED, 5.15:1 on white */
+  --color-accent-700: oklch(0.507 0.253 312.9); /* Hex #9500C8, 6.75:1 on white */
+  --color-accent-800: oklch(0.445 0.214 314.2); /* Hex #7D0AA3, 8.59:1 on white */
+  --color-accent-900: oklch(0.391 0.173 315.3); /* Hex #661582, 10.53:1 on white */
+  --color-accent-950: oklch(0.292 0.143 314.2); /* Hex #44015B, 14.99:1 on white */
+
+  /* The logo colour: brand marks only, the same in both modes. Not for
+     text on a light surface (3.5:1 on white). ui-blade's fuchsia, kept so
+     the default looks the same as ui-blade until Starstrux has a mark. */
+  --color-brand: #d946ef;
+
+  /* Brand text (brand badges, brand alerts), readable whatever the logo
+     colour is: the 700 step (light mode) and the 450 step (dark mode) of
+     a ramp at the logo colour's hue. Run brand-ramp.py at that hue, or
+     set `theme.brand` in config/starstrux.php and Starstrux builds them.
+     The default keeps ui-blade's fuchsia-700 and the logo colour. */
+  --color-brand-strong: oklch(0.518 0.253 323.949); /* Hex #A21CAF, 6.32:1 on white */
+  --color-brand-bright: #d946ef; /* 5.5:1 on the dark card */
+}

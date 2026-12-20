@@ -1,0 +1,22 @@
+/* Tailwind v4 */
+@import 'tailwindcss';
+
+/* Plugins — must be in the consumer's entry because the package may be
+   symlinked into vendor/ for local development, and node_modules resolution
+   from inside the package would walk to its real filesystem location
+   (which has no node_modules). */
+@plugin '@tailwindcss/forms';
+
+
+/* Starstrux — theme tokens, theme values (light + dark),
+   browser overrides, custom utilities/variants, and component CSS. */
+@import '../../vendor/boldlygrow/starstrux/resources/css/index.css';
+
+/* The theme: the accent ramp and the logo colour (docs/theming/custom-themes.mdx).
+   Starstrux's default; a product imports its own theme file here instead. */
+@import '../../vendor/boldlygrow/starstrux/resources/css/themes/starstrux.css';
+
+/* Source scanning */
+@source '../views';
+@source '../../vendor/boldlygrow/starstrux/resources/views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

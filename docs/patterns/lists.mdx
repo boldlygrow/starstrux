@@ -1,0 +1,70 @@
+---
+title: "Lists and tables"
+description: "A list page's views as tabs with counts, its table edge to edge in the inset, one Export menu, and a drawer for each record."
+icon: "table"
+---
+
+A list page is a page header, its views as tabs, and a table that runs edge
+to edge under them.
+
+```blade resources/views/workspaces/index.blade.php
+<x-strux::page-header title="Workspaces" :crumbs="[]" description="Every customer workspace and where it runs.">
+    <x-slot:primary>
+        <x-strux::button as="a" href="/workspaces/create" variant="secondary-outline" prefix-icon="phosphor-plus" text="New Workspace" />
+    </x-slot:primary>
+    <x-slot:tabs>
+        <x-strux::page-header.tab href="/workspaces" active :badge="1379">All</x-strux::page-header.tab>
+        <x-strux::page-header.tab href="/workspaces?view=attention" :badge="4">Needs Attention</x-strux::page-header.tab>
+        <x-strux::page-header.tab href="/workspaces?view=trials" :badge="86">Trials</x-strux::page-header.tab>
+    </x-slot:tabs>
+</x-strux::page-header>
+
+<x-strux::page-body flush>
+    <livewire:workspaces.table />
+</x-strux::page-body>
+```
+
+## Rules
+
+<AccordionGroup>
+  <Accordion title="A list's views are tabs, with counts" icon="folders" defaultOpen>
+    Saved slices of a list ("Needs Attention", "Trials") are tabs in the page
+    header's bar, each with its count. Every list has at least an "All" tab.
+    A list with nothing to split may drop the bar, with the reason written in
+    the page's brief.
+  </Accordion>
+  <Accordion title="The table runs edge to edge" icon="maximize-2">
+    Put the table in `<x-strux::page-body flush>`: no card around it, no
+    padding. A flash message goes in a page body above it, only while there
+    is one.
+  </Accordion>
+  <Accordion title="One Export menu" icon="download">
+    CSV, JSON and YAML are items of one Export menu, never three buttons. On
+    a page header they're items in its "…" menu.
+  </Accordion>
+  <Accordion title="Drawers for records" icon="panel-right">
+    Opening a record from a list opens a drawer; the full record page is one
+    click further. A dialog asks one question.
+  </Accordion>
+  <Accordion title="Numbers right-aligned, dates exact" icon="hash">
+    Right-align numbers, write dates as `YYYY-MM-DD` in mono, and show an
+    empty cell as an em dash.
+  </Accordion>
+</AccordionGroup>
+
+## Which table
+
+| Need | Use |
+|---|---|
+| Filtering, sorting, search, column toggling or bulk actions | A Filament table, skinned by Starstrux: see [Filament tables](/integrations/filament) |
+| A short static table in a card | `<x-strux::tables>` |
+| A list of records as rows with icons and actions | `<x-strux::projects-card>` and its rows, or a card with `divide-subtle` rows |
+
+## Empty lists
+
+An empty list says why, and what to do:
+
+| Empty because | Say |
+|---|---|
+| No data yet | What appears here and how it gets there: "Workspaces appear here once a customer redeems a trial link." |
+| A filter or search | "No records found that match your filters or search criteria." The Filament skin says it for you |

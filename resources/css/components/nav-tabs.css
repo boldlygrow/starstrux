@@ -1,0 +1,74 @@
+/* =========================================================================
+   Nav panel tabs (<x-strux::app-sidebar.tabs>)
+   =========================================================================
+   The strip under a section panel's header whose tabs swap the panel's
+   contents: Navigate, Actions, Search, Docs, CLI, AI. A recipe of its own,
+   unique to this row, so nothing global changes with it: one group filling
+   the 44px bar edge to edge, like a table filling its area; equal cells
+   (about 43px each at the panel's 259px); 1px dividers between them; a tint
+   on hover; the selected tab the current nav item's 10% accent tint with a
+   2px accent underline.
+
+   The cells are the tabs' tooltip wrappers (.nav-tab-cell); each tab fills
+   its cell. Icons are --icon-subtle at rest, --icon-default on hover and the
+   accent when selected (accent-600 on its 10% tint is 4.3:1; icons need
+   3:1). The Actions tab's icon is always the accent (.nav-tab-accent). */
+
+.nav-tabs {
+    display: flex;
+    flex-shrink: 0;
+    height: 2.75rem; /* 44px, level with the page header's bar, so their lines meet */
+    border-bottom: 1px solid var(--border-base);
+}
+
+.nav-tab-cell {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.nav-tab-cell + .nav-tab-cell {
+    border-inline-start: 1px solid var(--border-base);
+}
+
+.nav-tab {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    color: var(--icon-subtle);
+    cursor: pointer;
+    transition:
+        background-color 120ms ease,
+        box-shadow 120ms ease,
+        color 120ms ease;
+}
+
+.nav-tab:hover {
+    background-color: color-mix(in oklab, var(--text-default) 5%, transparent);
+    color: var(--icon-default);
+}
+
+.nav-tab[aria-selected="true"] {
+    background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+    box-shadow: inset 0 -2px 0 var(--primary);
+    color: var(--primary);
+}
+
+.nav-tab-accent,
+.nav-tab-accent:hover {
+    color: var(--primary);
+}
+
+/* Inset, since the cells meet the panel's edges */
+.nav-tab:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: -2px;
+}
+
+/* A search result the arrow keys have reached (app-sidebar.search-panel):
+   the hover tint, held */
+.nav-search-option[aria-selected="true"] {
+    background-color: color-mix(in oklab, var(--text-default) 5%, transparent);
+    color: var(--text-default);
+}

@@ -1,0 +1,93 @@
+/* ----------------------------------------------------------------------- */
+/* Custom utilities and decorative classes                                 */
+/* ----------------------------------------------------------------------- */
+
+@utility scrollbar-hide {
+    /* Webkit (Chrome, Safari, Opera) */
+    &::-webkit-scrollbar {
+        display: none;
+        -webkit-appearance: none;
+    }
+    /* IE, Edge, Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+@utility transition-inherit-all {
+    transition-property: inherit;
+    transition-duration: inherit;
+    transition-timing-function: inherit;
+}
+
+/* Radial-gradient page backdrop — dark mode only.
+   Painted on a viewport-fixed pseudo-element so the gradient stays static
+   while page content scrolls over it. Sits above the body's bg-background-2
+   base color (z-index: -1) and behind all page content. */
+:where(.dark) .page-bg-gradient::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle at 18% 22%, rgba(24, 33, 58, 0.5), transparent 30%),
+        radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--color-brand) 10%, transparent), transparent 30%),
+        radial-gradient(rgba(140, 168, 220, 0.1) 1px, transparent 1px);
+}
+
+/* CRT scanline overlay with a subtle screen flicker.
+   Painted on ::after so it can be combined with page-bg-gradient (which owns
+   ::before). Repeating 4px horizontal stripes sit above page content
+   (z-index: 2) but ignore pointer events, so everything stays clickable.
+   The flicker is disabled for users who prefer reduced motion. */
+.page-crt-scanlines::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(transparent 50%, rgba(0, 0, 0, 0.25) 50%);
+    background-size: 100% 4px;
+    animation: crt-flicker 0.15s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-crt-scanlines::after {
+        animation: none;
+    }
+}
+
+@keyframes crt-flicker {
+    0%   { opacity: 0.98; }
+    50%  { opacity: 1;    }
+    100% { opacity: 0.99; }
+}
+
+/* Pulsing-dot keyframe used by typing indicators (e.g. three-dot "thinking" rows).
+   Apply with Tailwind's arbitrary animation utility, e.g.
+   `animate-[typing_1s_ease-in-out_infinite]`, optionally with a stagger delay. */
+@keyframes typing {
+    0%   { opacity: 1;    scale: 1;    }
+    50%  { opacity: 0.75; scale: 0.75; }
+    100% { opacity: 1;    scale: 1;    }
+}
+
+/* Conic-gradient ring spinner — light accent → accent → logo colour, so it
+   follows the theme and an organization's colours.
+   Pair with Tailwind's `animate-spin` and a sizing class. Thickness is controlled by
+   the `--spinner-thickness` custom property (defaults to 3px). */
+.loading-spinner-gradient {
+    --spinner-thickness: 3px;
+    border-radius: 9999px;
+    background: conic-gradient(from 0deg, var(--color-accent-400), var(--color-accent-600), var(--color-brand), var(--color-accent-400));
+    -webkit-mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - var(--spinner-thickness)),
+        #000 calc(100% - var(--spinner-thickness))
+    );
+    mask: radial-gradient(
+        farthest-side,
+        transparent calc(100% - var(--spinner-thickness)),
+        #000 calc(100% - var(--spinner-thickness))
+    );
+}

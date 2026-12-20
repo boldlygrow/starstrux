@@ -1,0 +1,129 @@
+---
+title: "Writing for the interface"
+sidebarTitle: "Writing"
+description: "How Starstrux products word buttons, errors, empty states, toasts and help text: plain, specific and calm."
+icon: "pen-line"
+---
+
+Write like a careful operator explaining something to a colleague. The people
+reading are about to act on their customers' systems: vague copy makes them
+hesitate, alarming copy makes them panic, and exact copy lets them act.
+
+## Five rules
+
+<Steps>
+  <Step title="Specific over general">
+    The real number, name and consequence: "38 workspaces restart", not "this
+    may affect workspaces".
+  </Step>
+  <Step title="Outcome first, then detail">
+    "Workspace provisioned. First deploy finished in 6 minutes."
+  </Step>
+  <Step title="Say the fix">
+    Every error and every disabled control says what to do, or what unblocks
+    it.
+  </Step>
+  <Step title="Calm">
+    No exclamation marks, alarm words, jokes or emoji. A failed deploy is
+    reported, not dramatised.
+  </Step>
+  <Step title="Accountable">
+    Say what the product did and will do ("Redshirt deletes the trial's
+    database 7 days after it expires"). Never blame the user.
+  </Step>
+</Steps>
+
+## Patterns
+
+| Message | Pattern | Example |
+|---|---|---|
+| Button | Verb + object | "Export CSV", "Suspend Workspace" |
+| Button that asks for more | Verb + object + "…" | "Move to…", "Assign Owner…" |
+| Confirm button | The verb from the dialog's title | Title "Delete Workspace?", button "Delete" |
+| Link | Where it goes | "View All Workspaces", "Setup Guide" |
+| Empty, no data yet | What appears here, and how it gets there | "Workspaces appear here once a customer redeems a trial link." |
+| Empty, filtered | Say it's the filter | "No records found that match your filters or search criteria." |
+| Error you can fix | What happened, and the fix | "Token must be at least 32 characters." |
+| Error you can't fix | What happened, what still worked, what happens next | "The deploy failed 4 times: the quota is reached (100 of 100). The other 12 workspaces were updated." |
+| Warning | What will happen, and when | "Acme Corp's trial expires in 9 days." |
+| Disabled reason | Why, and what unblocks it | "A deploy is already running (started 4 minutes ago)." |
+| Success toast | Past-tense outcome, two or three words | "Settings Saved", "Deploy Started" |
+| Confirmation body | The consequence, in numbers | "38 workspaces move to release 4.2.0. Each database is backed up first." |
+| Help text | One sentence about the consequence | "Workspaces on this plan get a dedicated database." |
+| Placeholder | An example value, never the label | "e.g. acme-prod" |
+
+## Before and after
+
+<Tabs>
+  <Tab title="Errors">
+    | Instead of | Write |
+    |---|---|
+    | "Error!" | "Redshirt can't reach the station's cloud project. Check the service account still has the Owner role." |
+    | "Invalid input" | "Use lowercase letters, numbers and dashes, like acme-prod." |
+    | "Something went wrong" | "The export timed out. Narrow the filters and try again." |
+  </Tab>
+  <Tab title="Confirmations">
+    | Instead of | Write |
+    |---|---|
+    | "Are you sure?" and "OK" | "Delete 14 Expired Trials?" and "Delete Trials" |
+    | "Workspaces will be affected" | "6 workspaces lose their custom domain" |
+    | "This may take a while" | "About 10 minutes for 38 workspaces" |
+  </Tab>
+  <Tab title="Everything else">
+    | Instead of | Write |
+    |---|---|
+    | "No data" | "No releases yet. Push an image tag to the app's registry to create one." |
+    | "Click here to learn more" | "Read the Setup Guide" |
+    | "Success!" | "Release Promoted" |
+    | "Last updated: 10/13/26 3:20 PM" | "Last deployed 2026-10-13 15:20 UTC" |
+  </Tab>
+</Tabs>
+
+## Capitalisation
+
+- **Title Case** for everything that names or labels: navigation, page,
+  card, section and dialog titles, tabs, buttons, menu items, form labels,
+  column headers, badges and toast titles ("Trial Workspaces", "Export CSV",
+  "Settings Saved"). Short words stay lower case unless first or last: a,
+  an, and, as, at, but, by, for, in, of, on, or, the, to, via.
+- **Sentence case** for everything read as a sentence: descriptions, help
+  text, alert and toast bodies, tooltips, empty-state text, errors and
+  confirmation bodies.
+
+Write uppercase labels in normal case in the source; the `eyebrow` utility
+uppercases them. Product and vendor names keep their own casing.
+
+## Numbers, dates and names
+
+| Data | Format | Example |
+|---|---|---|
+| Date | `YYYY-MM-DD` | 2026-10-14 |
+| Date and time | `YYYY-MM-DD HH:MM UTC` | 2026-10-13 11:20 UTC |
+| Relative time | Only where precision doesn't matter, with the exact time on hover | "Last deployed 4 hours ago" |
+| Counts | Real numbers, with a thousands separator | "1,379 workspaces" |
+| Ratios | "n of m" in prose, `n/m` in tight cells | "2 of 5 stations", 14/16 |
+| Empty value | An em dash | — |
+| Booleans | Words | "On", "Off", "Read Only" |
+
+Use one noun for one thing on a screen: not "environment" in one place and
+"workspace" in another.
+
+## Length by surface
+
+| Surface | Guidance |
+|---|---|
+| Buttons | Two or three words, never wrapped |
+| Tooltips | One line; never the only place essential information lives |
+| Badges | One or two words: a state or a type |
+| Card descriptions | One short line: what the card shows or its current state, not how to use it |
+| Alerts | A title, then one or two sentences ending with what to do |
+| Toasts | Past tense, a few words. An error that needs action isn't a toast |
+| Empty states | A heading, one sentence on why and what next, and one action |
+| Confirmations | The question with its object, the consequence, then the verb and "Cancel" |
+
+<Visibility for="agents">
+  The full rules, with Filament strings, are in the `ui-copy` skill
+  (`vendor/boldlygrow/starstrux/.claude/skills/ui-copy/SKILL.md`). Apply them
+  to every user-facing string you write, including placeholder copy in
+  mockups and examples. Use a product's own nouns from its glossary.
+</Visibility>

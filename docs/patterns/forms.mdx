@@ -1,0 +1,144 @@
+---
+title: "Forms"
+description: "A wizard form or a simple form, Save and Cancel in the page header, and columns that follow the form's width."
+icon: "text-cursor-input"
+---
+
+Every create or edit form is one of two kinds, and the page picks one:
+
+<Columns cols={2}>
+  <Card title="Wizard form" icon="list-ordered">
+    Several sections (New Workspace: Hosting, Customer, Billing). One card,
+    the sections under numbered dividers, and the sections as anchor tabs in
+    the page header's bar.
+  </Card>
+  <Card title="Simple form" icon="file-pen-line">
+    One section (Rename Workspace). One card and no bar: the inset starts
+    under the title row.
+  </Card>
+</Columns>
+
+Either way, the form's **Cancel** and **Save** sit in the page header, at the
+title row's right, not at the form's end. The header stays on screen while
+the form scrolls, so Save is always one click away.
+
+## A wizard form
+
+```blade resources/views/workspaces/create.blade.php
+<x-strux::page-header title="New Workspace" :crumbs="[['label' => 'Workspaces', 'href' => '/workspaces']]"
+    form="new-workspace" submit-text="Create Workspace" cancel-href="/workspaces" submit-target="save" tabs-label="Sections">
+    <x-slot:tabs>
+        <x-strux::page-header.tab href="#hosting">Hosting</x-strux::page-header.tab>
+        <x-strux::page-header.tab href="#customer">Customer</x-strux::page-header.tab>
+        <x-strux::page-header.tab href="#billing">Billing</x-strux::page-header.tab>
+    </x-slot:tabs>
+</x-strux::page-header>
+
+<x-strux::page-body>
+    <form id="new-workspace" wire:submit="save">
+        <x-strux::card>
+            <x-strux::card.body>
+                <x-strux::form-section variant="divider" number="1" id="hosting" title="Hosting"
+                    description="Where the workspace runs.">
+                    <x-strux::form-grid :cols="3">
+                        <x-strux::select name="station" label="Station" :options="$stations" wire:model="station" />
+                        <x-strux::select name="region" label="Region" :options="$regions" wire:model="region" />
+                        <x-strux::select name="plan" label="Plan" :options="$plans" wire:model="plan" />
+                    </x-strux::form-grid>
+                </x-strux::form-section>
+
+                <x-strux::form-section variant="divider" number="2" id="customer" title="Customer">
+                    <x-strux::form-grid :cols="2">
+                        <x-strux::input name="company" label="Company Name" wire:model="company" />
+                        <x-strux::input name="domain" label="Domain" placeholder="e.g. acme.example" wire:model="domain" />
+                        <x-strux::form-grid.span>
+                            <x-strux::input name="address" label="Billing Address" wire:model="address" />
+                        </x-strux::form-grid.span>
+                    </x-strux::form-grid>
+                </x-strux::form-section>
+
+                <x-strux::form-section variant="divider" number="3" id="billing" title="Billing">
+                    …
+                </x-strux::form-section>
+            </x-strux::card.body>
+        </x-strux::card>
+    </form>
+</x-strux::page-body>
+```
+
+- Each section's `id` is its anchor: `href="#hosting"` lands on it, with a
+  little room above. The tabs are anchors, so none is marked active.
+- Name the bar's tabs "Sections" with `tabs-label`.
+- `submit-target` shows Save's spinner while the Livewire action runs.
+
+## A simple form
+
+```blade
+<x-strux::page-header title="Rename Workspace" :crumbs="[['label' => 'Workspaces', 'href' => '/workspaces'], ['label' => 'Nordhavn Shipping', 'href' => '/workspaces/12']]"
+    form="rename-workspace" cancel-href="/workspaces/12" />
+
+<x-strux::page-body>
+    <form id="rename-workspace" method="POST" action="/workspaces/12">
+        @csrf @method('PATCH')
+        <x-strux::card>
+            <x-strux::card.body>
+                <x-strux::input name="name" label="Workspace Name" :value="$workspace->name"
+                    helper-text="Shown on invoices and in the CLI." />
+            </x-strux::card.body>
+        </x-strux::card>
+    </form>
+</x-strux::page-body>
+```
+
+## Columns
+
+`<x-strux::form-grid>` puts fields side by side when the form has room, by
+the form's own width, not the window's. It works the same in the shell
+beside the nav panel, in a drawer and in a side column.
+
+| Form width | Columns, with `:cols="3"` |
+|---|---|
+| Under 32rem | 1 |
+| 32rem and up | 2 |
+| 48rem and up | 3 |
+| 64rem and up | 4, with `:cols="4"` |
+
+No field is narrower than about 15rem. A field that takes more than one
+column goes in `<x-strux::form-grid.span>` (`cols` 2, 3 or `full`), which
+spans only once the grid has those columns.
+
+<Warning>
+  Don't span with a window breakpoint class (`md:col-span-2`) inside a form
+  grid: in a narrow form it adds a column. Use `form-grid.span`.
+</Warning>
+
+## Fields
+
+| Need | Use |
+|---|---|
+| Text, email, number, URL | `<x-strux::input name label helper-text>` |
+| A choice from a list | `<x-strux::select name label :options>`; `native` for a plain select |
+| A choice with search | `<x-strux::select-search>` |
+| Long text | `<x-strux::textarea name label rows>` |
+| On or off | `<x-strux::switch>` or `<x-strux::checkbox>` |
+| One of a few, with explanations | `<x-strux::choice-list>` |
+| A label row with a control on the right | `<x-strux::settings-row>` |
+
+Fields show their error from Laravel's `$errors` by `name`, with a red edge,
+`aria-invalid` and the message in place of the help text. Livewire's
+validation messages land in the same bag.
+
+- **Labels** say what the field is, in Title Case ("Workspace Name").
+- **Help text** says the consequence, in one sentence ("Shown on invoices
+  and in the CLI.").
+- **Placeholders** are an example value, never the label ("e.g. acme-prod").
+- **Errors** say the fix ("Use lowercase letters, numbers and dashes.").
+
+<Visibility for="agents">
+  Never put Cancel and Save at the end of a form: pass `form`, `submit-text`
+  and `cancel-href` to the page header and give the `<form>` that id. Count
+  the form's sections: several means a wizard form (numbered `form-section
+  variant="divider"` in one card, anchor tabs in the header), one means a
+  simple form (no tabs). Put side-by-side fields in `x-strux::form-grid`,
+  never a hand-written grid.
+</Visibility>

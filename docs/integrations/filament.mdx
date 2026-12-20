@@ -1,0 +1,308 @@
+---
+title: "Filament tables"
+description: "Filament 5 tables, filters, modals and toasts in Starstrux's design: page titles, row and header actions, exports with an audit event, and the CSP they need."
+icon: "table-2"
+---
+
+Apps on Starstrux use Filament 5's standalone packages (no panel) for any
+table that needs filtering, sorting, search, column toggling or bulk actions.
+Starstrux skins all of it, the table and everything it pulls in (filter
+forms, dropdowns, pagination, action modals, toasts), so a page builds an
+ordinary Filament table and gets the design system.
+
+<Note>
+  Static tables with none of that stay on `<x-strux::tables>`.
+</Note>
+
+## The look
+
+Filament's "Sharp" spirit with our formatting:
+
+| Part | Decision |
+|---|---|
+| Frame | Square and full-bleed: no radius, ring, shadow or margin. The table touches the app sidebar's border and the page scrollbar. Controls inside keep our radius. |
+| Grid | Hairline row lines only (`table-line` token) : no vertical cell lines. `->verticalLines()` adds them back for one table. One line (not two) above the footer. |
+| Density | Compact only. 32px rows (13px text, 6px / 12px padding), 28px row icon buttons, 32px band controls. |
+| Bands | Header, toolbar, filters, active filters, selection, table, pagination: full-width bands split by one hairline. The header band is 60px, so its bottom line meets the app sidebar's header row; its buttons are the standard size. |
+| Header | Sticky column headers and column-search row; the body scrolls in a viewport-tall area. |
+| Column search | The inputs are the cells: no border or radius, accent placeholder (regular weight) and icon, a tinted cell on hover, a 1px underline on focus, and an accent-tinted cell while it holds a value. The value stays in the cell and also shows as an active-filter chip; removing the chip clears the cell. |
+| Labels | Column headers and filter labels are `eyebrow` (600, the subtle grey) at the table's 11px label size, `--strux-ta-label`. |
+| Icons | Phosphor throughout: Filament's own Heroicons (filter, columns, search, sort, pagination, chips, modals, toasts, query builder) are swapped through its icon aliases. |
+| Filters | Collapsible panel above the table; its trigger sits in the toolbar beside the column manager. Applied filters show as square chips. |
+| Toolbar triggers | The filter, column and export icon buttons use the secondary button recipe (the same as icon buttons on cards and headers); with filters applied the filter trigger keeps an accent tint. |
+| Badges | Cells use the `<x-strux::badge>` soft recipe at md size with `rounded="md"`: a -100 tint, -800 text and a -500 border (dark: a 10% -500 tint, -500 text); uncoloured badges are gray. |
+| Selection | An accent tint with a 2px leading edge. |
+| Row actions | One square ghost "…" button opening the record's actions (View first). No border or radius. Danger menu items are red. |
+| Header actions | Any of our button styles by name; links (external by default) as buttons or icon-only squares. |
+| Exports | Small "CSV", "JSON" and "YAML" header buttons on every table page, each with "Export CSV" (and so on) as its tooltip and accessible name (Google Sheets is a commented placeholder). |
+| Column manager | Columns listed three across. |
+| Pagination | Same joined group as `<x-strux::pagination>`; the current page wears the same accent tint as a filled column search; the per-page select is the same height as the page buttons, text centred. |
+| Modals | `<x-strux::modal>` surface. Form modals: divided footer, actions on the right. Confirmations keep Filament's centred alert-dialog. |
+| Toasts | Overlay card with a 3px status edge. |
+| Empty state | The table's own heading and icon. Empty because of a search, column search or filter → "No records found that match your filters or search criteria." instead of the table's description. |
+
+axe `color-contrast` is clean in both modes on every state above.
+
+## Using it in an app
+
+Nothing to configure per table. The app needs, once:
+
+```css
+/* resources/css/app.css: Filament first, then the design system */
+@import '../../vendor/filament/support/resources/css/index.css';
+@import '../../vendor/filament/actions/resources/css/index.css';
+@import '../../vendor/filament/forms/resources/css/index.css';
+@import '../../vendor/filament/schemas/resources/css/index.css';
+@import '../../vendor/filament/tables/resources/css/index.css';
+@import '../../vendor/filament/notifications/resources/css/index.css';
+@import '../../vendor/boldlygrow/starstrux/resources/css/index.css';
+```
+
+and the CSP preset (see [CSP](#csp) below). Put the table component straight in the
+page content: no card, no padding wrapper: so it can run edge to edge.
+
+### The page title: `->pageTitle()`
+
+A page that is only a table has no `<x-strux::page-header>`: the table's header
+band is the page's header, and `->heading()` is the page's title. Filament
+renders that heading as an `<h2>`, so the page has no `<h1>`, and axe flags
+it (`page-has-heading-one`). On those tables, make the heading the page's
+`<h1>` with the skin's `pageTitle()` macro:
+
+```php
+return $table
+    ->heading('Workspaces')
+    ->pageTitle()
+    // ...
+```
+
+`->pageTitle()` is `->rootHeadingLevel(1)` by name, so tables that already
+call `->rootHeadingLevel(1)` are right as they are. Like `columnSearches()`
+and `verticalLines()` it's a macro the package registers at boot, so an app
+running PHPStan adds `pageTitle` to the ignore it already has for those two. Headings inside the table
+(the empty state, filter and column-manager modals) move down a level with
+it. The skin styles the heading by its class,
+so an `<h1>` looks the same as the `<h2>`. A table under a `page-header`,
+such as a record page's tab, keeps the default: the page header already holds
+the `<h1>`.
+
+### Row actions: `RecordActions::menu()`
+
+```php
+use BoldlyGrow\Starstrux\Filament\RecordActions;
+
+->recordActions(
+    RecordActions::menu([
+        Action::make('view')->icon('phosphor-eye')->url(fn (Workspace $record) => route('workspaces.show', $record)),
+        $edit,
+        $deprecate,
+        $deactivate->color('danger'),
+    ]),
+    position: RecordActionsPosition::BeforeColumns,
+)
+```
+
+One "…" button opens the menu; View goes first. The row itself still opens
+the record when the table has a `->recordUrl()`. It returns a list (spread it,
+`...RecordActions::menu(…)`, to add more) of plain Filament actions, so modals,
+authorization and visibility work as usual. Give every item an icon so the
+menu lines up, and destructive ones `->color('danger')`.
+
+### Header actions: `HeaderActions`
+
+```php
+use BoldlyGrow\Starstrux\Filament\HeaderActions;
+
+->headerActions([
+    HeaderActions::link('Workspace Docs', 'https://docs.redshirt.example/workspaces',
+        icon: 'phosphor-book-open-text', iconOnly: true),          // square icon button
+    HeaderActions::link('Open Console', $consoleUrl,
+        icon: 'phosphor-arrow-square-out', style: 'tertiary'),    // labelled button
+    HeaderActions::style(Action::make('sync')->label('Sync Now')->action(…), 'primary'),
+    ...ExportActions::menu(),
+])
+```
+
+- Styles: `primary`, `secondary` (the default), `tertiary`,
+  `primary-outline`, `secondary-outline`, `tertiary-outline`, `success`,
+  `warning`, `danger`: the design system's button variants.
+- `link()` opens in a new tab unless `newTab: false`; `iconOnly: true` keeps
+  the label as tooltip and accessible name.
+- Header buttons are the standard size, in a 60px band level with the app
+  sidebar's header row.
+
+### Exports: `ExportActions::menu()`
+
+```php
+use BoldlyGrow\Starstrux\Filament\ExportActions;
+
+->headerActions([
+    ...ExportActions::menu(),            // one Export menu: CSV, JSON, YAML
+])
+```
+
+`menu()` is one small secondary Export button with a cloud-arrow-down icon,
+opening a menu of CSV, JSON and YAML; each item's accessible name is "Export
+CSV", "Export JSON" or "Export YAML". Pass `authorize: fn (): bool => …` to hide the items, and with them
+the menu, from people who may not export. `make()` gives the same three as
+separate small buttons, for a band with room for them.
+
+Each format downloads what the table shows: rows matching the current
+search, column searches and filters, in the current sort, with the visible
+columns only (toggled-off columns are left out). The file is named after the
+table heading and the date, e.g. `workspaces-2026-10-10.csv`.
+
+- CSV: column labels as the header row, UTF-8 with a BOM (Excel reads
+  accented names), and any cell that would start a spreadsheet formula
+  (`= + - @`, tab, CR) prefixed with `'` so an exported file can't run code
+  when opened.
+- JSON: an array of objects keyed by column name (`full_name`, not "Full
+  Name"); dates in ISO 8601, enums as their label.
+- YAML: the same records as a list of mappings. Every value is written as
+  JSON, which YAML 1.2 reads as a double-quoted string or a flow collection,
+  so no value can break the document or change type; keys stay plain unless
+  YAML would misread them (`yes`, `null`).
+- All three stream from a chunked lazy query inside the request. Livewire buffers
+  a download before sending it, so this suits tables up to tens of thousands
+  of rows; past that, move to Filament's queued exports.
+- Every download fires `BoldlyGrow\Starstrux\Filament\Events\TableExported`
+  (table, format, row count, columns, user id). Exports carry identity data
+  out of the product: listen for it and write an audit entry.
+- Export to Google Sheets is a commented-out placeholder in
+  `ExportActions::make()`, with the intended approach.
+
+`ExportActions::csv()` / `::json()` / `::yaml()` add one button; pass a base filename to
+any of them, or to `menu()` and `make()`, to override the heading-based name, and a style
+name (`ExportActions::menu(style: 'tertiary')`) to change the button.
+
+### Vertical lines: `->verticalLines()`
+
+Tables have no vertical cell lines (rows keep their hairlines). For a table
+that reads better with them: dense numeric columns, say —
+`$table->verticalLines()` turns them on; `->verticalLines(false)` is the
+default. The skin-wide default is the `--strux-ta-col-grid` variable in
+`filament.css`.
+
+### Icons
+
+Starstrux swaps Filament's own icons (Heroicons) for Phosphor through
+Filament's icon aliases (`src/Filament/Icons.php`): filter and column
+triggers, search, sort arrows, pagination, chip and modal close buttons,
+toasts, bulk actions and the query builder's rule types. An app can override
+any alias with its own `FilamentIcon::register()`. Icons a table sets itself
+(`->icon()`, `->emptyStateIcon()`) should be Phosphor too.
+
+### Column manager
+
+Every table's column manager lists columns three across (`Table::configureUsing()`
+in `StarstruxServiceProvider`). A table can still call `->columnManagerColumns()` /
+`->columnManagerWidth()` itself.
+
+### Column search: `->columnSearches()`
+
+Columns marked `->searchable(isIndividual: true)` get a search row under the
+headers. It is on by default; turn it off for simple tables:
+
+```php
+$table->columnSearches(false);
+```
+
+(`Table::columnSearches()` is a Starstrux macro read by the overridden index
+view.)
+
+### Empty state
+
+Write `->emptyStateDescription()` for a table with no data yet ("Workspaces appear
+here once a customer signs up"). When rows are hidden by a search, a
+column search or a filter, the overridden view swaps that description for
+"No records found that match your filters or search criteria.": so the
+table never blames missing data for a filter. The sentence is a translation
+key: reword it per app in `lang/en.json`.
+
+### Selected row and toolbar order
+
+Two opt-in classes:
+
+```php
+$table
+    // The record open beside the table (a sidebar inspector): accent tint, 2px inset edge.
+    ->recordClasses(fn ($record) => $record->id === $this->openId ? 'strux-row-selected' : null)
+    // Toolbar actions (an Export menu) after the filter and column triggers, not before search.
+    ->extraAttributes(['class' => 'strux-toolbar-actions-end']);
+```
+
+Light-mode column descriptions go one step darker on the selected and hovered
+rows so they stay above 4.5:1 on the tint.
+
+### Toasts
+
+`Notification::make()->title('Saved')->success()->send()` works on any page
+where a Filament component mounted: the app layout renders Filament's
+notifications container there. A notification flashed before a redirect
+shows on the next Filament page.
+
+Every other page uses `<x-strux::toast.container>` (`\BoldlyGrow\Starstrux\Toast`, or
+the `strux-toast` event), which the app layout also renders. The two look the
+same, because `components/toast.css` styles both, and on a Filament page the
+container hands its toasts to Filament's notifications so there's one stack.
+See the toast components in the [component reference](/components/overview).
+
+## How it is built
+
+<Info>
+  For contributors: where the skin lives, and how to move Starstrux to a new Filament release.
+</Info>
+
+| Piece | Where |
+|---|---|
+| Skin | `resources/css/components/filament.css` (unlayered; Filament's CSS is in `layer(components)`, so plain selectors win: no `!important`) |
+| Buttons | `resources/css/components/buttons.css` maps `.fi-btn.fi-color-*` / `.fi-outlined` onto our button recipes (Filament builds buttons in PHP, not Blade) |
+| Colour scales | `resources/css/theme-filament.css` (gray → slate, success → emerald, info → sky; primary comes from our themes) |
+| Structure | `resources/views/vendor/filament-tables/index.blade.php`, prepended to Filament's view namespace by `StarstruxServiceProvider` |
+| PHP helpers | `src/Filament/RecordActions.php`, `HeaderActions.php`, `ExportActions.php` (+ `Events/TableExported.php`), `Icons.php`; the `columnSearches` / `verticalLines` macros and column-manager default in `StarstruxServiceProvider` |
+| CSP | `src/Filament/FilamentCsp.php`, `FilamentCspPreset.php`, `RelaxCspForFilament.php` |
+| Toasts | Containers in `resources/views/components/layouts/app/index.blade.php`; shared look in `resources/css/components/toast.css` |
+
+### The overridden view
+
+`filament-tables::index` is a full copy of Filament 5.11.0's view, made in
+ui-blade before the fork. Every change is marked `STRUX:` and listed in the
+docblock at the top.
+
+Filament 5.12 no longer ships that view. It builds the table in PHP
+(`Filament\Tables\Table\Concerns\CanBeRendered`) and, when a published
+`filament-tables::index` exists, renders it instead, so this copy still renders
+on 5.12. Markup changes Filament makes in its PHP renderer don't reach a table
+drawn by this copy. Filament's security fixes in 5.12.1 are in its PHP (action
+mounting and relationship state), not the table markup, so they apply either
+way.
+
+`composer.json` pins `filament/tables` to `~5.12.5`, the minor version this copy
+was last checked on, so an app can't move to a Filament release that changes
+what the view receives without someone checking the override first. Patch
+releases still come through. To upgrade Filament:
+
+1. Run `composer test` on the new version. `FilamentTableTest` renders a real
+   table through this view and covers each `STRUX:` change.
+2. Rebuild and check a table page in both modes: filters open,
+   filters applied, row menu, column manager, selection, empty, a modal, a toast.
+3. Move the `filament/tables` constraint in `composer.json` to the new minor
+   version, such as `~5.13.0`, in the same change, and update the version here.
+
+## CSP
+
+Filament's Blade views use Alpine expressions that need Alpine's standard
+evaluator, which needs `'unsafe-eval'`. Starstrux relaxes CSP only on pages
+where Filament runs:
+
+- `FilamentCsp` hooks Livewire's `mount`: when a table, form, schema or
+  actions component mounts, the page switches to Livewire's full (non-CSP)
+  bundle.
+- `FilamentCspPreset` (add it to `config/csp.php` presets) then adds
+  `'unsafe-eval'` to `script-src` for that response only.
+- `strux.filament-csp` middleware does the same for a route that needs it
+  without a component.
+
+Every other page keeps the strict policy and Livewire's CSP-safe bundle.
+`'unsafe-inline'` stays banned everywhere. Tightening this further (e.g.
+Filament's own CSP mode once its views support it) is a later step.

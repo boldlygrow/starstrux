@@ -1,0 +1,260 @@
+---
+title: "Installation"
+description: "Set up Starstrux in a Laravel app: the package, the starter files, the CSS, fonts, layout and a strict Content Security Policy."
+icon: "download"
+---
+
+## Prerequisites
+
+- PHP 8.4 or later and Laravel 13.46 or later
+- Livewire 4
+- Tailwind CSS v4 with Vite (`tailwindcss` and `@tailwindcss/vite`, which Laravel's skeleton already has)
+- Node 20 or later, for the build
+
+## Install the package
+
+```bash
+composer require boldlygrow/starstrux:^0.5
+```
+
+Laravel discovers `StarstruxServiceProvider`. It registers every component
+under the `strux` namespace (`<x-strux::button>`), the layouts, the Filament
+skin and the `strux:theme` command.
+
+<Accordion title="Before Starstrux is on Packagist">
+  Add the GitHub repository to your app's `composer.json`, then require the package as above:
+
+  ```json composer.json
+  "repositories": [
+      { "name": "starstrux", "type": "vcs", "url": "https://github.com/boldlygrow/starstrux.git" }
+  ]
+  ```
+
+  Composer finds the release tags through GitHub's API, so give it a token
+  (`COMPOSER_AUTH='{"github-oauth":{"github.com":"…"}}'`) in CI and deploys
+  to avoid GitHub's rate limit for anonymous requests.
+</Accordion>
+
+<Warning>
+  Pin a minor version (`^0.5`). Before 1.0, a change that needs you to act
+  raises the minor version, and the [changelog](https://github.com/boldlygrow/starstrux/blob/main/CHANGELOG.md)
+  says what to do under **Breaking**.
+</Warning>
+
+## Publish the starter files
+
+Starstrux owns the front-end entry files, so they stay in step with the
+package:
+
+```bash
+php artisan vendor:publish --tag=strux-starter --force
+```
+
+| File | What it holds |
+|---|---|
+| `vite.config.js` | Laravel's Vite plugin and Tailwind's |
+| `resources/css/app.css` | Tailwind, the forms plugin, Starstrux's CSS and theme, and the source scanning |
+| `resources/js/app.js` | The CSP nonce helper; Starstrux's components register their own Alpine |
+| `resources/js/csp-nonce.js` | Stamps the request's nonce on the `<style>` tags Livewire creates |
+| `config/livewire.php` | `csp_safe = true`, so Livewire runs Alpine's CSP build |
+
+It leaves `package.json` alone. Install the one package Starstrux adds,
+Tailwind's forms plugin:
+
+```bash
+npm install @tailwindcss/forms
+```
+
+Then publish the config for your app's name, logo and colours:
+
+```bash
+php artisan vendor:publish --tag=strux-config
+```
+
+## The CSS entry
+
+The published `resources/css/app.css`:
+
+```css resources/css/app.css
+@import 'tailwindcss';
+
+/* Plugins resolve against the app's node_modules. */
+@plugin '@tailwindcss/forms';
+
+/* Starstrux: tokens, light and dark values, aliases, utilities, variants
+   and component CSS, in that order. */
+@import '../../vendor/boldlygrow/starstrux/resources/css/index.css';
+
+/* The theme: the accent ramp and the logo colour. */
+@import '../../vendor/boldlygrow/starstrux/resources/css/themes/starstrux.css';
+
+/* Source scanning */
+@source '../views';
+@source '../../vendor/boldlygrow/starstrux/resources/views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+```
+
+<AccordionGroup>
+  <Accordion title="What index.css loads">
+    1. `theme-tokens.css`: Tailwind's `@theme` (the type scale, the radius scale capped at 8px, the fonts), the `ink` neutral ramp, and the bridges that turn role tokens into utilities (`bg-base`, `text-subtle`, `border-control`).
+    2. `theme-light.css` (`:root`) and `theme-dark.css` (`.dark`): each role token's value per mode.
+    3. `theme-aliases.css`: older names (`card`, `muted-foreground-1`, `line-2`) pointing at the role tokens.
+    4. `theme-filament.css`, `theme-shadcn-bridge.css`, `overrides.css`, `custom.css`, then `components/*.css`.
+
+    It also declares the dark variant: `@custom-variant dark (&:where(.dark, .dark *));`.
+  </Accordion>
+  <Accordion title="Why the package's views are scanned">
+    Tailwind generates only the classes it finds. The package's Blade
+    templates use utilities your app's views may not, so `@source` points at
+    them, and Laravel's pagination views likewise.
+  </Accordion>
+</AccordionGroup>
+
+To use your own colours, see [Accents](/theming/accents) (a named colour, no
+CSS change) or [Custom themes](/theming/custom-themes) (your own theme file,
+imported in place of `themes/starstrux.css`).
+
+## Fonts
+
+Starstrux names four families; your app loads them with
+[`spatie/laravel-google-fonts`](https://github.com/spatie/laravel-google-fonts),
+which serves them from your own domain:
+
+| Token | Family | Used for |
+|---|---|---|
+| `--font-sans` | Inter, 400 to 700 | All of the app's text |
+| `--font-heading` | Geist, 600 to 700 | Titles |
+| `--font-mono` | Red Hat Mono, 400 to 600 | IDs, keys and dates |
+| `--font-display` | Red Hat Display | Marketing pages only |
+
+```bash
+composer require spatie/laravel-google-fonts
+php artisan vendor:publish --provider="Spatie\GoogleFonts\GoogleFontsServiceProvider" --tag="google-fonts-config"
+```
+
+```php config/google-fonts.php
+'fonts' => [
+    'default' => 'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist:wght@600..700&display=swap',
+    'mono' => 'https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400..600&display=swap',
+],
+```
+
+The Starstrux layouts print both stylesheets with `@googlefonts`.
+
+## Alpine, Livewire and the Content Security Policy
+
+Starstrux apps run under a strict Content Security Policy, with no
+`'unsafe-eval'` and no `'unsafe-inline'` scripts. Two rules follow from it:
+
+<Warning title="Don't import Alpine">
+  Livewire 4 bundles and starts Alpine itself; with `csp_safe = true` it's
+  Alpine's CSP build. Importing `alpinejs` and calling `Alpine.start()` boots
+  a second Alpine that claims every directive and breaks Livewire's `$wire`
+  bridge. Register your own Alpine components and plugins on `alpine:init`
+  instead.
+</Warning>
+
+<Warning title="No logic in attributes">
+  Alpine's CSP build parses attribute expressions rather than evaluating
+  them, so arrow functions, template literals, spread and dynamic bracket
+  access in `x-on:` or `x-data` throw. Put that logic in an `Alpine.data()`
+  component.
+</Warning>
+
+```js resources/js/app.js
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('copyInvite', () => ({
+        copied: false,
+        copy() {
+            navigator.clipboard.writeText(this.$el.dataset.url);
+            this.copied = true;
+        },
+    }));
+});
+```
+
+Your app still has to send the policy. [Livewire and CSP](/integrations/livewire-and-csp)
+sets it up with `spatie/laravel-csp`: one nonce per request, made before the
+page renders, on scripts, styles and the `<style>` tags Livewire creates.
+
+## The layout
+
+`<x-strux::layouts.app>` is the app's page: the rail and section navigation,
+the header band, the inset where the page's content goes, the fonts, Vite's
+assets and the theme's colours. It sets `class="dark"` on `<html>` from the
+signed-in user's `ui_mode` (dark unless it's `'light'`).
+
+Wrap it once in a layout of your own that passes your navigation, so pages
+pass only a title:
+
+```blade resources/views/components/layouts/app.blade.php
+@props(['title' => '', 'section' => null])
+
+<x-strux::layouts.app :title="$title">
+    <x-slot:rail><x-nav.rail /></x-slot:rail>
+    @if ($section)
+        <x-slot:nav><x-dynamic-component :component="'nav.' . $section" /></x-slot:nav>
+    @endif
+    {{ $slot }}
+</x-strux::layouts.app>
+```
+
+[The app shell](/patterns/app-shell) shows what goes in the rail and the
+section's nav panel.
+
+## Your app's name, logo and colours
+
+`config/starstrux.php` holds what the layouts show about your app:
+
+```php config/starstrux.php
+'name' => 'Redshirt Systems',
+'description' => 'Customer workspaces, provisioned and kept in sync.',
+'logo' => ['light' => 'brand/logo.svg', 'dark' => 'brand/logo-dark.svg'],
+
+'theme' => ['accent' => 'blue'],
+```
+
+Starstrux ships no artwork. Without a logo, `<x-strux::logo>` shows the
+app's name and `<x-strux::logomark>` its initial. The layouts link the
+favicons your app has in `public/` (`favicon.png`, `favicon.svg`,
+`apple-touch-icon.png`).
+
+## Build and deploy
+
+```bash
+npm run build
+php artisan icons:cache   # cache the icon manifest
+php artisan view:cache    # optional: compile the Blade templates
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Components render unstyled">
+    The `@source` lines for the package are missing from `app.css`, so
+    Tailwind didn't generate the classes the package's templates use.
+  </Accordion>
+  <Accordion title="Dropdowns, modals and toggles do nothing">
+    Look for a second Alpine: an `import 'alpinejs'` or `Alpine.start()` in
+    your JavaScript. The console shows `$wire is not defined`, or `X is not
+    defined` for a component registered outside `alpine:init`.
+  </Accordion>
+  <Accordion title="An Alpine expression throws under CSP">
+    Alpine's CSP build rejects logic in attributes. Move it into an
+    `Alpine.data()` component.
+  </Accordion>
+  <Accordion title="Fonts, CSS or scripts are blocked on some pages">
+    The nonce was made after the page's `<head>` rendered. Make it in
+    middleware first, as [Livewire and CSP](/integrations/livewire-and-csp)
+    shows.
+  </Accordion>
+  <Accordion title="Dark mode doesn't apply">
+    Check that `<html>` has `class="dark"` (the layout sets it from the
+    user's `ui_mode`) and that `app.css` imports Starstrux's `index.css`,
+    which declares the `dark` variant.
+  </Accordion>
+  <Accordion title="Fonts don't load">
+    Check that `config/google-fonts.php` names Inter, Geist and Red Hat Mono,
+    and that your policy's `style-src` and `font-src` allow your own domain.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,39 @@
+/* =========================================================================
+   Eyebrow — the one recipe for every uppercase label: stat labels, card
+   eyebrows and section pills, table column headers, sidebar and footer
+   group titles, small "label: value" captions.
+
+   The subtle grey (--eyebrow, text-subtle in both modes: 4.5:1 or more
+   on the card, the page and the shell), semibold (600), wider tracking.
+   Grey rather than the accent, so the accent stays with links and
+   controls; semibold, so a 12px capital still reads as a label next to
+   400 body text. Size is NOT set — pair it with text-xs (or text-sm) — so it
+   drops into any spot that already has a size. Paired with text-xs it
+   renders at --text-2xs (12px on a 16px line) rather than text-xs's 18px
+   line: uppercase with wide tracking reads larger than lower case, so
+   labels keep their own compact size whatever text-xs does (rule below
+   the utility).
+
+   Defined as @utility so it can be @apply'd (Filament selectors in
+   filament.css use it) and so any utility passed alongside it wins:
+   Tailwind sorts multi-property utilities before single-property ones,
+   e.g. `eyebrow text-primary` gives an accent eyebrow and
+   `eyebrow font-medium` a lighter one.
+
+   Usage
+       <span class="eyebrow text-xs">Active &amp; expiring</span>
+       <th class="eyebrow text-xs px-4 py-3 text-start">Email</th>
+   ========================================================================= */
+@utility eyebrow {
+    text-transform: uppercase;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-wider);
+    color: var(--eyebrow);
+}
+
+/* `eyebrow text-xs` → the eyebrow size. Unlayered, so it beats the text-xs
+   utility; an eyebrow paired with text-sm or bigger keeps that size. */
+.eyebrow.text-xs {
+    font-size: var(--text-2xs);
+    line-height: var(--text-2xs--line-height);
+}

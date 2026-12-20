@@ -1,0 +1,67 @@
+---
+title: "Prompts"
+description: "Prompts for the common jobs in an app built on Starstrux: build a page, redesign one, add a form, review a pull request's views."
+icon: "message-square-text"
+---
+
+Copy a prompt into your coding agent, or open it in one, and fill in the
+parts in brackets. Each one names the skills to read, so the agent follows
+Starstrux's rules rather than guessing.
+
+## Build
+
+<Prompt description="Build a **list page** with its views as tabs and a Filament table." actions={["copy", "cursor"]}>
+Build the [Workspaces] list page in this Laravel app, on Starstrux.
+
+Read first: vendor/boldlygrow/starstrux/.claude/skills/blade-page-composition/SKILL.md and design-language/SKILL.md in the same folder.
+
+The page header's title is "[Workspaces]", with a one-line description and one main action, "[New Workspace]", as a secondary-outline button. Its bar holds the list's views as tabs with counts: "All", then [Needs Attention, Trials]. The table is a Filament table in `<x-strux::page-body flush>`, with row actions in RecordActions::menu() (View first) and one Export menu.
+
+Read each component's docblock before using it. When you're done, run the design lint on the views you changed and fix every error it reports.
+</Prompt>
+
+<Prompt description="Build a **record page**: its IDs, state, tabs and cards." actions={["copy", "cursor"]}>
+Build the page for one [workspace], on Starstrux.
+
+Read first: vendor/boldlygrow/starstrux/.claude/skills/blade-page-composition/SKILL.md and design-language/SKILL.md.
+
+The page header's title is the record's breadcrumb ([Workspaces / name]). Its description ends with the sync time in the meta slot. Its bar shows the record's IDs as code chips ([id], then [handle]), its state as status and status-label, and tabs for [Overview, Members, Releases]. The main action is "[Sync Now]" as a secondary-outline button; every other action goes in the "…" menu, a destructive one last.
+
+The Overview tab is cards in `<x-strux::page-body>`. Every card has a card.menu; its description is one short line; a card's state goes in card.menu's status, never in its title. Run the design lint when you're done.
+</Prompt>
+
+<Prompt description="Build a **create form**, wizard or simple." actions={["copy", "cursor"]}>
+Build the "[New Workspace]" form, on Starstrux.
+
+Read first: vendor/boldlygrow/starstrux/.claude/skills/blade-page-composition/SKILL.md, design-language/SKILL.md and ui-copy/SKILL.md.
+
+Its fields: [list them, grouped into sections]. With several sections it's a wizard form: one card, each section a numbered form-section variant="divider" with an id, and the sections as anchor tabs in the page header (tabs-label="Sections"). With one section it's a simple form, with no tabs. Either way, Cancel and Save go in the page header (form, submit-text, cancel-href), never at the form's end. Put side-by-side fields in x-strux::form-grid. Labels in Title Case, help text as one sentence about the consequence, placeholders as example values. Run the design lint when you're done.
+</Prompt>
+
+## Change
+
+<Prompt description="Bring an **old page** up to the current design." actions={["copy", "cursor"]}>
+Redesign [resources/views/…] to the current Starstrux design.
+
+Follow vendor/boldlygrow/starstrux/.claude/skills/redesign-page/SKILL.md step by step, and read design-language/SKILL.md and ui-copy/SKILL.md in the same folder.
+
+Replace raw Tailwind colours with components or role tokens, put the header first and everything else in one page-body, bring titles, buttons and labels to Title Case, and move the main action into the page header. Render the page in light and dark mode, run axe on both, and run the design lint before you finish.
+</Prompt>
+
+<Prompt description="Decide **what belongs on a page**, then tune how it looks." actions={["copy", "cursor"]}>
+The [Overview] page feels busy. Use vendor/boldlygrow/starstrux/.claude/skills/psychologist/SKILL.md to work out who comes to it and the one job they came to do, and to decide what earns its place. Show me each choice as rendered options side by side before changing anything.
+
+Then use optometrist/SKILL.md in the same folder to tune its spacing and proportions, again from rendered variants.
+</Prompt>
+
+## Review
+
+<Prompt description="**Review** a pull request's views as Starstrux's design lead would." actions={["copy", "cursor"]}>
+Review the views changed on this branch, following vendor/boldlygrow/starstrux/.claude/skills/design-review/SKILL.md.
+
+Run the design lint, render each changed page in light and dark mode, run axe on both, and walk the checklist. Report the findings ranked Blocker, Should Fix and Nit, each with the file and line, the rule it breaks and the exact fix. Keep it short: one finding per pattern, with a count.
+</Prompt>
+
+<Prompt description="Write the **words** on a page." actions={["copy", "cursor"]}>
+Rewrite every user-facing string in [resources/views/…] following vendor/boldlygrow/starstrux/.claude/skills/ui-copy/SKILL.md: buttons as verb and object in Title Case, empty states that say why and what next, errors that say the fix, dates as YYYY-MM-DD and times in UTC. Use our product's own nouns. List each change, before and after.
+</Prompt>

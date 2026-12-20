@@ -1,0 +1,16 @@
+/* =========================================================================
+   Links inside running text: <x-strux::text-link>
+
+   A link in a sentence has to stand out by more than colour (WCAG 1.4.1,
+   axe link-in-text-block): at least 3:1 against the text around it, or an
+   underline. The accent doesn't reach 3:1 against our greys: primary-600 on
+   ink-600 (text-subtle) is 1.4:1 in light mode, and accent-450 on white
+   text is 2.8:1 in dark. So a text link inside a paragraph, list item,
+   table cell or caption is underlined at rest, in its own 1px, 3px-out
+   style. A link standing on its own (a card footer, a nav row) keeps the
+   plain look; the hover and focus underline still apply there.
+   ========================================================================= */
+
+:where(p, li, dd, td, th, figcaption, blockquote, label) [data-slot="text-link"] {
+    text-decoration-line: underline;
+}

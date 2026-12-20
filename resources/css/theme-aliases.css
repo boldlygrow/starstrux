@@ -1,0 +1,89 @@
+/* ----------------------------------------------------------------------- */
+/* Aliases: older token names → role tokens                                */
+/* ----------------------------------------------------------------------- */
+/* The role tokens (bg-*, text-*, border-*) are defined per mode in        */
+/* theme-light.css and theme-dark.css. These older names point at them so  */
+/* every existing component follows without a class change. New work uses  */
+/* the role names (bg-base, text-subtle, border-control…); swap an old     */
+/* class for its role name when you touch a component, then drop the alias */
+/* once nothing uses it.                                                   */
+/*                                                                         */
+/* Declared on `:root, .dark` on purpose: var() resolves where it is       */
+/* declared, so an alias set only on :root would keep light values inside  */
+/* a nested `.dark` element.                                               */
+/* ----------------------------------------------------------------------- */
+
+:root,
+.dark {
+  /* Icons follow text: default and subtle. */
+  --icon-default: var(--text-default);
+  --icon-subtle: var(--text-subtle);
+
+  /* Surfaces */
+  --background: var(--bg-base);
+  --background-1: var(--bg-subtle);
+  --card: var(--bg-base);
+  --layer: var(--bg-field);
+  --muted: var(--bg-muted);
+  --dropdown: var(--bg-raised);
+  --select: var(--bg-raised);
+  --overlay: var(--bg-raised);
+  --popover: var(--bg-raised);
+  --tooltip: var(--bg-inverse);
+
+  /* Text. Secondary text is grey again (it was ink/white at a lighter
+     weight): muted-foreground, -1 and -2 are all text-subtle. */
+  --foreground: var(--text-default);
+  --layer-foreground: var(--text-default);
+  --muted-foreground-1: var(--text-subtle);
+  --muted-foreground-2: var(--text-subtle);
+  --muted-foreground: var(--muted-foreground-1);
+  --placeholder: var(--text-field-placeholder);
+  --tooltip-foreground: var(--text-inverse);
+
+  /* Lines. The numbered scale keeps its order: 1 subtle, 2 base, 3 strong,
+     4 the control border; 5-8 are solid ink steps set per mode. */
+  --border: var(--border-base);
+  --border-line-1: var(--border-subtle);
+  --border-line-2: var(--border-base);
+  --border-line-3: var(--border-strong);
+  --border-line-4: var(--border-control);
+  --card-line: var(--border-base);
+  --card-divider: var(--border-subtle);
+  --card-header: var(--border-base);
+  --card-footer: var(--border-base);
+  --layer-line: var(--border-base);
+  --table-line: var(--border-subtle);
+  --dropdown-line: var(--border-base);
+  --dropdown-divider: var(--border-subtle);
+  --dropdown-header: var(--border-base);
+  --dropdown-footer: var(--border-base);
+  --select-line: var(--border-base);
+  --popover-line: var(--border-base);
+  --overlay-divider: var(--border-subtle);
+  --overlay-header: var(--border-base);
+  --overlay-footer: var(--border-base);
+  --navbar-line: var(--border-base);
+  --navbar-divider: var(--border-base);
+  --navbar-nav-list-divider: var(--border-base);
+  --navbar-1-line: var(--border-base);
+  --navbar-1-divider: var(--border-base);
+  --navbar-1-nav-list-divider: var(--border-base);
+  --navbar-2-divider: var(--border-strong);
+  --navbar-2-nav-list-divider: var(--border-base);
+  --sidebar-line: var(--border-base);
+  --sidebar-divider: var(--border-base);
+  --sidebar-nav-list-divider: var(--border-base);
+  --sidebar-1-line: var(--border-base);
+  --sidebar-1-divider: var(--border-base);
+  --sidebar-1-nav-list-divider: var(--border-base);
+  --sidebar-primary-divider: var(--border-base);
+  --sidebar-primary-nav-list-divider: var(--border-base);
+  --footer-line: var(--border-base);
+
+  /* Controls: text fields, selects and textareas (input-line), checkboxes
+     and radios (control-line). Both must reach 3:1. */
+  --input-line: var(--border-control);
+  --input-line-hover: var(--border-control-hover);
+  --control-line: var(--border-control);
+}

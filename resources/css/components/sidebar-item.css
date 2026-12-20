@@ -1,0 +1,139 @@
+/* =============================================================================
+   Sidebar nav-link recipes — `.sidebar-item` (labelled row) and
+   `.sidebar-icon` (icon-only square rail button).
+
+   Self-contained: owns layout + every interaction state, so <x-strux::sidebar.item>
+   and <x-strux::sidebar-icon.item> borrow nothing from buttons.css. These are the
+   canvas for sidebar-specific tweaks — reshape here without touching the
+   shared button.
+
+   States (identical treatment for both classes)
+     normal   → transparent surface, muted-foreground text/icon
+     hover    → sidebar-nav-hover surface + brightened text (a real chip,
+                not just a color shift)
+     current  → soft accent tint and primary text (one step deeper in
+                light mode for 4.5:1), keyed off [aria-current="page"] so
+                markup only toggles the attr. The labelled row adds a 2px
+                accent bar on its leading edge (the selected-row recipe in
+                filament.css); the icon square adds an accent edge
+     focus    → keyboard outline
+
+   A selected tab ([aria-selected="true"], e.g. the describe-sidebar rail,
+   whose tabs script flips it) gets the same treatment as `current`.
+   Colours read the raw tokens (--muted-foreground, --primary), not --color-*,
+   which resolve at :root and would give light ink inside a nested .dark.
+
+   Note: `current` deliberately uses primary (per the original "primary
+   variant for active" intent), not the subtler --sidebar-nav-active token.
+   ============================================================================= */
+
+/* ----- Base layout ------------------------------------------------------- */
+
+/* Labelled row — full width, left-aligned icon + label + badge. */
+.sidebar-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px; /* icon ↔ label */
+    padding: 8px 12px; /* ← reduce the 10px for a tighter row */
+    border-radius: 4px;
+    border: 1px solid transparent;
+    font-size: var(--text-sm);
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition:
+        background 120ms ease,
+        border-color 120ms ease,
+        box-shadow 120ms ease,
+        color 120ms ease;
+}
+
+/* Icon-only square — centered glyph for the 64px rail. */
+.sidebar-icon {
+    display: inline-flex;
+    /* width: 40px; */
+    /* height: 40px; */
+    padding: 8px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition:
+        background 120ms ease,
+        border-color 120ms ease,
+        box-shadow 120ms ease,
+        color 120ms ease;
+}
+
+/* ----- Shared states ----------------------------------------------------- */
+
+/* Transparent border on both holds the box size so the hover/current border
+   doesn't shift siblings when it appears. */
+
+.sidebar-item:not([aria-current="page"]):hover,
+.sidebar-icon:not([aria-current="page"]):not([aria-selected="true"]):hover {
+    color: var(--primary);
+}
+
+.sidebar-item:focus-visible,
+.sidebar-icon:focus-visible {
+    outline: 2px solid var(--border-focus); /* 2px accent, as on fields and buttons */
+    outline-offset: 2px;
+}
+
+/* Disabled — a step/link that isn't reachable yet. Muted and inert: pointer
+   events off (so :hover never fires and clicks are swallowed), removed from the
+   tab order in markup. The tooltip explaining *why* it's locked still works —
+   it's hosted on the wrapping tooltip element, not this anchor. */
+.sidebar-item-disabled,
+.sidebar-item-disabled:hover {
+    pointer-events: none;
+    opacity: 0.45;
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+}
+
+/* Current page — soft translucent primary tint: reads as "selected" but
+   blends into the canvas instead of a bold solid CTA. 10%, chosen over 15%
+   from renders of each accent in both modes, so the current item stays
+   quieter than the accent's solid fills. --primary adapts per theme, so no
+   separate dark override is needed. */
+.sidebar-item[aria-current="page"],
+.sidebar-icon[aria-current="page"],
+.sidebar-icon[aria-selected="true"] {
+    background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+    border-color: color-mix(in oklab, var(--primary) 40%, transparent);
+    /* One step deeper than --primary in light mode: accent-700 on its own 10%
+       tint is 5.7:1 (accent-600 would be 4.3:1). Dark mode keeps --primary
+       (8:1+). */
+    color: var(--primary-700);
+}
+/* The labelled row's current marker is a bar, not an edge: the accent tint
+   plus a 2px inset bar on the leading edge, as on a selected table row. The
+   transparent border still holds the box size. The bar is accent-600 in
+   light mode (5.2:1 on white) and accent-450 in dark mode. */
+.sidebar-item[aria-current="page"] {
+    border-color: transparent;
+    box-shadow: inset 2px 0 0 var(--primary);
+}
+.dark .sidebar-item[aria-current="page"],
+.dark .sidebar-icon[aria-current="page"],
+.dark .sidebar-icon[aria-selected="true"] {
+    color: var(--primary);
+}
+
+/* A trigger's tooltip (an icon button that opens a menu, such as the section
+   panel's API and CLI buttons) hides while its menu is open, so it never sits
+   over the menu's first row. The trigger says its menu is open with
+   aria-expanded; only the trigger's own tooltip is a sibling of it, so tooltips
+   inside the menu still work. */
+[x-data="struxTooltip"]:has(> [data-dropdown-trigger][aria-expanded="true"]) > [role="tooltip"] {
+    display: none !important;
+}

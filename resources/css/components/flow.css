@@ -1,0 +1,515 @@
+/* =========================================================================
+   Diagrams: <x-strux::flow>
+
+   The static SVG (drawn in every mode, laid out in PHP) and the legend. Every
+   colour is a token, so light and dark both work and a theme switch needs no
+   redraw. Each tone sets three variables on its element:
+
+     --strux-flow-tone       lines, arrows, accents: 3:1 against the canvas
+                           (600 steps in light, 400 in dark)
+     --strux-flow-tone-text  badge text: 4.5:1 (700 in light, 300 in dark)
+     --strux-flow-tone-soft  badge fill: a 12% tint of the tone
+
+   Line styles carry meaning without colour: solid, dashed (6 4) and dotted
+   (round dots), and the legend names each one in words.
+   ========================================================================= */
+
+[data-slot="flow"] {
+    --strux-flow-canvas: var(--bg-subtle);
+    --strux-flow-node-bg: var(--bg-base);
+    --strux-flow-node-line: var(--border-strong);
+    --strux-flow-edge: var(--border-control);
+    --strux-flow-label: var(--text-default);
+    --strux-flow-muted: var(--text-subtle);
+
+    /* Each tone's line colour by name, for AlpineFlow's arrow markers: they sit in
+       the canvas's shared <defs>, outside any tone class, and take their colour
+       as var(--strux-flow-edge-{tone}). */
+    --strux-flow-edge-neutral: var(--border-control);
+    --strux-flow-edge-muted: var(--border-control);
+    --strux-flow-edge-primary: var(--border-focus);
+    --strux-flow-edge-success: var(--success-600);
+    --strux-flow-edge-warning: var(--warning-600);
+    --strux-flow-edge-danger: var(--danger-600);
+    --strux-flow-edge-info: var(--info-600);
+}
+:where(.dark, .dark *) [data-slot="flow"],
+[data-slot="flow"]:where(.dark, .dark *) {
+    --strux-flow-edge-success: var(--success-400);
+    --strux-flow-edge-warning: var(--warning-400);
+    --strux-flow-edge-danger: var(--danger-400);
+    --strux-flow-edge-info: var(--info-400);
+}
+
+/* Tones. Neutral lines use border-control, the token tuned to 3:1 for control edges. */
+[data-slot="flow"] .strux-flow-tone--neutral,
+[data-slot="flow-legend"] .strux-flow-tone--neutral {
+    --strux-flow-tone: var(--border-control);
+    --strux-flow-tone-text: var(--text-subtle);
+    --strux-flow-tone-soft: var(--bg-muted);
+}
+[data-slot="flow"] .strux-flow-tone--muted,
+[data-slot="flow-legend"] .strux-flow-tone--muted {
+    --strux-flow-tone: var(--border-control);
+    --strux-flow-tone-text: var(--text-subtle);
+    --strux-flow-tone-soft: var(--bg-muted);
+}
+[data-slot="flow"] .strux-flow-tone--primary,
+[data-slot="flow-legend"] .strux-flow-tone--primary {
+    --strux-flow-tone: var(--border-focus);
+    /* accent-600 on its own tint is 4.08:1, so primary text is one step darker in light */
+    --strux-flow-tone-text: var(--primary-700);
+    --strux-flow-tone-soft: color-mix(in oklab, var(--border-focus) 12%, transparent);
+}
+[data-slot="flow"] .strux-flow-tone--success,
+[data-slot="flow-legend"] .strux-flow-tone--success {
+    --strux-flow-tone: var(--success-600);
+    --strux-flow-tone-text: var(--success-700);
+    --strux-flow-tone-soft: color-mix(in oklab, var(--success-500) 12%, transparent);
+}
+[data-slot="flow"] .strux-flow-tone--warning,
+[data-slot="flow-legend"] .strux-flow-tone--warning {
+    --strux-flow-tone: var(--warning-600);
+    /* amber-700 on its own tint is 4.41:1, so warning text is one step darker */
+    --strux-flow-tone-text: var(--warning-800);
+    --strux-flow-tone-soft: color-mix(in oklab, var(--warning-500) 14%, transparent);
+}
+[data-slot="flow"] .strux-flow-tone--danger,
+[data-slot="flow-legend"] .strux-flow-tone--danger {
+    --strux-flow-tone: var(--danger-600);
+    --strux-flow-tone-text: var(--danger-700);
+    --strux-flow-tone-soft: color-mix(in oklab, var(--danger-500) 12%, transparent);
+}
+[data-slot="flow"] .strux-flow-tone--info,
+[data-slot="flow-legend"] .strux-flow-tone--info {
+    --strux-flow-tone: var(--info-600);
+    --strux-flow-tone-text: var(--info-700);
+    --strux-flow-tone-soft: color-mix(in oklab, var(--info-500) 12%, transparent);
+}
+
+/* Dark mode: the lighter steps, so lines keep 3:1 and text 4.5:1 on ink-925 */
+:where(.dark, .dark *) [data-slot="flow"] .strux-flow-tone--primary,
+:where(.dark, .dark *) [data-slot="flow-legend"] .strux-flow-tone--primary {
+    --strux-flow-tone-text: var(--text-accent);
+}
+:where(.dark, .dark *) [data-slot="flow"] .strux-flow-tone--success,
+:where(.dark, .dark *) [data-slot="flow-legend"] .strux-flow-tone--success {
+    --strux-flow-tone: var(--success-400);
+    --strux-flow-tone-text: var(--success-300);
+}
+:where(.dark, .dark *) [data-slot="flow"] .strux-flow-tone--warning,
+:where(.dark, .dark *) [data-slot="flow-legend"] .strux-flow-tone--warning {
+    --strux-flow-tone: var(--warning-400);
+    --strux-flow-tone-text: var(--warning-300);
+}
+:where(.dark, .dark *) [data-slot="flow"] .strux-flow-tone--danger,
+:where(.dark, .dark *) [data-slot="flow-legend"] .strux-flow-tone--danger {
+    --strux-flow-tone: var(--danger-400);
+    --strux-flow-tone-text: var(--danger-300);
+}
+:where(.dark, .dark *) [data-slot="flow"] .strux-flow-tone--info,
+:where(.dark, .dark *) [data-slot="flow-legend"] .strux-flow-tone--info {
+    --strux-flow-tone: var(--info-400);
+    --strux-flow-tone-text: var(--info-300);
+}
+
+/* The frame keeps its height before anything draws; the SVG scales down to fit it, never up */
+[data-slot="flow"] .strux-flow-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--border-base);
+    border-radius: 8px;
+    background-color: var(--strux-flow-canvas);
+}
+[data-slot="flow"] .strux-flow-svg {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    height: auto;
+    font-family: var(--font-sans);
+}
+
+/* Nodes */
+[data-slot="flow"] .strux-flow-node-box {
+    fill: var(--strux-flow-node-bg);
+    stroke: var(--strux-flow-node-line);
+    stroke-width: 1;
+}
+[data-slot="flow"] .strux-flow-node:not(.strux-flow-tone--neutral):not(.strux-flow-tone--muted) > .strux-flow-node-box {
+    stroke: var(--strux-flow-tone);
+}
+[data-slot="flow"] .strux-flow-node--dashed > .strux-flow-node-box {
+    stroke-dasharray: 6 4;
+    stroke: var(--strux-flow-tone);
+}
+[data-slot="flow"] .strux-flow-node--dotted > .strux-flow-node-box {
+    stroke-dasharray: 0.5 4;
+    stroke-linecap: round;
+    stroke-width: 2;
+    stroke: var(--strux-flow-tone);
+}
+[data-slot="flow"] .strux-flow-node--group > .strux-flow-node-box {
+    fill: color-mix(in oklab, var(--strux-flow-node-bg) 60%, var(--strux-flow-canvas));
+}
+[data-slot="flow"] .strux-flow-node--more > .strux-flow-node-box {
+    stroke-dasharray: 4 3;
+}
+[data-slot="flow"] .strux-flow-node-accent {
+    fill: var(--strux-flow-tone);
+}
+[data-slot="flow"] .strux-flow-tone--neutral > .strux-flow-node-accent,
+[data-slot="flow"] .strux-flow-tone--muted > .strux-flow-node-accent {
+    fill: transparent;
+}
+[data-slot="flow"] .strux-flow-tone--muted > .strux-flow-node-box {
+    fill: var(--bg-muted);
+}
+[data-slot="flow"] .strux-flow-node-label {
+    fill: var(--strux-flow-label);
+    font-size: 14px;
+    font-weight: 500;
+}
+[data-slot="flow"] .strux-flow-node--junction .strux-flow-node-label,
+[data-slot="flow"] .strux-flow-node--more .strux-flow-node-label {
+    fill: var(--strux-flow-muted);
+    font-size: 12px;
+}
+[data-slot="flow"] .strux-flow-tone--muted .strux-flow-node-label {
+    fill: var(--strux-flow-muted);
+}
+[data-slot="flow"] .strux-flow-node-sublabel {
+    fill: var(--strux-flow-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+[data-slot="flow"] .strux-flow-node-icon {
+    fill: var(--icon-subtle);
+}
+[data-slot="flow"] .strux-flow-node:not(.strux-flow-tone--neutral):not(.strux-flow-tone--muted) > .strux-flow-node-icon {
+    fill: var(--strux-flow-tone-text);
+}
+[data-slot="flow"] .strux-flow-struck {
+    text-decoration: line-through;
+}
+
+/* Badges: a word, so a tone is never the only signal */
+[data-slot="flow"] .strux-flow-badge {
+    fill: var(--strux-flow-tone-soft);
+    stroke: color-mix(in oklab, var(--strux-flow-tone) 45%, transparent);
+    stroke-width: 1;
+}
+[data-slot="flow"] .strux-flow-badge-text {
+    fill: var(--strux-flow-tone-text);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Edges */
+[data-slot="flow"] .strux-flow-edge-line,
+[data-slot="flow-legend"] .strux-flow-edge-line {
+    fill: none;
+    stroke: var(--strux-flow-tone);
+    stroke-width: 1.5;
+}
+[data-slot="flow"] .strux-flow-edge-line.strux-flow-edge--dashed,
+[data-slot="flow-legend"] .strux-flow-edge-line.strux-flow-edge--dashed {
+    stroke-dasharray: 6 4;
+}
+[data-slot="flow"] .strux-flow-edge-line.strux-flow-edge--dotted,
+[data-slot="flow-legend"] .strux-flow-edge-line.strux-flow-edge--dotted {
+    stroke-dasharray: 0.5 4;
+    stroke-linecap: round;
+    stroke-width: 2.25;
+}
+[data-slot="flow"] .strux-flow-marker {
+    fill: var(--strux-flow-tone);
+}
+[data-slot="flow"] .strux-flow-edge-label-box {
+    fill: var(--strux-flow-node-bg);
+    stroke: var(--border-base);
+}
+[data-slot="flow"] .strux-flow-edge-label {
+    fill: var(--strux-flow-muted);
+    font-size: 12px;
+}
+[data-slot="flow"] .strux-flow-column-title {
+    fill: var(--strux-flow-muted);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* -------------------------------------------------------------------------
+   The canvas (explore and edit modes): AlpineFlow draws over the SVG, in the
+   same frame, and stays invisible until it's ready so its defaults never
+   flash. Structure only here; the canvas theme is below the layout rules.
+   ------------------------------------------------------------------------- */
+[data-slot="flow"] .strux-flow-frame:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+[data-slot="flow"] .strux-flow-canvas-host {
+    position: absolute;
+    inset: 0;
+}
+[data-slot="flow"] .strux-flow-canvas-host:empty {
+    display: none;
+}
+[data-slot="flow"] .strux-flow-canvas {
+    --flow-container-height: 100%;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+}
+[data-slot="flow"] .strux-flow-canvas.flow-ready {
+    opacity: 1;
+}
+[data-slot="flow"] .strux-flow-controls {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 10;
+    display: flex;
+    gap: 4px;
+}
+[data-slot="flow"] .strux-flow-controls[hidden] {
+    display: none;
+}
+
+/* Node templates: the same parts, in the same places, as the SVG's nodes */
+[data-slot="flow"] .strux-flow-cbody {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 0 12px;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    text-align: left;
+}
+[data-slot="flow"] .strux-flow-cline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+[data-slot="flow"] .strux-flow-clabel,
+[data-slot="flow"] .strux-flow-csublabel {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+[data-slot="flow"] .strux-flow-clabel {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+}
+[data-slot="flow"] .strux-flow-csublabel {
+    flex: 1 1 auto;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+}
+[data-slot="flow"] .strux-flow-cicon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+[data-slot="flow"] .strux-flow-cbadges {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    margin-left: auto;
+}
+[data-slot="flow"] .strux-flow-cbadge {
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+}
+[data-slot="flow"] .strux-flow-cnode--chip .strux-flow-cbody {
+    padding: 0 8px 0 10px;
+}
+[data-slot="flow"] .strux-flow-cnode--group > .strux-flow-cbody {
+    justify-content: flex-start;
+    height: 48px;
+    padding-top: 8px;
+}
+[data-slot="flow"] .strux-flow-cnode--junction > .strux-flow-cbody {
+    overflow: visible;
+    padding: 0;
+}
+[data-slot="flow"] .strux-flow-cnode--junction .strux-flow-clabel {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-top: 4px;
+    overflow: visible;
+    font-size: 12px;
+    transform: translateX(-50%);
+}
+[data-slot="flow"] .strux-flow-cnode--more > .strux-flow-cbody {
+    align-items: center;
+}
+[data-slot="flow"] .strux-flow-cnode--more .strux-flow-clabel {
+    font-size: 12px;
+}
+[data-slot="flow"] .strux-flow-cnode--struck .strux-flow-clabel {
+    text-decoration: line-through;
+}
+
+/* -------------------------------------------------------------------------
+   The canvas theme: AlpineFlow's --flow-* variables on the design tokens, so
+   the canvas looks like the static SVG it replaces, in light and dark. The
+   variables are live, so a theme switch recolours it with no redraw.
+   AlpineFlow's own /theme stylesheet isn't used.
+   ------------------------------------------------------------------------- */
+[data-slot="flow"] .flow-container {
+    --flow-bg-color: var(--strux-flow-canvas);
+    --flow-bg-pattern-color: var(--border-base);
+    --flow-node-bg: var(--strux-flow-node-bg);
+    --flow-node-color: var(--strux-flow-label);
+    --flow-node-border: 1px solid var(--strux-flow-node-line);
+    --flow-node-border-radius: 8px;
+    --flow-node-padding: 0;
+    --flow-node-shadow: none;
+    --flow-node-transition: none;
+    --flow-node-hover-border-color: var(--border-control-hover);
+    --flow-node-selected-border-color: var(--border-focus);
+    --flow-node-selected-shadow: 0 0 0 1px var(--border-focus);
+    /* Focus: 2px accent, the design system's focus rule, at 3:1 on the canvas */
+    --flow-node-focus-outline: 2px solid var(--border-focus);
+    --flow-node-focus-outline-offset: 2px;
+    --flow-edge-stroke: var(--strux-flow-edge-neutral);
+    --flow-edge-stroke-width: 1.5;
+    --flow-edge-stroke-selected: var(--border-focus);
+    --flow-edge-transition: none;
+    --flow-edge-label-bg: var(--strux-flow-node-bg);
+    --flow-edge-label-border: 1px solid var(--border-base);
+    --flow-edge-label-border-radius: 4px;
+    --flow-edge-label-padding: 0 6px;
+    --flow-edge-label-font-size: 12px;
+    --flow-edge-label-color: var(--strux-flow-muted);
+    --flow-node-group-bg: color-mix(in oklab, var(--strux-flow-node-bg) 60%, var(--strux-flow-canvas));
+    --flow-node-group-border: 1px solid var(--strux-flow-node-line);
+    --flow-node-group-border-radius: 8px;
+    --flow-node-group-hover-border-color: var(--border-control-hover);
+    --flow-selection-bg: color-mix(in oklab, var(--border-focus) 8%, transparent);
+    --flow-selection-border: 1px dashed var(--border-focus);
+    --flow-handle-size: 0;
+    color: var(--strux-flow-label);
+    font-family: var(--font-sans);
+}
+
+/* Edges take their tone's colour; dashed and dotted match the SVG and the legend */
+[data-slot="flow"] .flow-container .strux-flow-cedge {
+    --flow-edge-stroke: var(--strux-flow-tone);
+}
+[data-slot="flow"] .flow-container path.strux-flow-cedge.strux-flow-edge--dashed {
+    stroke-dasharray: 6 4;
+}
+[data-slot="flow"] .flow-container path.strux-flow-cedge.strux-flow-edge--dotted {
+    stroke-dasharray: 0.5 4;
+    stroke-linecap: round;
+    stroke-width: 2.25;
+}
+[data-slot="flow"] .flow-container .flow-edge-label {
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+/* Nodes: tone on the edge and a 3px accent, as in the SVG; line style for
+   drafts (dashed) and what nothing explains (dotted) */
+[data-slot="flow"] .flow-container .strux-flow-cnode:not(.strux-flow-tone--neutral):not(.strux-flow-tone--muted) {
+    border-color: var(--strux-flow-tone);
+    box-shadow: inset 3px 0 0 var(--strux-flow-tone);
+}
+[data-slot="flow"] .flow-container .strux-flow-cnode--group:not(.strux-flow-tone--neutral):not(.strux-flow-tone--muted) {
+    box-shadow: none;
+}
+[data-slot="flow"] .flow-container .strux-flow-cnode.strux-flow-node--dashed {
+    border-style: dashed;
+    border-color: var(--strux-flow-tone);
+}
+[data-slot="flow"] .flow-container .strux-flow-cnode.strux-flow-node--dotted {
+    border-style: dotted;
+    border-width: 2px;
+    border-color: var(--strux-flow-tone);
+}
+[data-slot="flow"] .flow-container .strux-flow-cnode.strux-flow-tone--muted {
+    background-color: var(--bg-muted);
+    color: var(--strux-flow-muted);
+}
+[data-slot="flow"] .flow-container .strux-flow-cnode--junction {
+    border-color: var(--strux-flow-edge-neutral);
+    border-radius: 50%;
+}
+[data-slot="flow"] .flow-container .strux-flow-cnode--junction .strux-flow-clabel,
+[data-slot="flow"] .flow-container .strux-flow-cnode--more .strux-flow-clabel {
+    color: var(--strux-flow-muted);
+}
+[data-slot="flow"] .flow-container .strux-flow-cnode--more {
+    border-style: dashed;
+    border-color: var(--strux-flow-edge-neutral);
+}
+[data-slot="flow"] .flow-container .strux-flow-csublabel {
+    color: var(--strux-flow-muted);
+}
+[data-slot="flow"] .flow-container .strux-flow-cicon {
+    fill: var(--icon-subtle);
+}
+[data-slot="flow"] .flow-container .strux-flow-cnode:not(.strux-flow-tone--neutral):not(.strux-flow-tone--muted) > .strux-flow-cbody > .strux-flow-cline > .strux-flow-cicon {
+    fill: var(--strux-flow-tone-text);
+}
+[data-slot="flow"] .flow-container .strux-flow-cbadge {
+    border-color: color-mix(in oklab, var(--strux-flow-tone) 45%, transparent);
+    background-color: var(--strux-flow-tone-soft);
+    color: var(--strux-flow-tone-text);
+}
+
+/* Animations are off by default; AlpineFlow also checks prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    [data-slot="flow"] .flow-container .flow-viewport {
+        transition: none;
+    }
+}
+
+/* Edit mode: a node's Remove control, the lane a block is dragged over, and palette items */
+[data-slot="flow"] .flow-container .strux-flow-cremove {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-right: -4px;
+    border-radius: 6px;
+    color: var(--strux-flow-muted);
+    cursor: pointer;
+}
+[data-slot="flow"] .flow-container .strux-flow-cremove:hover {
+    background-color: var(--bg-muted);
+    color: var(--strux-flow-label);
+}
+[data-slot="flow"] .flow-container .strux-flow-cremove:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 1px;
+}
+[data-slot="flow"] .flow-container .flow-node-drop-target {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 1px var(--border-focus);
+}
+[data-slot="flow-palette"] .strux-flow-palette-item[draggable="true"] {
+    cursor: grab;
+}

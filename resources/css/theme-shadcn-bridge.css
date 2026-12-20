@@ -1,0 +1,41 @@
+/* ----------------------------------------------------------------------- */
+/* shadcn/ui token bridge                                                  */
+/* ----------------------------------------------------------------------- */
+/* Lets class names copied from shadcnblocks resolve against Starstrux      */
+/* tokens without editing them. Most shadcn names already exist here        */
+/* (background, foreground, card, popover, primary, muted, destructive,     */
+/* border, chart-*). This file adds only the names Starstrux does NOT       */
+/* define, so nothing existing changes.                                     */
+/*                                                                          */
+/* Two shadcn names exist here with a DIFFERENT meaning. They are not       */
+/* remapped — rewrite them when porting (see the shadcnblocks-port skill):  */
+/*                                                                          */
+/*   secondary        shadcn: subtle grey surface for chips and tabs.       */
+/*                    Starstrux: inverted button (white in dark mode).      */
+/*                    Port bg-secondary → bg-muted and                      */
+/*                    text-secondary-foreground → text-foreground.          */
+/*                                                                          */
+/*   sidebar-primary  shadcn: accent fill of the active sidebar item.       */
+/*                    Starstrux: the rail surface.                          */
+/*                    Port bg-sidebar-primary → bg-primary.                 */
+/* ----------------------------------------------------------------------- */
+
+@theme inline {
+  --color-card-foreground: var(--foreground);
+  --color-popover-foreground: var(--foreground);
+
+  /* shadcn uses accent for hover/selected fills on ghost buttons, menu items
+     and table rows. It equals muted in shadcn's neutral themes. */
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+
+  /* Input borders and focus rings — same values <x-strux::input> uses. */
+  --color-input: var(--input-line);
+  --color-ring: var(--control);
+
+  --color-sidebar-foreground: var(--sidebar-nav-foreground);
+  --color-sidebar-accent: var(--sidebar-nav-hover);
+  --color-sidebar-accent-foreground: var(--foreground);
+  --color-sidebar-border: var(--sidebar-line);
+  --color-sidebar-ring: var(--primary);
+}

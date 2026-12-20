@@ -1,0 +1,168 @@
+---
+title: "Architecture"
+description: "Four layers, each doing what it's best at: tokens, component CSS, Tailwind utilities and Blade props."
+icon: "layers"
+---
+
+Component libraries for Laravel usually pick one of three approaches, each
+with a cost:
+
+| Approach | The cost |
+|---|---|
+| Pure utilities | Every component is a wall of classes; a gradient button is a 200-character string; consumers need CSS to customise anything |
+| Pure CSS classes | Global names collide; nothing is tree-shaken; Tailwind's responsive and state variants go unused |
+| Headless components | Every app builds its own visual layer, and "I just want a button" is a project |
+
+Starstrux takes the middle: four layers, each handling what it's best at.
+
+```mermaid
+flowchart TB
+    Props["Blade props: the consumer's API"]
+    Template["The component's template<br/>.btn .btn-primary + layout utilities"]
+    CSS["Component CSS<br/>gradients, glows, the Filament skin"]
+    Utilities["Tailwind utilities<br/>layout, spacing, token colours"]
+    Roles["Role tokens<br/>bg-base, text-subtle, border-control"]
+    Ramps["Ramps<br/>ink (neutrals), accent and brand (the theme)"]
+    Props --> Template
+    Template --> CSS
+    Template --> Utilities
+    CSS --> Roles
+    Utilities --> Roles
+    Roles --> Ramps
+```
+
+## The layers
+
+<AccordionGroup>
+  <Accordion title="1. Tokens: resources/css/theme-*.css" icon="swatch-book" defaultOpen>
+    - **Ramps** in `theme-tokens.css`: `ink-25` to `ink-950`, the one neutral
+      family, plus the type scale, the fonts and a radius scale capped at 8px.
+    - **The theme**, imported after `index.css` (`themes/starstrux.css` by
+      default): the `accent-*` ramp and `brand`, the logo colour.
+    - **Role tokens**, with a value per mode in `theme-light.css` (`:root`)
+      and `theme-dark.css` (`.dark`), exposed as utilities in one namespace
+      each: `bg-base`, `text-subtle`, `border-control`.
+    - **Older names** (`card`, `foreground`, `muted-foreground-1`, `line-2`)
+      are aliases of the role tokens in `theme-aliases.css`, declared on
+      `:root, .dark` so a nested `.dark` section resolves them too.
+
+    Themes change values, never roles.
+  </Accordion>
+  <Accordion title="2. Component CSS: resources/css/components/*.css" icon="paintbrush">
+    The visual treatments utilities can't express cleanly: gradient fills
+    with `padding-box` and `border-box` paint areas (buttons), multi-layer
+    shadows with coloured glows, inset highlights, and the Filament table
+    skin. Every colour in them is a token or a `color-mix` of tokens, and
+    each records the contrast it was tuned to.
+  </Accordion>
+  <Accordion title="3. Tailwind utilities, in the templates" icon="layout-grid">
+    Inside components: layout (`flex`, `grid`, `gap-3`), responsive variants
+    and token colour utilities. On pages: layout and spacing only;
+    appearance comes from components.
+  </Accordion>
+  <Accordion title="4. Blade props: the consumer's API" icon="code">
+    ```blade
+    <x-strux::page-header title="Nordhavn Shipping" status="success" status-label="Healthy" />
+    ```
+
+    Consumers never see `.btn-primary`, gradients or token names. The
+    component applies the right classes.
+  </Accordion>
+</AccordionGroup>
+
+## Who handles what
+
+| Concern | Handled by |
+|---|---|
+| Gradients and glows | `components/*.css`: readable CSS, not utility soup |
+| Layout and responsiveness | Tailwind |
+| Design values in both modes | The theme files: role tokens per mode |
+| The consumer's experience | Blade props: no CSS knowledge needed |
+| Tailwind integration | `@theme inline` bridges in `theme-tokens.css` |
+| Portability | `composer require` and one CSS import |
+
+## Files
+
+<Tree>
+  <Tree.Folder name="resources" defaultOpen>
+    <Tree.Folder name="css" defaultOpen>
+      <Tree.File name="index.css" />
+      <Tree.File name="theme-tokens.css" />
+      <Tree.File name="theme-light.css" />
+      <Tree.File name="theme-dark.css" />
+      <Tree.File name="theme-aliases.css" />
+      <Tree.File name="theme-filament.css" />
+      <Tree.File name="theme-shadcn-bridge.css" />
+      <Tree.Folder name="components">
+        <Tree.File name="buttons.css" />
+        <Tree.File name="filament.css" />
+        <Tree.File name="nav-tabs.css" />
+      </Tree.Folder>
+      <Tree.Folder name="themes">
+        <Tree.File name="starstrux.css" />
+      </Tree.Folder>
+    </Tree.Folder>
+    <Tree.Folder name="views">
+      <Tree.Folder name="components">
+        <Tree.Folder name="button">
+          <Tree.File name="index.blade.php" />
+        </Tree.Folder>
+        <Tree.Folder name="card">
+          <Tree.File name="index.blade.php" />
+          <Tree.File name="header.blade.php" />
+          <Tree.File name="menu.blade.php" />
+        </Tree.Folder>
+      </Tree.Folder>
+    </Tree.Folder>
+    <Tree.Folder name="stubs" />
+  </Tree.Folder>
+  <Tree.Folder name="src">
+    <Tree.Folder name="Filament" />
+    <Tree.Folder name="Theme" />
+    <Tree.File name="StarstruxServiceProvider.php" />
+  </Tree.Folder>
+  <Tree.Folder name=".claude">
+    <Tree.Folder name="skills" />
+  </Tree.Folder>
+  <Tree.Folder name="docs" />
+</Tree>
+
+| Path | Holds |
+|---|---|
+| `resources/css/index.css` | The entry: imports everything below, in order |
+| `resources/css/theme-*.css` | Ramps, role tokens per mode, aliases, Filament's and shadcn's names mapped to ours |
+| `resources/css/components/` | Component CSS |
+| `resources/css/themes/starstrux.css` | The default theme: the accent ramp and logo colour |
+| `resources/views/components/` | The anonymous Blade components |
+| `resources/stubs/` | The starter files `vendor:publish --tag=strux-starter` writes |
+| `src/Theme/` | The accent generator (`Ramp`), named accents and per-organization colours (`Branding`) |
+| `src/Filament/` | The Filament skin's PHP: row, header and export actions, icons, CSP |
+| `.claude/skills/` | The agent skills |
+
+## Both modes
+
+`.dark` on `<html>` switches every role token, and the layout sets it from
+the user's `ui_mode`. Dark mode is the deep end of the ink ramp (cards
+ink-925 on an ink-950 page). Components never need `dark:` for colour; inside
+a component, `dark:` is for the rare recipe whose shape differs in dark mode.
+
+## Coming from elsewhere
+
+<Tabs>
+  <Tab title="Bootstrap">
+    You pick components off a shelf: `<x-strux::button>` is like
+    `<button class="btn btn-primary">`, with props instead of classes. The
+    visual layer is CSS custom properties rather than Sass variables, and
+    Tailwind handles layout.
+  </Tab>
+  <Tab title="Tailwind UI or shadcn">
+    Tailwind is still the layout and spacing tool. Complex styles live in
+    dedicated CSS instead of long class strings, and you don't copy or eject
+    components: they're Blade files in a Composer package.
+  </Tab>
+  <Tab title="Headless UI or Radix">
+    Components handle accessibility (ARIA, keyboard paths) as you'd expect,
+    but the visual layer is included. Starstrux is an opinionated design
+    system, not a headless one.
+  </Tab>
+</Tabs>

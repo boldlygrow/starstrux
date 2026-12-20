@@ -1,0 +1,215 @@
+---
+title: "The app shell"
+description: "The rail, the section's nav panel and its tabs, the header band and the page body: how a Starstrux app's frame fits together."
+icon: "panels-top-left"
+---
+
+Every page sits in the same frame, `<x-strux::layouts.app>`:
+
+| Part | What it is | Component |
+|---|---|---|
+| Rail | 64px of icons: the app's sections, with the logomark on top and utility links at the foot | `<x-strux::app-sidebar.rail>` |
+| Nav panel | The current section's navigation, 260px wide: a header row, a strip of tabs, then the tab's contents | `<x-strux::app-sidebar.panel>` |
+| Header band | The page's header, on the shell: a 60px title row and a 44px bar | `<x-strux::page-header>` |
+| Page body | The page's content, its cards on the shell, scrolling on its own; a flush list is one panel | `<x-strux::page-body>` |
+
+From `md` up, two lines run across the screen: the title row continues the
+nav panel header's line, and the page header's bar continues the line under
+the panel's tabs. Below `md` the header sits inside the inset.
+
+```mermaid
+flowchart LR
+    subgraph Shell
+        Rail["Rail · 64px"]
+        subgraph Panel["Nav panel · 260px"]
+            PH["Header row · 60px"]
+            Tabs["Tabs · 44px"]
+            Content["The tab's contents"]
+        end
+        subgraph Page
+            Title["Title row · 60px"]
+            Bar["Bar · 44px"]
+            Inset["Body: page-body"]
+        end
+    end
+```
+
+## A page
+
+A page passes its header first, then one page body:
+
+```blade resources/views/workspaces/show.blade.php
+<x-layouts.app title="Nordhavn Shipping" section="workspace">
+    <x-strux::page-header title="Nordhavn Shipping" description="Nordhavn Shipping ApS"
+        status="warning" status-label="Degraded">
+        <x-slot:meta><span>Synced 2026-12-19 07:42 UTC</span></x-slot:meta>
+        <x-slot:ids><x-strux::code-chip :value="$workspace->id" prefix="id" /></x-slot:ids>
+        <x-slot:tabs>
+            <x-strux::page-header.tab :href="route('workspaces.show', $workspace)" active>Overview</x-strux::page-header.tab>
+            <x-strux::page-header.tab :href="route('workspaces.members', $workspace)" :badge="12">Members</x-strux::page-header.tab>
+        </x-slot:tabs>
+    </x-strux::page-header>
+
+    <x-strux::page-body>
+        …
+    </x-strux::page-body>
+</x-layouts.app>
+```
+
+`x-layouts.app` here is the app's own layout, which wraps
+`<x-strux::layouts.app>` and passes the rail and the section's panel (see
+[Installation](/installation#the-layout)).
+
+<Note>
+  A Livewire page puts the page header and page body in its root element.
+  The header's `wire:click`s then reach the component, and its updates
+  re-render the header. The layout lays the root out as if it weren't there.
+</Note>
+
+`<x-strux::page-body>` owns the page's gutter (16px) and the 16px gap between
+sections, so pages never add their own padding or outer stack. It draws no
+surface: each card sits on the shell with its own edge. Content shorter than
+the window sits in the middle, top to bottom; a light page (one card, a short
+form) passes `narrow` for a 42rem column in the middle. A list puts its table
+in `<x-strux::page-body flush>`, one panel edge to edge.
+
+## The rail
+
+```blade resources/views/components/nav/rail.blade.php
+<x-strux::app-sidebar.rail>
+    <x-slot:header>
+        <a href="/" aria-label="Home"><x-strux::logomark size="size-8" /></a>
+    </x-slot:header>
+
+    <x-strux::app-sidebar.rail-item href="/" icon="phosphor-house" label="Home" active-route="home" />
+    <x-strux::app-sidebar.rail-item href="/workspaces" icon="phosphor-buildings" label="Workspaces" active-route="workspaces.*" />
+    <x-strux::app-sidebar.rail-item href="/stations" icon="phosphor-hard-drives" label="Stations" active-route="stations.*" />
+
+    <x-slot:footer>
+        <x-strux::app-sidebar.rail-item href="/notifications" icon="phosphor-bell" label="Notifications" :badge="3" badge-label="3 unread" />
+    </x-slot:footer>
+</x-strux::app-sidebar.rail>
+```
+
+Each item's label is its tooltip and accessible name; `active-route` marks it
+current with `aria-current="page"` when the route matches.
+
+## The nav panel and its tabs
+
+Under the panel's header, a strip of icon tabs swaps the panel's contents:
+**Navigate** (the section's pages, the default), **Actions**, **Search**,
+**Docs**, **CLI** and **AI**. The strip fills the 44px bar edge to edge, the
+selected tab tinted and underlined in the accent. It remembers the tab for
+the browser session, and ⌘K or Ctrl+K opens Search.
+
+```blade resources/views/components/nav/workspace.blade.php
+<x-strux::app-sidebar.panel aria-label="Workspace">
+    <x-strux::app-sidebar.header>
+        <x-strux::org-switcher name="Nordhavn Shipping" meta="Growth plan" />
+    </x-strux::app-sidebar.header>
+
+    <x-strux::app-sidebar.tabs id="workspace" label="Workspace Tools">
+        <x-slot:tabs>
+            <x-strux::app-sidebar.tab name="navigate" icon="phosphor-compass" label="Navigate" />
+            <x-strux::app-sidebar.tab name="actions" icon="phosphor-lightning-fill" label="Actions" accent />
+            <x-strux::app-sidebar.tab name="search" icon="phosphor-magnifying-glass" label="Search" />
+            <x-strux::app-sidebar.tab name="docs" icon="phosphor-book-open-text" label="Docs" />
+            <x-strux::app-sidebar.tab name="cli" icon="phosphor-terminal-window" label="CLI" />
+            <x-strux::app-sidebar.tab name="ai" icon="phosphor-robot" label="AI" />
+        </x-slot:tabs>
+
+        <x-strux::app-sidebar.tab-panel name="navigate">
+            <x-strux::app-sidebar.nav aria-label="Workspace Pages">
+                <x-strux::app-sidebar.group>
+                    <x-strux::app-sidebar.item href="/workspaces/12" icon="phosphor-gauge" active-route="workspaces.show">Overview</x-strux::app-sidebar.item>
+                    <x-strux::app-sidebar.item href="/workspaces/12/members" icon="phosphor-users">Members</x-strux::app-sidebar.item>
+                </x-strux::app-sidebar.group>
+            </x-strux::app-sidebar.nav>
+        </x-strux::app-sidebar.tab-panel>
+
+        <x-strux::app-sidebar.tab-panel name="actions">
+            <x-strux::app-sidebar.nav aria-label="Workspace Actions">
+                <x-strux::app-sidebar.item as="button" icon="phosphor-play" wire:click="provision">Provision Server</x-strux::app-sidebar.item>
+            </x-strux::app-sidebar.nav>
+        </x-strux::app-sidebar.tab-panel>
+
+        <x-strux::app-sidebar.tab-panel name="search">
+            <x-strux::app-sidebar.search-panel url="/search" placeholder="Search Workspaces"
+                :icons="['phosphor-buildings', 'phosphor-user']" />
+        </x-strux::app-sidebar.tab-panel>
+
+        <x-strux::app-sidebar.tab-panel name="docs">…</x-strux::app-sidebar.tab-panel>
+        <x-strux::app-sidebar.tab-panel name="cli">…</x-strux::app-sidebar.tab-panel>
+        <x-strux::app-sidebar.tab-panel name="ai">…</x-strux::app-sidebar.tab-panel>
+    </x-strux::app-sidebar.tabs>
+</x-strux::app-sidebar.panel>
+```
+
+<Warning>
+  Never put dropdown menus or a search field in the row under the panel's
+  header: search is a tab. `app-sidebar.quick-actions` and
+  `app-sidebar.search` are deprecated.
+</Warning>
+
+### The search endpoint
+
+The Search tab fetches results from your app as the person types, 200ms
+after they stop, cancelling a request still running. Your endpoint takes
+`?q=` and returns groups of results:
+
+```json GET /search?q=nord
+{
+  "groups": [
+    {
+      "label": "Workspaces",
+      "items": [
+        { "title": "Nordhavn Shipping", "subtitle": "nordhavn-shipping", "url": "/workspaces/12", "icon": "phosphor-buildings" }
+      ]
+    }
+  ]
+}
+```
+
+<ResponseField name="groups[].label" type="string" required>
+  The group's heading.
+</ResponseField>
+<ResponseField name="groups[].items[].title" type="string" required>
+  The result's name, shown as text, never markup.
+</ResponseField>
+<ResponseField name="groups[].items[].subtitle" type="string">
+  A second line: a slug, an email, a parent.
+</ResponseField>
+<ResponseField name="groups[].items[].url" type="string" required>
+  Where the result goes. Only `http(s)` and relative URLs are followed.
+</ResponseField>
+<ResponseField name="groups[].items[].icon" type="string">
+  A Phosphor icon name, one of those passed in the panel's `icons`.
+</ResponseField>
+
+Down and Up move through the results, Enter follows one, Escape clears the
+search. A status line under the field says what's happening, for screen
+readers too.
+
+<Danger title="Results are text, never markup">
+  Results often carry text your customers wrote. The panel builds them with
+  `textContent`. If you render results of your own, or highlight the part of
+  a title that matched, do the same: `x-text`, never `x-html`, and a
+  highlight built from text nodes.
+</Danger>
+
+## The page's bookmark
+
+A page's bookmark toggle sits at the right end of the page header's bar, in
+its `trailing` slot:
+
+```blade
+<x-slot:trailing>
+    <x-strux::page-header.bookmark :active="$bookmarked" wire:click="toggleBookmark" />
+</x-slot:trailing>
+```
+
+## Narrow windows
+
+Below `md` the layout shows a fallback that asks for a wider window. Pass
+`responsive` to show the page instead, with a `topbar` slot above it (your
+logomark and a button that opens the nav in a drawer).

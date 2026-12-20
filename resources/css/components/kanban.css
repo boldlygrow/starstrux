@@ -1,0 +1,95 @@
+/* =============================================================================
+   Kanban: the 28px icon button in column, card and lane headers (the
+   describe-sidebar drawer's close button uses it too), and the drag states
+   SortableJS sets on cards while wire:sort moves them.
+
+   Values read the tokens at the custom property (--text-*, --border-*,
+   --bg-*), not through --color-*, so a board inside a nested .dark scope
+   stays right.
+   ============================================================================= */
+
+.kanban-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    color: var(--muted-foreground);
+    transition:
+        background-color 120ms ease,
+        color 120ms ease;
+}
+.kanban-icon-btn:hover {
+    background-color: color-mix(in oklab, var(--foreground) 7%, transparent);
+    color: var(--foreground);
+}
+.kanban-icon-btn:focus-visible {
+    outline: 2px solid var(--border-focus); /* 2px accent, as on fields and buttons */
+    outline-offset: 2px;
+}
+
+/* The handle is the only place a card can be picked up, so the rest of the
+   card selects like ordinary text. The handle itself doesn't select (a drag
+   would highlight every card it crosses), and touch-action stops a touch
+   drag from scrolling the page instead. */
+.kanban-handle {
+    cursor: grab;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.kanban-handle:active {
+    cursor: grabbing;
+}
+
+/* Where the card will land: Sortable's placeholder, drawn as an empty slot
+   with a dashed strong edge on the quiet fill. .kanban-ghost draws the same
+   slot in static previews. wire:sort puts an inline opacity: 0 on the
+   placeholder, which the !important overrides. */
+.kanban-card.sortable-ghost,
+.kanban-ghost {
+    opacity: 1 !important;
+    border: 2px dashed var(--border-strong);
+    background-color: var(--bg-muted);
+    box-shadow: none;
+}
+.kanban-card.sortable-ghost > *,
+.kanban-ghost > * {
+    visibility: hidden;
+}
+
+/* The card in hand, tilted and lifted: a faint accent edge and a deep ink
+   shadow. `rotate` rather than `transform`, so it adds to the translate
+   Sortable moves its fallback copy with (it needs forceFallback: the
+   browser's own drag image can't be styled). .kanban-lifted is the static
+   version. */
+.kanban-card.sortable-fallback,
+.kanban-card.sortable-drag,
+.kanban-lifted {
+    rotate: 2deg;
+    opacity: 1 !important;
+    cursor: grabbing;
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--border-focus) 45%, transparent),
+        0 12px 28px -10px color-mix(in oklab, var(--color-ink) 40%, transparent);
+}
+/* On a dark page a soft shadow disappears, and a light one reads as a glow:
+   go deeper, and dimmer on the edge. */
+.dark .kanban-card.sortable-fallback,
+.dark .kanban-card.sortable-drag,
+.dark .kanban-lifted {
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--border-focus) 30%, transparent),
+        0 16px 32px -12px color-mix(in oklab, var(--color-ink-950) 85%, transparent);
+}
+
+/* While a drag is on, the whole page shows the grabbing hand and nothing
+   selects. */
+body.sorting,
+body.sorting * {
+    cursor: grabbing !important;
+    -webkit-user-select: none;
+    user-select: none;
+}

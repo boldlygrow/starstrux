@@ -1,0 +1,113 @@
+---
+title: "Starstrux"
+sidebarTitle: "Introduction"
+description: "Blade components for Laravel apps: one design language, light and dark mode both first-class, built on design tokens, with each product's colours in its own theme."
+icon: "sparkles"
+---
+
+Starstrux is a Blade component library for Laravel. You write
+`<x-strux::page-header>`, `<x-strux::card>` and `<x-strux::button>`, and
+your pages get a settled design: the same spacing, type, colours and states
+in light and dark mode, accessible by default, without writing CSS.
+
+```blade
+<x-strux::page-header title="Nordhavn Shipping" :crumbs="[['label' => 'Workspaces', 'href' => '/workspaces']]"
+    description="Nordhavn Shipping ApS" status="success" status-label="Healthy">
+    <x-slot:meta><span>Synced 2026-12-19 07:42 UTC</span></x-slot:meta>
+    <x-slot:ids><x-strux::code-chip value="rswks_01ma3ggrt9mhsb2wfzz5dhvtyb" prefix="id" /></x-slot:ids>
+    <x-slot:primary><x-strux::button variant="secondary-outline" prefix-icon="phosphor-arrows-clockwise" text="Sync Now" /></x-slot:primary>
+</x-strux::page-header>
+
+<x-strux::page-body>
+    <x-strux::card>
+        <x-strux::card.header>
+            <x-strux::card.title>Members</x-strux::card.title>
+            <x-strux::card.description>People with access to this workspace.</x-strux::card.description>
+        </x-strux::card.header>
+        <x-strux::card.body>…</x-strux::card.body>
+    </x-strux::card>
+</x-strux::page-body>
+```
+
+<Columns cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install the package, publish the starter files and render your first page.
+  </Card>
+  <Card title="Design principles" icon="palette" href="/design/principles">
+    The rules every component follows, and the ones your pages follow too.
+  </Card>
+  <Card title="Page patterns" icon="layout-dashboard" href="/patterns/app-shell">
+    The app shell, the page header, forms, cards and lists, put together.
+  </Card>
+  <Card title="Build with AI agents" icon="bot" href="/ai/overview">
+    The skills, rules and checks that let a coding agent build pages that look right.
+  </Card>
+</Columns>
+
+## What you get
+
+- **About 140 components**, from buttons and fields to the app shell, page
+  headers, record cards, timelines, kanban boards, charts and flow diagrams.
+  Each is an anonymous Blade component with its props and slots documented
+  in the file itself.
+- **Light and dark mode, both first-class.** Every colour is a role token
+  (`bg-base`, `text-subtle`, `border-control`) with a value per mode, so
+  nothing on a page needs `dark:`.
+- **Themes, not forks.** A product picks a named accent (`blue`, `teal`,
+  `violet`…) or brings its own colour; an organization in a multi-tenant app
+  can have its own, with no rebuild. Every contrast target holds whatever the
+  colour.
+- **WCAG 2.2 AA by default.** Labels, focus rings, keyboard paths, ARIA
+  states and contrast are built into the components, in both modes.
+- **A strict Content Security Policy.** Components work under Alpine's CSP
+  build and Livewire 4, with nonced scripts and no inline expressions.
+- **Filament tables in the same design.** Filament 5's tables, filters,
+  modals and toasts are skinned to match.
+- **Rules agents can follow.** The design language ships as agent skills,
+  with a design lint that catches what the rules forbid.
+
+## How it fits together
+
+```mermaid
+flowchart TB
+    Page["Your page: x-strux components and layout utilities"] --> Components["Blade components: props and slots"]
+    Components --> CSS["Component CSS: gradients, glows, the Filament skin"]
+    Components --> Tokens["Role tokens: bg-base, text-subtle, border-control"]
+    CSS --> Tokens
+    Tokens --> Theme["Theme: the accent ramp and logo colour"]
+    Tokens --> Ink["The ink ramp: every neutral, both modes"]
+```
+
+A page composes components and arranges them with layout utilities
+(`grid`, `flex`, `gap-4`). The components hold every appearance decision,
+and the tokens under them switch between light and dark mode. A product
+changes its colours in its theme, never in its pages. [Architecture](/contributing/architecture)
+has the layers in detail.
+
+## Requirements
+
+| | |
+|---|---|
+| PHP | 8.4 or later |
+| Laravel | 13.46 or later |
+| Livewire | 4, with Alpine's CSP build (Livewire bundles it) |
+| Tailwind CSS | v4, through Vite |
+| Filament | `filament/tables` 5.12, for Filament tables (optional) |
+
+<Note>
+  Starstrux is open source under the Apache License 2.0. Its interactive
+  components are its own Alpine components, with no UI JavaScript library.
+  Parts of its component markup began from Preline UI's free examples, and it
+  began as a copy of ui-blade and adapts code from shadcn/ui and Filament;
+  their notices ship in `THIRD-PARTY-NOTICES.md`.
+</Note>
+
+<Visibility for="agents">
+  If you are an AI agent building with Starstrux: compose pages from
+  `<x-strux::*>` components, use role tokens for any colour, never `dark:`
+  on a page, and read a component's docblock (the top of
+  `vendor/boldlygrow/starstrux/resources/views/components/<name>/index.blade.php`)
+  before using it. The skills in `vendor/boldlygrow/starstrux/.claude/skills/`
+  hold the full rules; start with `design-language` and
+  `blade-page-composition`. See [Build with AI agents](/ai/overview).
+</Visibility>

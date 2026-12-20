@@ -1,0 +1,94 @@
+/* ----------------------------------------------------------------------- */
+/* Filament colour scales                                                  */
+/* ----------------------------------------------------------------------- */
+/* The custom properties Filament's `fi-*` component CSS resolves against.  */
+/* Its support package declares `@theme inline { --color-gray-*:            */
+/* var(--gray-*) }` (and the same for danger/info/success/warning), so      */
+/* these plain `:root` values are what actually decide how Filament looks.  */
+/*                                                                          */
+/* Normally Laravel emits this block as an inline <style> from the          */
+/* @filamentStyles Blade directive, built from FilamentColor's registered   */
+/* PHP defaults. Declaring it here instead puts it in the bundle, keeps it  */
+/* off the CSP surface, and — the reason it lives in the design system      */
+/* rather than each app — makes "what Filament's neutral is" a theme        */
+/* decision rather than a per-app one. Consequence: FilamentColor::register */
+/* () has no effect anywhere; change the palettes here.                      */
+/*                                                                          */
+/* gray → ink (2026-11), the neutral our surfaces use, so Filament's        */
+/* leftover panels and muted fills sit on the same family as our cards.     */
+/* Lines and text don't come from this scale: the Filament skin             */
+/* (components/filament.css) sets them from our tokens (border, table-line, */
+/* foreground). Filament's `@theme inline` also re-points Tailwind's own    */
+/* `gray-*` utilities onto these, which is intended.                        */
+/*                                                                          */
+/* Accents follow our buttons: success → emerald, info → sky (tertiary),    */
+/* warning → amber, danger → red (the destructive family). --primary-* is   */
+/* deliberately absent: the themes define it (accent), so Filament picks up */
+/* our brand colour instead of its amber.                                   */
+/*                                                                          */
+/* Mode-independent by design — one scale for light and dark, exactly as    */
+/* Filament ships it. Per-mode selection happens in Filament's own CSS,     */
+/* which picks different steps of the scale under `.dark`.                  */
+/* ----------------------------------------------------------------------- */
+
+:root {
+  --gray-50: var(--color-ink-50);
+  --gray-100: var(--color-ink-100);
+  --gray-200: var(--color-ink-200);
+  --gray-300: var(--color-ink-300);
+  --gray-400: var(--color-ink-400);
+  --gray-500: var(--color-ink-500);
+  --gray-600: var(--color-ink-600);
+  --gray-700: var(--color-ink-700);
+  --gray-800: var(--color-ink-800);
+  --gray-900: var(--color-ink-900);
+  --gray-950: var(--color-ink-950);
+
+  --danger-50: var(--color-red-50);
+  --danger-100: var(--color-red-100);
+  --danger-200: var(--color-red-200);
+  --danger-300: var(--color-red-300);
+  --danger-400: var(--color-red-400);
+  --danger-500: var(--color-red-500);
+  --danger-600: var(--color-red-600);
+  --danger-700: var(--color-red-700);
+  --danger-800: var(--color-red-800);
+  --danger-900: var(--color-red-900);
+  --danger-950: var(--color-red-950);
+
+  --info-50: var(--color-sky-50);
+  --info-100: var(--color-sky-100);
+  --info-200: var(--color-sky-200);
+  --info-300: var(--color-sky-300);
+  --info-400: var(--color-sky-400);
+  --info-500: var(--color-sky-500);
+  --info-600: var(--color-sky-600);
+  --info-700: var(--color-sky-700);
+  --info-800: var(--color-sky-800);
+  --info-900: var(--color-sky-900);
+  --info-950: var(--color-sky-950);
+
+  --success-50: var(--color-emerald-50);
+  --success-100: var(--color-emerald-100);
+  --success-200: var(--color-emerald-200);
+  --success-300: var(--color-emerald-300);
+  --success-400: var(--color-emerald-400);
+  --success-500: var(--color-emerald-500);
+  --success-600: var(--color-emerald-600);
+  --success-700: var(--color-emerald-700);
+  --success-800: var(--color-emerald-800);
+  --success-900: var(--color-emerald-900);
+  --success-950: var(--color-emerald-950);
+
+  --warning-50: var(--color-amber-50);
+  --warning-100: var(--color-amber-100);
+  --warning-200: var(--color-amber-200);
+  --warning-300: var(--color-amber-300);
+  --warning-400: var(--color-amber-400);
+  --warning-500: var(--color-amber-500);
+  --warning-600: var(--color-amber-600);
+  --warning-700: var(--color-amber-700);
+  --warning-800: var(--color-amber-800);
+  --warning-900: var(--color-amber-900);
+  --warning-950: var(--color-amber-950);
+}

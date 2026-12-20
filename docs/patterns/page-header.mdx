@@ -1,0 +1,156 @@
+---
+title: "The page header"
+description: "What the page is, what you can do on it, and its views: a 60px title row and a 44px bar, the same on every page."
+icon: "panel-top"
+---
+
+The page header says what the page is, holds what you can do on it, and
+lists its views. On a list, a record and a form it's the same band, so people
+always know where to look.
+
+## Anatomy
+
+| Row | Holds |
+|---|---|
+| **Title row** (60px) | The title as the page's breadcrumb ("Workspaces / Nordhavn Shipping"), one line of description ending in the sync time, and the actions on the right |
+| **Bar** (44px) | The page's tabs, then at the right end its IDs as code chips, its state as a badge, other badges, and a bookmark toggle |
+
+A page with no tabs and no IDs has no bar, and the inset starts under the
+title row. That's a simple form, and a list with nothing to split, by
+exception.
+
+## A record page
+
+```blade
+<x-strux::page-header title="Nordhavn Shipping" description="Nordhavn Shipping ApS · nordhavn.redshirt.example"
+    status="warning" status-label="Degraded">
+    <x-slot:meta><span>Synced 2026-12-19 07:42 UTC</span></x-slot:meta>
+    <x-slot:ids>
+        <x-strux::code-chip :value="$workspace->id" prefix="id" />
+        <x-strux::code-chip :value="$workspace->handle" prefix="handle" label="Handle" />
+    </x-slot:ids>
+    <x-slot:primary>
+        <x-strux::button variant="secondary-outline" prefix-icon="phosphor-arrows-clockwise" text="Sync Now" wire:click="sync" />
+    </x-slot:primary>
+    <x-slot:menu>
+        <x-strux::dropdown.item :href="route('workspaces.edit', $workspace)" icon="phosphor-pencil-simple">Edit Workspace</x-strux::dropdown.item>
+        <x-strux::dropdown.item as="button" icon="phosphor-pause" wire:click="suspend">Suspend Workspace</x-strux::dropdown.item>
+    </x-slot:menu>
+    <x-slot:tabs>
+        <x-strux::page-header.tab :href="route('workspaces.show', $workspace)" active>Overview</x-strux::page-header.tab>
+        <x-strux::page-header.tab :href="route('workspaces.members', $workspace)" :badge="12">Members</x-strux::page-header.tab>
+    </x-slot:tabs>
+    <x-slot:trailing>
+        <x-strux::page-header.bookmark :active="$bookmarked" wire:click="toggleBookmark" />
+    </x-slot:trailing>
+</x-strux::page-header>
+```
+
+## The title is the breadcrumb
+
+The title is the page's breadcrumb in 16px Geist: its parents as text links,
+then the page in ink. There's no separate breadcrumb row and no icon tile.
+
+<ResponseField name="crumbs" type="array" default="null">
+  The page's parents, outermost first: `[['label' => 'Workspaces', 'href' => '/workspaces']]`.
+  `null` asks `BoldlyGrow\Starstrux\Breadcrumbs`, which your app registers
+  (usually from the current route); `[]` shows the title alone.
+</ResponseField>
+
+```php app/Providers/AppServiceProvider.php
+use BoldlyGrow\Starstrux\Breadcrumbs;
+
+public function boot(): void
+{
+    // Work out the current page's parents, usually from its route.
+    Breadcrumbs::using(fn (): array => match (true) {
+        request()->routeIs('workspaces.show', 'workspaces.members') => [
+            ['label' => 'Workspaces', 'href' => route('workspaces.index')],
+        ],
+        default => [],
+    });
+}
+```
+
+## Actions
+
+The header shows the page's **main action**, the one the page is for, as an
+outline button, joined to a **"…" menu** that holds every other action, with a
+destructive one last. The menu is named "*Title* Actions" and shows it as a
+tooltip. Every button in the header is 38px.
+
+<Columns cols={2}>
+  <Card title="Do" icon="check">
+    `primary`: one `secondary-outline` button (New Workspace, Sync Now).
+    `menu`: `<x-strux::dropdown.item>` rows for the rest, Export included,
+    an item per format.
+  </Card>
+  <Card title="Don't" icon="x">
+    A filled button for the main action, several buttons side by side, or an
+    Export button beside the menu. Filled buttons only submit a form.
+  </Card>
+</Columns>
+
+## A form page
+
+On a form page the header holds the form's **Cancel** and **Save**, at the
+title row's right, and the form keeps no buttons at its end: the header
+stays on screen while the form scrolls.
+
+```blade
+<x-strux::page-header title="New Workspace" :crumbs="[['label' => 'Workspaces', 'href' => '/workspaces']]"
+    form="new-workspace" submit-text="Create Workspace" cancel-href="/workspaces" submit-target="save" />
+
+<x-strux::page-body>
+    <form id="new-workspace" wire:submit="save">…</form>
+</x-strux::page-body>
+```
+
+Save is filled (it submits), and submits the form by its id from outside it,
+Livewire's `wire:submit` included; `submit-target` shows its spinner while
+that action runs. A wizard form also puts its sections in the bar as anchor
+tabs. See [Forms](/patterns/forms).
+
+## Props and slots
+
+<AccordionGroup>
+  <Accordion title="Props" icon="sliders-horizontal">
+    <ResponseField name="title" type="string">The page's title in Title Case (or the `title` slot).</ResponseField>
+    <ResponseField name="description" type="string">One line under the title (or the `description` slot).</ResponseField>
+    <ResponseField name="crumbs" type="array" default="null">The page's parents; see above.</ResponseField>
+    <ResponseField name="status" type="'success' | 'warning' | 'danger' | 'info' | 'neutral'">The record's state, a badge after the IDs. Needs `status-label`.</ResponseField>
+    <ResponseField name="status-label" type="string">The state in words ("Degraded").</ResponseField>
+    <ResponseField name="eyebrow" type="string">A short label above the title, shown only without crumbs and outside the shell.</ResponseField>
+    <ResponseField name="tabs-label" type="string" default="Page Views">The tabs row's accessible name.</ResponseField>
+    <ResponseField name="form" type="string">On a form page, the form's id: the header shows its Save.</ResponseField>
+    <ResponseField name="submit-text" type="string" default="Save Changes">Save's label.</ResponseField>
+    <ResponseField name="submit-target" type="string">The Livewire action Save runs, for its spinner.</ResponseField>
+    <ResponseField name="cancel-href" type="string">Where Cancel goes; without it, no Cancel.</ResponseField>
+  </Accordion>
+  <Accordion title="Slots" icon="layout-template">
+    | Slot | What goes in it |
+    |---|---|
+    | `meta` | The sync time and dates, in mono, at the end of the description's line |
+    | `ids` | The record's IDs, each a `<x-strux::code-chip>` with its column as its `prefix`: its own `id` first |
+    | `badges` | Status badges (`<x-strux::badge rounded="md">`), after the state |
+    | `trailing` | `<x-strux::page-header.bookmark>`, at the bar's right end |
+    | `primary` | The page's main action, a `secondary-outline` button |
+    | `menu` | `<x-strux::dropdown.item>` rows for the "…" menu |
+    | `tabs` | `<x-strux::page-header.tab>` links |
+    | `formActions` | Your own Cancel and Save in place of the ones `form` draws |
+    | `title`, `description` | Rich markup instead of the props |
+  </Accordion>
+</AccordionGroup>
+
+## The bar
+
+| Page | Its bar holds |
+|---|---|
+| A record | Its IDs and state, and tabs if it has views |
+| A list | Its views as tabs, at least an "All" tab with the list's count |
+| A wizard form | Its sections as anchor tabs (`href="#hosting"`), none marked active |
+| A simple form | No bar |
+
+The IDs, state and badges keep to one row. When it runs out of room, the
+first ID chip shortens; its full value shows on hover, and its button still
+copies all of it.

@@ -1,0 +1,204 @@
+/* ----------------------------------------------------------------------- */
+/* Dark theme values                                                       */
+/* ----------------------------------------------------------------------- */
+/* Same structure as light; only the values differ. Surfaces are the deep  */
+/* end of the ink ramp (cool grey, chroma 0.012), replacing the navy of    */
+/* 2026: page ink-950 #06070C, cards ink-925 #0E1016, fields and menus     */
+/* ink-900 #101319. Fills are white tints, lines translucent white, so     */
+/* they adapt to whichever surface they sit on. Aliases shared by both     */
+/* modes live in theme-aliases.css.                                        */
+/* ----------------------------------------------------------------------- */
+
+.dark {
+  /* Native controls (date and month pickers, scrollbars, form widgets)
+     draw in dark mode, so a picker's icon isn't dark on the dark field. */
+  color-scheme: dark;
+
+  /* ---------- Role tokens ---------- */
+  --bg-base: var(--color-ink-925);
+  --bg-subtle: var(--color-ink-950);
+  --bg-muted: color-mix(in oklab, var(--color-white) 6%, transparent);
+  --bg-field: var(--color-ink-900);
+  --bg-raised: var(--color-ink-900);
+  --bg-inverse: var(--color-white);
+
+  /* Labels and body are white; secondary text drops back in colour and
+     weight together, as in light mode: ink-300 is 8.5:1 on the card.
+     Inactive (placeholders, disabled) is white at 55%, 5.4:1 on a field. */
+  --text-default: var(--color-white);
+  --text-subtle: var(--color-ink-300);
+  --text-inactive: color-mix(in oklab, var(--color-white) 55%, transparent);
+  --text-accent: var(--color-accent-450);
+  --text-inverse: var(--color-ink);
+
+  /* Lines: white at 14% (6% between rows, 22% strong). Control borders
+     ink-500, 3.5:1 on a field (the old accent-at-45% edge was 2.0:1 and
+     failed WCAG 1.4.11); ink-400 on hover, 5.7:1. Focus accent-450, 5.9:1. */
+  --border-base: color-mix(in oklab, var(--color-white) 14%, transparent);
+  --border-subtle: color-mix(in oklab, var(--color-white) 6%, transparent);
+  --border-strong: color-mix(in oklab, var(--color-white) 22%, transparent);
+  /* Form controls in neutral grey (see theme-light.css): the edge 3.2:1 on the field (ink-900), in every theme. */
+  --border-control: oklch(0.505 0.005 241.6);
+  --border-control-hover: oklch(0.600 0.005 241.6);
+  --text-field-subtle: oklch(0.760 0.005 241.6);
+  --text-field-placeholder: oklch(0.620 0.005 241.6);
+  --border-focus: var(--color-accent-450);
+
+  /* ---------- Per-mode values of the older tokens ---------- */
+  --background-2: var(--color-ink-900);
+
+  --inverse: var(--color-ink-950);
+
+  /* The line scale runs the other way in dark: higher steps are lighter. */
+  --border-line-5: var(--color-ink-400);
+  --border-line-6: var(--color-ink-300);
+  --border-line-7: var(--color-ink-200);
+  --border-line-8: var(--color-ink-100);
+
+  /* accent-450 for text, links, icons, rings and borders: 6.2:1
+     on the card. Checked fills (checkbox, radio, switch) use the deeper
+     accent-550 so the white check sits at 4.4:1 and controls read richer
+     than the text. Filled primary (bg-primary + text-primary-foreground)
+     takes dark accent-950 text: 4.8:1. Hover lifts to -400. */
+  --primary: var(--color-accent-450);
+  --primary-line: transparent;
+  --primary-foreground: var(--color-accent-950);
+  --primary-hover: var(--color-accent-400);
+  --primary-focus: var(--color-accent-400);
+  --primary-active: var(--color-accent-400);
+  --primary-checked: var(--color-accent-550);
+
+  --secondary: var(--color-white);
+  --secondary-line: transparent;
+  --secondary-foreground: var(--color-ink);
+  --secondary-hover: var(--color-ink-100);
+  --secondary-focus: var(--color-ink-100);
+  --secondary-active: var(--color-ink-100);
+
+  --layer-hover: var(--color-ink-850);
+  --layer-focus: var(--color-ink-850);
+  --layer-active: var(--color-ink-850);
+
+  --surface: var(--color-ink-800);
+  /* The off switch track: a quiet translucent grey (the white thumb
+     carries the control). */
+  --surface-1: color-mix(in oklab, var(--color-ink-300) 18%, transparent);
+  --surface-2: var(--color-ink-600);
+  --surface-3: var(--color-ink-700);
+  --surface-4: var(--color-ink-600);
+  --surface-5: var(--color-ink-500);
+  --surface-line: transparent;
+  --surface-foreground: var(--color-ink-200);
+  --surface-hover: var(--color-ink-850);
+  --surface-focus: var(--color-ink-850);
+  --surface-active: var(--color-ink-800);
+
+  --muted-hover: color-mix(in oklab, var(--color-white) 10%, transparent);
+  --muted-focus: color-mix(in oklab, var(--color-white) 10%, transparent);
+  --muted-active: color-mix(in oklab, var(--color-white) 10%, transparent);
+
+  /* Highlight text (`text-highlight`): sky-350 (halfway between sky-300
+     and -400), 10.2:1 on the card. */
+  --highlight: color-mix(in oklab, var(--color-sky-300) 50%, var(--color-sky-400));
+  /* Uppercase labels (the `eyebrow` utility): the subtle grey. */
+  --eyebrow: var(--text-subtle);
+  /* Form controls (focus, checked, selected): accent, 450 outlines and
+     550 fills here; accent-600 for both in light mode. */
+  --control: var(--primary);
+  --control-checked: var(--color-accent-550);
+  --switch-track: var(--surface-1);
+
+  --destructive: var(--color-red-500);
+  --destructive-foreground: var(--color-white);
+  --destructive-hover: var(--color-red-600);
+  --destructive-focus: var(--color-red-600);
+
+  --navbar: var(--color-ink-925);
+  --navbar-nav-foreground: var(--color-ink-100);
+  --navbar-nav-hover: var(--color-ink-850);
+  --navbar-nav-focus: var(--color-ink-850);
+  --navbar-nav-active: var(--color-ink-800);
+  --navbar-inverse: var(--color-black);
+
+  --navbar-1: var(--color-ink-950);
+  --navbar-1-nav-foreground: var(--color-ink-100);
+  --navbar-1-nav-hover: var(--color-ink-850);
+  --navbar-1-nav-focus: var(--color-ink-850);
+  --navbar-1-nav-active: var(--color-ink-800);
+
+  --navbar-2: var(--color-ink-950);
+  --navbar-2-nav-foreground: var(--color-ink-100);
+  --navbar-2-nav-hover: var(--color-ink-850);
+  --navbar-2-nav-focus: var(--color-ink-850);
+  --navbar-2-nav-active: var(--color-ink-850);
+
+  --sidebar: var(--color-ink-925);
+  --sidebar-nav-foreground: var(--color-ink-100);
+  --sidebar-nav-hover: var(--color-ink-850);
+  --sidebar-nav-focus: var(--color-ink-850);
+  --sidebar-nav-active: var(--color-ink-800);
+  --sidebar-inverse: var(--color-black);
+
+  --sidebar-1: var(--color-ink-950);
+  --sidebar-1-nav-foreground: var(--color-ink-100);
+  --sidebar-1-nav-hover: var(--color-ink-850);
+  --sidebar-1-nav-focus: var(--color-ink-850);
+  --sidebar-1-nav-active: var(--color-ink-800);
+
+  --sidebar-primary: var(--color-ink-950);
+  --sidebar-primary-line: transparent;
+  --sidebar-primary-nav-foreground: var(--color-ink-100);
+  --sidebar-primary-nav-hover: var(--color-ink-850);
+  --sidebar-primary-nav-focus: var(--color-ink-850);
+  --sidebar-primary-nav-active: var(--color-ink-850);
+
+  /* 1px light line along the inside top edge of every card, the same cue
+     the buttons use. Set to `transparent` to turn it off. */
+  --card-highlight: color-mix(in oklab, var(--color-white) 5%, transparent);
+  --card-inverse: var(--color-black);
+
+  --dropdown-1: var(--color-ink-925);
+  --dropdown-item-foreground: var(--color-ink-100);
+  --dropdown-item-hover: var(--color-ink-800);
+  --dropdown-item-focus: var(--color-ink-800);
+  --dropdown-item-active: var(--color-ink-800);
+  --dropdown-inverse: var(--color-black);
+
+  --select-1: var(--color-ink-925);
+  --select-item-foreground: var(--color-ink-100);
+  --select-item-hover: var(--color-ink-800);
+  --select-item-focus: var(--color-ink-800);
+  --select-item-active: var(--color-ink-800);
+  --select-inverse: var(--color-black);
+
+  --overlay-line: transparent;
+  --overlay-inverse: var(--color-black);
+
+  --tooltip-line: transparent;
+
+  --footer: var(--color-ink-925);
+  --footer-inverse: var(--color-black);
+
+  --scrollbar-track: var(--color-ink-850);
+  --scrollbar-thumb: var(--color-ink-600);
+  --scrollbar-track-inverse: var(--color-ink-600);
+  --scrollbar-thumb-inverse: var(--color-ink-850);
+
+  /* Series colours on the ink-925 surface, each 3:1 or more (WCAG 1.4.11):
+     primary 7.2, chart-3 7.2, chart-4 3.7, chart-5 3.6, chart-6 8.7,
+     chart-7 3.2, chart-9 5.9, and chart-8 / chart-10 3.6. chart-3 and
+     chart-6 keep their dark values here while light mode takes a darker step.
+     2026-11: chart-4, chart-5 and chart-7 used light mode's -800s (2.1 to 2.2)
+     and now take the -600s light mode already named as their inverse;
+     chart-8 and chart-10 were ink-700 (1.6), chart-9 ink-500.
+     tests/ChartTokensTest.php checks them. */
+  --chart-primary: var(--color-primary-400);
+  --chart-3: var(--color-primary-400);
+  --chart-4: var(--color-primary-600);
+  --chart-5: var(--color-blue-600);
+  --chart-6: var(--color-sky-400);
+  --chart-7: var(--color-violet-600);
+  --chart-8: var(--color-ink-500);
+  --chart-9: var(--color-ink-400);
+  --chart-10: var(--color-ink-500);
+}
