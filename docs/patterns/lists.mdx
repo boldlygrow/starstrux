@@ -1,6 +1,6 @@
 ---
 title: "Lists and tables"
-description: "A list page's views as tabs with counts, its table edge to edge in the inset, one Export menu, and a drawer for each record."
+description: "A list page's views as tabs with counts, its table edge to edge under the header, one Export menu, and a drawer for each record."
 icon: "table"
 ---
 
@@ -34,9 +34,11 @@ to edge under them.
     the page's brief.
   </Accordion>
   <Accordion title="The table runs edge to edge" icon="maximize-2">
-    Put the table in `<x-strux::page-body flush>`: no card around it, no
-    padding. A flash message goes in a page body above it, only while there
-    is one.
+    Put the table in `<x-strux::page-body flush>`: one white surface edge to
+    edge, no card around it, no padding. A list with metric cards above its
+    table uses a page body with a gutter instead: the table is then a card of
+    its own, beside the others. A flash message goes in a page body above it,
+    only while there is one.
   </Accordion>
   <Accordion title="One Export menu" icon="download">
     CSV, JSON and YAML are items of one Export menu, never three buttons. On

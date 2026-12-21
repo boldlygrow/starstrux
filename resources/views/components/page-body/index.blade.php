@@ -4,17 +4,17 @@
     <x-strux::layouts.app>, from `md` up, it fills the rest of the window
     under the shell's page header and scrolls on its own. It draws no
     surface of its own: the cards in it sit on the shell, each with its own
-    edge, so there is one surface, not a card on a panel. A `flush` body is
-    the exception: its table needs a surface, so the body is one panel,
-    8px in, with a hairline edge. Put the page header first in the page,
-    then this; a Livewire page puts both in its component's root.
+    edge, so there is one surface, not a card on a panel. A Filament table
+    in it is a card of its own, toolbar and all. A `flush` body is the
+    exception: it is the white surface itself, edge to edge under the page
+    header, meeting the header's line and the nav panel's edge, and its
+    table is square inside it. Put the page header first in the page, then
+    this; a Livewire page puts both in its component's root.
 
-    When the content is shorter than the window, it sits in the middle of
-    the space, top to bottom (justify-content: safe center), so a page
-    with one card doesn't hang in the top-left corner; a longer page starts
-    at the top as usual. A light page, with only a little on it (a
-    confirmation, one card of settings, a short form), passes `narrow` to
-    centre a 42rem column as well.
+    Every page starts at the top, 16px under the header. A light page,
+    with only a little on it (a confirmation, one card of settings, a short
+    form), passes `narrow` for a 42rem column in the middle of the width,
+    still starting at the top.
 
     A page with a <x-strux::page-header> puts the rest of its content in here,
     so every page has the same gutter and rhythm without padding utilities.
@@ -26,8 +26,9 @@
         level    2 to 6: the heading level of the card titles inside it     2
                  that don't set their own `as`. Other attributes (class,
                  wire:*, x-data…) merge onto the root.
-        flush    bool — no gutter: a table or list runs edge to edge in one   false
-                 panel (a list page's table, under its tabs)
+        flush    bool — no gutter: the body is one white surface, edge to     false
+                 edge, for a table or list (a list page's table, under its
+                 tabs)
         narrow   bool — a light page: the content is a 42rem column in the    false
                  middle of the width, and a layout grid straight inside it
                  is one column. The product decides which pages are light
@@ -66,14 +67,13 @@
     'narrow' => false,
 ])
 {{-- In a layouts.app page (`shell-page:`, from md up) the body fills the rest of the window under the shell's header and
-     scrolls on its own. It draws no surface: its cards sit on the shell, each with its own edge. A flush body is the one
-     surface its table needs: 8px in, 8px corners, a hairline edge. Short content sits in the middle, top to bottom;
-     `safe` keeps a long page at the top. A narrow body is a 42rem column, centred, its layout grids one column. --}}
-<div data-slot="page-body" {!! $narrow ? 'data-narrow ' : '' !!}{{ $attributes->class([
+     scrolls on its own, from the top. It draws no surface: its cards sit on the shell, each with its own edge. A flush body
+     is the one surface its table needs, edge to edge (`data-flush` squares the table inside it, filament.css). A narrow
+     body is a 42rem column, centred across, its layout grids one column. --}}
+<div data-slot="page-body" {!! $flush ? 'data-flush ' : '' !!}{!! $narrow ? 'data-narrow ' : '' !!}{{ $attributes->class([
     'flex flex-col',
     'gap-4 p-4' => ! $flush,
     'shell-page:min-h-0 shell-page:flex-1 shell-page:overflow-y-auto',
-    'shell-page:m-2 shell-page:rounded-xl shell-page:bg-base shell-page:ring-1 shell-page:ring-border' => $flush,
-    'shell-page:justify-center-safe' => ! $flush,
+    'shell-page:bg-base' => $flush,
     'items-center *:w-full *:max-w-2xl [&>.grid]:grid-cols-1' => $narrow && ! $flush,
 ]) }}>{{ $slot }}</div>

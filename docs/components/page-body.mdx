@@ -7,14 +7,12 @@ description: "Everything under a page's header band: the page gutter (16px on ev
 
 `<x-strux::page-body>`
 
-Everything under a page's header band: the page gutter (16px on every side) and the default gap-4 between sections. In `<x-strux::layouts.app>`, from `md` up, it fills the rest of the window under the shell's page header and scrolls on its own. It draws no surface of its own: the cards in it sit on the shell, each with its own edge, so there is one surface, not a card on a panel. A `flush` body is the exception: its table needs a surface, so the body is one panel, 8px in, with a hairline edge. Put the page header first in the page, then this; a Livewire page puts both in its component's root.
+Everything under a page's header band: the page gutter (16px on every side) and the default gap-4 between sections. In `<x-strux::layouts.app>`, from `md` up, it fills the rest of the window under the shell's page header and scrolls on its own. It draws no surface of its own: the cards in it sit on the shell, each with its own edge, so there is one surface, not a card on a panel. A Filament table in it is a card of its own, toolbar and all. A `flush` body is the exception: it is the white surface itself, edge to edge under the page header, meeting the header's line and the nav panel's edge, and its table is square inside it. Put the page header first in the page, then this; a Livewire page puts both in its component's root.
 
-When the content is shorter than the window, it sits in the middle of
-the space, top to bottom (justify-content: safe center), so a page
-with one card doesn't hang in the top-left corner; a longer page starts
-at the top as usual. A light page, with only a little on it (a
-confirmation, one card of settings, a short form), passes `narrow` to
-centre a 42rem column as well.
+Every page starts at the top, 16px under the header. A light page,
+with only a little on it (a confirmation, one card of settings, a short
+form), passes `narrow` for a 42rem column in the middle of the width,
+still starting at the top.
 
 A page with a `<x-strux::page-header>` puts the rest of its content in here,
 so every page has the same gutter and rhythm without padding utilities.
@@ -29,7 +27,7 @@ header band is the page's header, can skip it: `<main>` is then the inset.
 </ResponseField>
 
 <ResponseField name="flush" type="bool" default="false">
-no gutter: a table or list runs edge to edge in one panel (a list page's table, under its tabs)
+no gutter: the body is one white surface, edge to edge, for a table or list (a list page's table, under its tabs)
 </ResponseField>
 
 <ResponseField name="narrow" type="bool" default="false">

@@ -233,7 +233,7 @@ Corners stop at 8px. The radius scale itself is capped: `rounded-lg` is 6px,
 | Alerts, tooltips, chips | 6px |
 | Status labels (badges) | 4px rectangles |
 | Avatars | 6px squares |
-| Full-bleed tables | Square |
+| Tables in a flush body or inside a card | Square (a table on a gutter page is a card: 8px) |
 
 - **Never** pill-shaped containers or anything rounder than 8px. Round
   corners say "card". Bigger round corners say "consumer app".
@@ -295,17 +295,23 @@ disagree.
   page with no nav panel the line runs across the rail too. The rail and the
   panel each have a hairline on their right edge. Below `md` the header goes
   back into the inset.
-- **One surface, not two.** The page's body draws no panel of its own: each
-  card sits on the shell with its own edge, never a card on a white panel.
-  A list's table is the exception, one panel 8px in (`page-body flush`), so
-  the list reads as one block.
-- **A light page sits in the middle.** When a page's content is shorter
-  than the window, it sits in the middle, top to bottom (the page-body does
-  it, and a long page starts at the top as usual). A page with only a
-  little on it (a confirmation, one card of settings, a short form) is a
-  light page: `<x-strux::page-body narrow>`, a 42rem column in the middle
-  of the width, so one larger card fills the view instead of hanging in a
-  corner. The product decides which pages are light.
+- **One surface, not two, and every surface has its edge.** The page's
+  body draws no panel of its own: each card sits on the shell with its own
+  edge, never a card on a white panel. A Filament table on such a page is
+  a card of its own, its toolbar (search, filters, columns) inside, with
+  the card's edge, corners and surface, which Starstrux draws; metric
+  cards and a filter card sit above it as separate cards. A list's table
+  is the exception: its body is the one white surface, edge to edge
+  (`page-body flush`), meeting the header's line and the nav panel's edge,
+  so the list reads as one block. In the person's words: "Some cards or
+  surfaces don't have borders like they should."
+- **Every page starts at the top.** Content starts 16px under the header
+  however little there is; nothing is centred top to bottom ("All pages
+  should be top aligned"). A page with only a little on it (a
+  confirmation, one card of settings, a short form) is a light page:
+  `<x-strux::page-body narrow>`, a 42rem column in the middle of the
+  width, still from the top, so one larger card fills the width instead
+  of hanging in a corner. The product decides which pages are light.
 - **Each section's nav panel has a strip of tabs under its header that
   swap the panel's contents, never dropdown menus and never a search
   field.** `<x-strux::app-sidebar.tabs>`: Navigate (the section's nav, the
@@ -415,8 +421,8 @@ disagree.
   buttons). A list with its own page header puts the exports in its "…" menu
   (an "Export CSV" item per format), and its table drops its own.
 - **A list's table runs edge to edge under its tabs.** The page header, its
-  tabs, then the table, square and full-bleed against the sidebar: no card
-  around it and no `<x-strux::page-body>` gutter. Only a flash message gets
+  tabs, then the table in a `flush` body, square and edge to edge against
+  the nav panel, under the bar: no card around it and no gutter. Only a flash message gets
   the page body's gutter, above the table, and only while there is one.
 - **Drawers for records, modals for decisions.** Opening a record from a list
   uses the `describe-sidebar` overlay (from a Filament table,

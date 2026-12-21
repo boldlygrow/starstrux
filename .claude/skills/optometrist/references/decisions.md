@@ -22,15 +22,18 @@ Write entries in a Starstrux checkout, never in a product's `vendor/` copy
 
 Each is in Starstrux now; the entries below say where it was chosen.
 
-- **One surface, not two: the page's body draws no panel, its cards sit on
-  the shell; a list's table is one panel** (SiloStack, 2026-12-20).
-  `page-body`; design-language, Opinions.
+- **One surface, not two, each with its edge: the page's body draws no
+  panel, its cards sit on the shell, a Filament table is a card of its
+  own; a list's flush body is one white surface edge to edge** (SiloStack,
+  2026-12-20, revised for 0.5.1). `page-body`, `filament.css`;
+  design-language, Opinions.
 - **The shell's lines start at the window's top: the title row, nav panel
   header and rail meet at 60px, the bars at 104px** (SiloStack,
   2026-12-20). `page-header`, `app-sidebar.panel`, `app-sidebar.rail`.
-- **Short content sits in the middle of the window; a light page is a
-  42rem column** (SiloStack, 2026-12-20). `page-body`, `narrow`;
-  design-language, blade-page-composition.
+- **Every page starts at the top; a light page is a 42rem column, centred
+  across** (SiloStack, 2026-12-20, revised for 0.5.1: no longer centred
+  top to bottom). `page-body`, `narrow`; design-language,
+  blade-page-composition.
 - **A form's columns follow the form's own width, not the window's** (a
   product's forms, 2026-12-20). `form-grid`, `form-grid.span`;
   design-language, Opinions.
@@ -109,6 +112,27 @@ skills (2026-12-19). SiloStack builds the tabs and the page-header Export
 menu with its own `<x-list-tabs>` and `<x-export-menu>`.
 
 ## Choices
+
+### 2026-12-20 · SiloStack · every page · top-aligned, flush edge to edge, tables with their edge
+- Asked: the person reviewed all 42 of SiloStack's pages on 0.5.0, then
+  the fixes mocked before and after: "All pages should be top aligned.
+  Some have extra margin or padding they shouldn't have. Some cards or
+  surfaces don't have borders like they should." On the mock: "Let's keep
+  the table in the card so we can do metric and filter cards separately.
+  Make sure that has a border."
+- Chose: no vertical centring on any page; content starts 16px under the
+  bar, and `narrow` keeps its 42rem column, centred across only. A flush
+  body is the white surface edge to edge, meeting the bar's line and the
+  nav panel's edge, not an inset panel 8px in. A Filament table on a
+  gutter page is a card (the card's border token, `--border-base`, 8px
+  corners, surface, shadow), toolbar inside; metric and filter cards stay
+  separate cards above it. Five SiloStack tables had sat on the grey with
+  only a bottom rule
+- Replaces: "light pages, where a little content sits" (its vertical
+  centring) and the flush panel 8px in from "every page, the body's
+  surface", both below
+- Applies to: every page in the shell, every product
+- Status: promoted → `page-body`, `filament.css` (0.5.1)
 
 ### 2026-12-20 · SiloStack · every page · the body's surface
 - Asked: the person said, "The content area currently has a double

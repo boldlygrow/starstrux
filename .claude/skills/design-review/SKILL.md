@@ -268,7 +268,9 @@ as an implementation detail.
 
 ## Reviewing a Filament table page
 
-- The table sits straight in the page (no card or padding wrapper).
+- The table sits straight in the page body, never wrapped for looks: edge
+  to edge in a `flush` body (a list), or a card of its own, with its edge,
+  on a page with a gutter.
 - A table-only page's table calls `->rootHeadingLevel(1)`, so the page has
   one `<h1>`. A table under a `page-header` keeps the default `<h2>`.
 - A list with saved views has them as tabs in its page header, with counts,

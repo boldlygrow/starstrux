@@ -20,7 +20,7 @@ Filament's "Sharp" spirit with our formatting:
 
 | Part | Decision |
 |---|---|
-| Frame | Square and full-bleed: no radius, ring, shadow or margin. The table touches the app sidebar's border and the page scrollbar. Controls inside keep our radius. |
+| Frame | On a page with a gutter, a card of its own: the card's edge, 8px corners, surface and shadow, its toolbar inside. In a `flush` page body or inside a card, square and edge to edge: no radius, ring, shadow or margin, against the nav panel and the page scrollbar. Controls inside keep our radius. |
 | Grid | Hairline row lines only (`table-line` token) : no vertical cell lines. `->verticalLines()` adds them back for one table. One line (not two) above the footer. |
 | Density | Compact only. 32px rows (13px text, 6px / 12px padding), 28px row icon buttons, 32px band controls. |
 | Bands | Header, toolbar, filters, active filters, selection, table, pagination: full-width bands split by one hairline. The header band is 60px, so its bottom line meets the app sidebar's header row; its buttons are the standard size. |

@@ -11,7 +11,7 @@ Every page sits in the same frame, `<x-strux::layouts.app>`:
 | Rail | 64px of icons: the app's sections, with the logomark on top and utility links at the foot | `<x-strux::app-sidebar.rail>` |
 | Nav panel | The current section's navigation, 260px wide: a header row, a strip of tabs, then the tab's contents | `<x-strux::app-sidebar.panel>` |
 | Header band | The page's header, on the shell: a 60px title row and a 44px bar | `<x-strux::page-header>` |
-| Page body | The page's content, its cards on the shell, scrolling on its own; a flush list is one panel | `<x-strux::page-body>` |
+| Page body | The page's content, from the top, its cards on the shell, scrolling on its own; a flush list is one white surface | `<x-strux::page-body>` |
 
 From `md` up, two lines run across the screen: the title row continues the
 nav panel header's line, and the page header's bar continues the line under
@@ -68,10 +68,11 @@ A page passes its header first, then one page body:
 
 `<x-strux::page-body>` owns the page's gutter (16px) and the 16px gap between
 sections, so pages never add their own padding or outer stack. It draws no
-surface: each card sits on the shell with its own edge. Content shorter than
-the window sits in the middle, top to bottom; a light page (one card, a short
-form) passes `narrow` for a 42rem column in the middle. A list puts its table
-in `<x-strux::page-body flush>`, one panel edge to edge.
+surface: each card sits on the shell with its own edge, and a Filament table
+is a card of its own. Every page starts at the top, 16px under the header; a
+light page (one card, a short form) passes `narrow` for a 42rem column, centred
+across. A list puts its table in `<x-strux::page-body flush>`, one white
+surface edge to edge, meeting the header's line and the nav panel's edge.
 
 ## The rail
 
