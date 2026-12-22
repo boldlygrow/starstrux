@@ -4,6 +4,22 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
+### Breaking
+
+- **The `data-hs-overlay` and `data-hs-accordion-always-open` aliases are gone**
+  - `data-hs-overlay="#id"` no longer opens or closes a dialog, and `data-hs-accordion-always-open` no longer keeps an accordion's items open together. Both were Preline's attributes, kept working (the trigger with a console warning) since 0.5.0.
+  - **Why:** they were there so products could move off Preline at their own pace; Starstrux no longer carries Preline's names.
+  - **How:** open a dialog with `data-strux-open="id"`, or the `strux-open-dialog` event (`$this->dispatch('strux-open-dialog', id: 'id')` from Livewire), and close it with `data-strux-close` inside it. Write `<x-strux::accordion always-open>`. Search your views for `data-hs-`: nothing in Starstrux reads it any more.
+
+### Changed
+
+- **The nav panel's Alpine members are prefixed**
+  - `struxNavTabs` and `struxNavSearch`, behind the nav panel's tabs and its Search tab, name every member after themselves: `navTabsSelect`, `navTabsMove`, `navTabsShortcut`, `navSearchQuery` and `navSearchNavigate` replace `select`, `move`, `shortcut`, `search` and `navigate`.
+  - **Why:** Alpine merges nested scopes, so a tooltip, menu or select inside a panel could answer a call meant for the tabs.
+  - **How:** nothing, if your pages use `<x-strux::app-sidebar.tabs>`, `.tab` and `.search-panel`. Markup of your own that binds the old names takes the new ones.
+
 ## [0.5.1] - 2026-12-21
 
 ### Changed
@@ -548,6 +564,7 @@ The first release of Starstrux. Components use the `x-strux::` namespace, such a
   - Rows added to a `form-repeater` were invisible, because Preline's copy of the template row kept its `hidden` class. They show now.
   - `dropdown`, `subnav.dropdown` and `mega-menu` no longer need the app to define `App\View\Support\ActiveLabel`.
 
-[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.5.1...main
+[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.6.0...main
+[0.6.0]: https://github.com/boldlygrow/starstrux/compare/0.5.1...0.6.0
 [0.5.1]: https://github.com/boldlygrow/starstrux/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/boldlygrow/starstrux/releases/tag/0.5.0
