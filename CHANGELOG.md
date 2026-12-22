@@ -4,6 +4,21 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-21
+
+### Changed
+
+- **Every page starts at the top**
+  - Content starts 16px under the page header however little there is: `<x-strux::page-body>` no longer centres short content top to bottom. `narrow` keeps its 42rem column, centred across only.
+  - **Why:** reviewed on every page of a product, short pages floating in the middle of the window read as misplaced.
+- **A flush page body runs edge to edge**
+  - `<x-strux::page-body flush>` is one white surface filling the content area, meeting the page header's line and the nav panel's edge, instead of a rounded panel 8px in from each.
+  - **Why:** a list's table belongs to the page; the margin around it read as extra padding.
+- **A Filament table on a page with a gutter is a card**
+  - It takes `<x-strux::card>`'s border, 8px corners, surface and shadow, with its search, filters and columns inside; metric and filter cards go above it as separate cards. In a `flush` body or inside an `<x-strux::card>` it stays square.
+  - **Why:** tables on settings pages, record tabs and lists with metric cards sat on the shell grey with only a bottom rule, so they had no edge.
+  - **How:** nothing to add. If a page wraps a table in a bordered element of its own to give it an edge, remove the wrapper, or the table shows two.
+
 ## [0.5.0] - 2026-12-20
 
 Starstrux's history starts again here, as one commit: earlier commits held code from Preline UI, which Starstrux no longer uses. Releases 0.1.0 to 0.3.0 below were tagged in that earlier history, which is no longer published; their notes stay as a record.
@@ -533,5 +548,6 @@ The first release of Starstrux. Components use the `x-strux::` namespace, such a
   - Rows added to a `form-repeater` were invisible, because Preline's copy of the template row kept its `hidden` class. They show now.
   - `dropdown`, `subnav.dropdown` and `mega-menu` no longer need the app to define `App\View\Support\ActiveLabel`.
 
-[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.5.0...main
+[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.5.1...main
+[0.5.1]: https://github.com/boldlygrow/starstrux/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/boldlygrow/starstrux/releases/tag/0.5.0
