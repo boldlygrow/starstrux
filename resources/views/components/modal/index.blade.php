@@ -19,9 +19,6 @@
         $this->dispatch('strux-close-dialog', id: 'change-plan'), or from
         Alpine $dispatch('strux-open-dialog', { id: 'change-plan' }).
         <form method="dialog"> inside it closes it too.
-        Deprecated: the older `data-hs-overlay="#{id}"` trigger still toggles it (the
-        old triggers and Cancel buttons keep working) and logs a warning
-        once; it goes in the next major release.
 
     Behaviour (struxDialog, <x-strux::overlay.script>)
         Opens with showModal(): the rest of the page is inert and doesn't

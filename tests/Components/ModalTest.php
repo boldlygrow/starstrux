@@ -83,11 +83,11 @@ describe('overlay.script', function () {
             ->toContain('dialog.showModal()')
             ->toContain("closest('[data-strux-open]')")
             ->toContain("closest('[data-strux-close]')")
-            ->toContain("closest('[data-hs-overlay]')")
             ->toContain("window.addEventListener('strux-open-dialog'")
             ->toContain("window.addEventListener('strux-close-dialog'")
             ->toContain("'strux-dialog-opened'")
             ->toContain("'strux-dialog-closed'")
+            ->not->toContain('data-hs-overlay')
             ->not->toContain('$hsOverlayCollection')
             ->not->toContain('.hs.overlay');
     });

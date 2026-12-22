@@ -86,7 +86,7 @@ Density:     height and padding from the size table; how it behaves at 20rem
              (container queries, not viewport breakpoints)
 Modes:       anything that differs in dark mode (hairlines, tint strengths)
 A11y:        element and role, name, keyboard path, ARIA state, screen-reader text
-Behaviour:   none / CSS / Preline (data-hs-*) / Alpine (Alpine.data: in
+Behaviour:   none / CSS / Alpine (Alpine.data: in
              Starstrux a nonce'd .script partial, in a product its
              resources/js/app.js) / Livewire contract
 Maturity:    Core or Preliminary, and where it goes in the catalog

@@ -320,7 +320,7 @@ describe('member-list docblock examples', function () {
 
             <x-strux::member-list title="Workspace Members" description="People who can open this workspace.">
                 <x-slot:actions>
-                    <x-strux::button text="Invite" size="sm" data-hs-overlay="#invite-members" />
+                    <x-strux::button text="Invite" size="sm" data-strux-open="invite-members" />
                 </x-slot:actions>
                 <x-strux::member-list.item name="Mei Tanaka" email="mei@northwind.example" avatar="/img/people/mei.jpg" role="Can edit" />
                 <x-strux::member-list.item name="Owen Clarke" email="owen@northwind.example" role="Can view" />
@@ -328,7 +328,7 @@ describe('member-list docblock examples', function () {
         BLADE);
 
         expect(substr_count($html, 'x-data="struxSelect"'))->toBe(2)
-            ->and($html)->toContain('data-hs-overlay="#invite-members"')->toContain('Can edit');
+            ->and($html)->toContain('data-strux-open="invite-members"')->toContain('Can edit');
     });
 
     it('renders the item, status and stat examples', function () {
@@ -383,7 +383,7 @@ describe('member-list docblock examples', function () {
             <x-strux::member-list.page description="People in this workspace and what they can change.">
                 <x-slot:actions>
                     <x-strux::button text="Export CSV" variant="secondary-outline" size="sm" prefixIcon="phosphor-download-simple" />
-                    <x-strux::button text="Invite" size="sm" data-hs-overlay="#invite-members" />
+                    <x-strux::button text="Invite" size="sm" data-strux-open="invite-members" />
                 </x-slot:actions>
 
                 <x-slot:stats>

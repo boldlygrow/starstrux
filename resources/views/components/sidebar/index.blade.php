@@ -41,8 +41,6 @@
         returning focus to the menu button. Docked (default, push-mini and
         mini from lg) it's an ordinary column: no backdrop, no trap, and a
         drawer left open while the window widens closes itself.
-        Deprecated: the older `data-hs-overlay="#{id}"` trigger still opens and
-        closes it.
 
     Notes
         Layout pairing: the sidebar is fixed, so the consuming <main> makes

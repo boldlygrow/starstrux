@@ -33,7 +33,7 @@ test.describe('modal (struxDialog)', () => {
         expectNoErrors(errors);
     });
 
-    test('opens by event and by the deprecated data-hs-overlay; closes by its buttons, the backdrop and an event', async ({ page }) => {
+    test('opens by its trigger and by event; closes by its buttons, the backdrop and an event', async ({ page }) => {
         const errors = await openFixture(page, 'overlay');
         const dialog = page.locator('#confirm-delete');
 
@@ -44,12 +44,12 @@ test.describe('modal (struxDialog)', () => {
         await expect(dialog).toBeHidden();
         expect(await focused(page)).toBe('event-open');
 
-        // Preline's trigger still toggles it, and a click on the dimmed page closes it
-        await page.locator('#legacy-open').click();
+        // A click on the dimmed page closes it, and focus goes back to its trigger
+        await page.locator('#open-modal').click();
         await expect(dialog).toBeVisible();
         await page.mouse.click(8, 780);
         await expect(dialog).toBeHidden();
-        expect(await focused(page)).toBe('legacy-open');
+        expect(await focused(page)).toBe('open-modal');
 
         // What Livewire's $this->dispatch('strux-open-dialog', id: …) sends
         await page.evaluate(() => window.dispatchEvent(new CustomEvent('strux-open-dialog', { detail: { id: 'confirm-delete' } })));

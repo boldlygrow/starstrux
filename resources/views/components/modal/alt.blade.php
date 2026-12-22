@@ -2,7 +2,7 @@
     <x-strux::modal.alt> — Older: the modal from before the 2026-11 design. Use <x-strux::modal>.
 
     An older modal: a white panel with an optional header (title and a close button), a scrolling body and a
-    right-aligned footer. A button with data-hs-overlay="#{id}" opens it.
+    right-aligned footer. A button with data-strux-open="{id}" opens it.
 
     Props
         id     string — the overlay's id, which the opening button and the close button target   required

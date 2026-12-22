@@ -38,10 +38,6 @@
                                  dialog on top. From Livewire:
                                  $this->dispatch('strux-close-dialog', id: 'x');
                                  from Alpine: $dispatch('strux-open-dialog', { id: 'x' })
-        data-hs-overlay="#id"    deprecated, the older trigger: toggles the
-                                 dialog, so the old triggers and close
-                                 buttons keep working. Use the attributes
-                                 above; it goes in the next major release.
 
     struxCollapsible: a heading button that shows and hides a region
         (<x-strux::sidebar.group collapsible>, <x-strux::profile-pane.section>).
@@ -121,7 +117,6 @@
             }
         };
 
-        const toggleDialog = (dialog, opener) => (dialog && dialog.open ? closeDialog(dialog) : openDialog(dialog, opener));
 
         // The dialog on top: the last open one in document order is close enough for a page's few
         const topDialog = () => {
@@ -256,7 +251,6 @@
 
         if (! window.__struxDialogTriggers) {
             window.__struxDialogTriggers = true;
-            let warned = false;
 
             // Triggers anywhere on the page, so a button the server renders needs no Alpine of its own
             document.addEventListener('click', (event) => {
@@ -283,17 +277,6 @@
                         closeDialog(dialog);
                     }
                     return;
-                }
-                // Deprecated: the older data-hs-overlay="#id", which toggled the overlay
-                const legacy = event.target.closest('[data-hs-overlay]');
-                const dialog = legacy ? dialogById(legacy.getAttribute('data-hs-overlay')) : null;
-                if (dialog) {
-                    if (! warned) {
-                        warned = true;
-                        console.warn('Starstrux: data-hs-overlay is deprecated. Open a dialog with data-strux-open="id" and close it with data-strux-close.');
-                    }
-                    event.preventDefault();
-                    toggleDialog(dialog, legacy);
                 }
             });
         }
