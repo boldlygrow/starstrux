@@ -23,16 +23,16 @@ test.describe('tooltip', () => {
         // Keyboard focus opens it, Escape closes it and focus stays, Tab on closes it for good
         await page.locator('#rail-tenants').focus();
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toBe('export');
+        await expect.poll(() => focused(page)).toBe('export');
         await expect(exportTip).toBeVisible();
         await expect(page.locator('#export')).toHaveAccessibleDescription('Download a CSV of the current view');
         await page.keyboard.press('Escape');
         await expect(exportTip).toBeHidden();
-        expect(await focused(page)).toBe('export');
+        await expect.poll(() => focused(page)).toBe('export');
 
         // An icon-only button is named by its tooltip's words and not described twice; one tooltip at a time
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toBe('invite');
+        await expect.poll(() => focused(page)).toBe('invite');
         await expect(page.locator('#invite')).toHaveAccessibleName('Invite People');
         await expect(page.locator('#invite')).not.toHaveAttribute('aria-describedby');
         await expect(bubbleOf(page, 'invite')).toBeVisible();
@@ -40,7 +40,7 @@ test.describe('tooltip', () => {
 
         // A disabled button with a reason stays in the tab order, says why, and doesn't submit its form
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toBe('save');
+        await expect.poll(() => focused(page)).toBe('save');
         await expect(page.locator('#save')).toHaveAttribute('aria-disabled', 'true');
         await expect(page.locator('#save')).toHaveAccessibleDescription('Fill in all required fields');
         await expect(bubbleOf(page, 'save')).toBeVisible();

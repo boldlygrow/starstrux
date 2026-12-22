@@ -12,7 +12,7 @@ test.describe('app-sidebar.tabs', () => {
         await tab('navigate').focus();
         await page.keyboard.press('ArrowRight');
         await expect(tab('search')).toHaveAttribute('aria-selected', 'true');
-        expect(await focused(page)).toBe('tools-tab-search');
+        await expect.poll(() => focused(page)).toBe('tools-tab-search');
         await expect(page.locator('#tools-panel-search')).toBeVisible();
         await expect(page.locator('#tools-panel-navigate')).toBeHidden();
 
