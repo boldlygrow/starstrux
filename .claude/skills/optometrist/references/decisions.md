@@ -22,6 +22,13 @@ Write entries in a Starstrux checkout, never in a product's `vendor/` copy
 
 Each is in Starstrux now; the entries below say where it was chosen.
 
+- **Render every page, before and after, for any Starstrux upgrade or change
+  to a shared component or the shell, and gate it with the surface scan**
+  (a product, 2026-12-21). optometrist, "Whole-app render"; design-review,
+  "The surface scan".
+- **A mock draws its frames from the real component's tokens; a brief to a
+  builder quotes the person's words and names its scope** (a product,
+  2026-12-21). optometrist, psychologist, component-design.
 - **One surface, not two, each with its edge: the page's body draws no
   panel, its cards sit on the shell, a Filament table is a card of its
   own; a list's flush body is one white surface edge to edge** (SiloStack,
@@ -112,6 +119,39 @@ skills (2026-12-19). SiloStack builds the tabs and the page-header Export
 menu with its own `<x-list-tabs>` and `<x-export-menu>`.
 
 ## Choices
+
+### 2026-12-21 · a product · every page · the whole-app render and the surface scan
+- Asked: after a Starstrux upgrade, the person reviewed all 42 of the
+  product's pages rendered, then the fixes mocked before and after. In
+  their words: "All pages should be top aligned. Some have extra margin or
+  padding they shouldn't have. Some cards or surfaces don't have borders
+  like they should." Then: "Update the skills" with what the render taught
+- Chose: render every page in both modes before and after any Starstrux
+  upgrade, or any change to a shared component or the shell, and show the
+  person before it merges; run the surface scan over the same page list to
+  gate it
+- Lesson: a sheet of every page shows what one page hides, and a script
+  catches the 1px edge an eye misses on a sheet of nine. A first scan that
+  counted a bottom rule or a transparent outline as an edge missed five
+  tables with none
+- Status: promoted → optometrist "Whole-app render" (`render-app.sh`,
+  `grid-sheet.py`), design-review "The surface scan" (`surface-scan.mjs`)
+
+### 2026-12-21 · a product · mocks and briefs · drawn from tokens, quoted in full
+- Asked: on the mocked fix, the person said "Let's keep the table in the
+  card so we can do metric and filter cards separately. Make sure that has
+  a border." The mock had copied a stat card's shadow onto the table, and
+  the table's border vanished. Earlier, "Any page with only a small amount
+  of content should be centered both vertically and horizontally and not
+  top left corner aligned" reached the builder as "every short page
+  centres vertically", and the next review asked for every page top
+  aligned
+- Chose: a mock draws its frames from the real component's tokens, and its
+  edges are zoom-checked in both modes before the person sees it; a brief
+  to a builder quotes the person's words and names its scope, and the
+  result is checked against those words
+- Status: promoted → optometrist (steps 3 and 6), psychologist (step 6),
+  component-design (step 2)
 
 ### 2026-12-20 · SiloStack · every page · top-aligned, flush edge to edge, tables with their edge
 - Asked: the person reviewed all 42 of SiloStack's pages on 0.5.0, then

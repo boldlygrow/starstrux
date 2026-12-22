@@ -92,6 +92,11 @@ Behaviour:   none / CSS / Alpine (Alpine.data: in
 Maturity:    Core or Preliminary, and where it goes in the catalog
 ```
 
+When the spec goes to a builder (another session or an agent), quote the
+person's exact words beside it and name the scope: which components, which
+pages. Check what comes back against those words, not against a summary of
+them, before showing it.
+
 ## Step 3: Use the shared vocabulary
 
 Props mean the same thing everywhere. Before you name one, check that nothing

@@ -44,9 +44,9 @@ What to capture
   --engine <name>       chromium (default) or firefox
   -h, --help            this text
 
-Example: SiloStack serves on port 8800, and its development sign-in at /login lists the
+Example: a product serves on port 8080, and its development sign-in at /login lists the
 seeded people by name:
-  export CAPTURE_BASE=http://127.0.0.1:8800 CAPTURE_AS="Avery Chen"
+  export CAPTURE_BASE=http://127.0.0.1:8080 CAPTURE_AS="Jordan Reyes"
   node capture.mjs --path /admin --full --out "$SHOTS/admin.png"
 
 It warns when the page is wider than the window (it scrolls sideways). It needs Playwright

@@ -75,6 +75,10 @@ app (`composer dev`), a dev route, the product's local design-system page, or
 the design-system sheet. For a component, put it next to its closest sibling
 and compare.
 
+For a change to a shared component or the shell, or a Starstrux upgrade in a
+product, look at every page, not one: the optometrist's whole-app render,
+before and after, and the surface scan below over the same page list.
+
 ### 3. Run axe
 
 WCAG 2.1 A and AA rules (not only colour contrast), in both modes. Zero
@@ -240,6 +244,41 @@ Severity:
 Keep it short. Don't list ten instances of the same issue: give one with the
 count and the pattern. If everything checks out, say so in one line and list
 what you verified.
+
+## The surface scan
+
+A script for what a sheet of screenshots hides: it loads every page in the
+page list (the optometrist's whole-app render uses the same `name|path|person`
+file) in light and dark at 1440px, and checks the shell.
+
+```bash
+node <this skill's folder>/scripts/surface-scan.mjs --pages pages.txt > "$SHOTS/scan.json"
+```
+
+It signs in like the optometrist's `capture.mjs` (`CAPTURE_BASE`,
+`CAPTURE_LOGIN`, `CAPTURE_AS`), prints JSON on stdout and a summary on
+stderr, one line per failure naming the page, the mode, the element and why,
+and exits 1 on any failure (2 for a usage or sign-in problem), so it can gate
+a pull request.
+
+| Check | Passes when |
+|---|---|
+| `edges` | Every surface sitting on the shell (an opaque background with no opaque ancestor inside the page body) has an edge on all four sides: a visible border on each, or a ring (a box shadow with spread and no blur). A bottom rule alone isn't an edge, and neither is a transparent outline: an early scan that counted both missed five tables with no edge |
+| `flush` | A `flush` page body has no margin, radius or ring, and meets the header's line and the nav panel's edge |
+| `top` | Content starts 16px under the header (a flush body: at its top), never centred top to bottom |
+| `lines` | The title row and the nav panel's header end at 60px; the page header's bar and the nav panel's bar at 104px, to the pixel: within 1px, a record's ID row once ended at 103 and passed |
+| `double` | No edge drawn on top of another on the same box, and no table frame with an edge inside a wrapper or card that has one |
+
+Lines, the 16px start and the flush body's edges are exact. The summary names
+every check with how many page loads it measured ("nav bar 0/84" means no
+page had one to check), and a note names a page header or nav panel that
+lacks the hook a check needs, so a pass can't hide a check that measured
+nothing.
+
+It reads the shell through Starstrux's hooks (`data-slot="page-header"`,
+`page-header-title`, `page-header-bar`, `page-body`, `sidebar-header`,
+`sidebar-bar`), so it works on any product on the app layout. A failure is a
+Blocker in the report unless the person has chosen otherwise for that page.
 
 ## Putting a design question to the person
 

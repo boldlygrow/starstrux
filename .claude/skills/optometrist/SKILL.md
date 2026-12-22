@@ -96,7 +96,9 @@ question and render the rest.
 Work in a worktree of the product's own, never in one the merge queue or
 another agent uses. `references/setup.md` covers what a product needs
 (Playwright, Pillow, a one-click local sign-in), the env file, the database,
-the server, and the variables the capture script reads. Then check:
+the server, and the variables the capture script reads. A product that uses
+the whole-app render keeps its page list beside its other design notes (see
+"Whole-app render"). Then check:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' "$CAPTURE_BASE/up"   # 200
@@ -150,6 +152,15 @@ one step looser. Use four when there's a genuinely different idea, such as a
 layout from a reference. Values come from Tailwind's spacing scale and the
 grid, never arbitrary values such as `p-[13px]`.
 
+**A mock is drawn from the real component's tokens.** When a variant is
+mocked (CSS injected into the rendered page rather than built in the view),
+draw its frames from the component it stands for: a card's edge is
+`--border-base` with the card's radius and shadow, never a copy of a
+sibling's computed style. A mock that copied a stat card's shadow onto a
+table lost the table's border, and the person caught it. Before the sheet
+goes to the person, zoom-crop the edges and corners at 2–4× and check they're
+visible in both modes.
+
 **References are welcome as a variant.** For a layout question, look at how
 Stripe's dashboard and docs, Framer's site, Linear, Vercel, shadcnblocks or
 Preline handle the same kind of page. Capture a public page with
@@ -194,7 +205,13 @@ Recommend from the design language, from what this page is for, and from
 
 ### 6. Apply and record
 
-1. Apply the winner to the view, and build.
+1. Apply the winner to the view, and build. When someone else builds it
+   (another session or an agent), the brief quotes the person's exact words
+   and names the scope: which pages, which components. Before showing the
+   result, check it against those words. "Any page with only a small amount
+   of content should be centered" reached a builder as "every short page
+   centres vertically", which also centred pages that weren't light, and the
+   person had to correct it.
 2. Capture the result once in light and once with `--dark`, to confirm it.
 3. Add an entry to `references/decisions.md` (see "The ledger"), with the
    person's reason in their own words if they gave one.
@@ -211,6 +228,41 @@ step 2.
 3. Commit the page's changes with the [[pr]] skill. The ledger entries go to
    Starstrux in a pull request of their own (see "The ledger"); link each
    pull request from the other.
+
+## Whole-app render
+
+One page at a time misses what changes everywhere at once. Render every page
+of the product, in both modes, and look at them together:
+
+- after every Starstrux upgrade;
+- on any change to a shared component or the shell, before and after, shown
+  to the person before it merges.
+
+One render of a product's 42 pages caught three problems a page-by-page exam
+had missed: short pages centred top to bottom, an inset margin around list
+tables, and tables with no edge.
+
+1. **A page list** in the product (it names the product's routes and seeded
+   people, so it never goes into Starstrux), one page per line as
+   `name|path|person`. `person` is who to sign in as for that page; empty
+   means `$CAPTURE_AS`. Lines starting with `#` are comments. List every page
+   kind once: each list, a record and each of its tabs, each form, settings,
+   the empty states that matter.
+2. **Render it** before the change and after, into separate folders:
+   ```bash
+   bash <this skill's folder>/scripts/render-app.sh pages.txt "$SHOTS/before"
+   bash <this skill's folder>/scripts/render-app.sh pages.txt "$SHOTS/after"
+   ```
+   It captures each page in light and dark through `capture.mjs` (the same
+   `CAPTURE_*` variables; `RENDER_MODES`, `RENDER_FULL` and `RENDER_PER_SHEET`
+   change what it takes) and tiles the shots into numbered sheets of nine with
+   `scripts/grid-sheet.py`, so page 17 is page 17 on every sheet. It exits 1 if
+   a page failed to capture. One browser at a time: a few seconds a page.
+3. **Scan it**: run design-review's surface scan over the same page list (see
+   that skill, "The surface scan"). It checks what the eye can miss on a sheet
+   of nine: edges, the flush body, the 16px start, the 60px and 104px lines.
+4. **Show the person** the before and after sheets, light and dark, with the
+   scan's summary, before the change merges.
 
 ## Getting better over time
 
