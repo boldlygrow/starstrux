@@ -25,12 +25,12 @@ test.describe('popover', () => {
         await trigger.focus();
         await page.keyboard.press('Enter');
         await expect(panel).toBeVisible();
-        expect(await focused(page)).toBe('sync-trigger');
+        await expect.poll(() => focused(page)).toBe('sync-trigger');
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toBe('sync-docs');
+        await expect.poll(() => focused(page)).toBe('sync-docs');
         await page.keyboard.press('Escape');
         await expect(panel).toBeHidden();
-        expect(await focused(page)).toBe('sync-trigger');
+        await expect.poll(() => focused(page)).toBe('sync-trigger');
         await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
         // An icon trigger is wrapped in a button named by `label`

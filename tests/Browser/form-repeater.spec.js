@@ -11,7 +11,7 @@ test.describe('struxRepeater', () => {
         await add.focus();
         await page.keyboard.press('Enter');
         await expect(rows).toHaveCount(2);
-        expect(await focused(page)).toBe('option-1');
+        await expect.poll(() => focused(page)).toBe('option-1');
         await expect(page.locator('#option-1')).toHaveAttribute('name', 'options[1]');
         await expect(page.getByLabel('Option', { exact: true }).nth(1)).toHaveId('option-1');
 
@@ -23,7 +23,7 @@ test.describe('struxRepeater', () => {
         // Delete the middle row: focus goes to the next row's field, and the add button comes back
         await rows.nth(1).getByRole('button', { name: 'Delete Option' }).click();
         await expect(rows).toHaveCount(2);
-        expect(await focused(page)).toBe('option-2');
+        await expect.poll(() => focused(page)).toBe('option-2');
         await expect(add).toBeEnabled();
 
         // A new copy takes a number no row uses

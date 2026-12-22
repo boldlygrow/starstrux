@@ -29,9 +29,9 @@ test.describe('struxTabs', () => {
         await expect(panel('profile')).toBeHidden();
 
         await page.keyboard.press('Home');
-        expect(await focused(page)).toBe('account-tab-profile');
+        await expect.poll(() => focused(page)).toBe('account-tab-profile');
         await page.keyboard.press('ArrowRight');
-        expect(await focused(page)).toBe('account-tab-security');
+        await expect.poll(() => focused(page)).toBe('account-tab-security');
         await expect(tab('security')).toHaveAttribute('aria-selected', 'true');
         await expect(tab('security')).toHaveAttribute('tabindex', '0');
         await expect(panel('security')).toBeVisible();
@@ -42,7 +42,7 @@ test.describe('struxTabs', () => {
         await page.keyboard.press('ArrowLeft');
         await expect(tab('api')).toHaveAttribute('aria-selected', 'true');
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toBe('account-panel-api');
+        await expect.poll(() => focused(page)).toBe('account-panel-api');
 
         await morphToServerHtml(page);
         await expect(tab('api')).toHaveAttribute('aria-selected', 'true');

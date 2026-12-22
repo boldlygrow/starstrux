@@ -32,7 +32,7 @@ test.describe('select', () => {
         await expect(list(page)).toBeHidden();
         await expect(native(page)).toHaveValue('umbrella');
         await expect(trigger(page)).toHaveText('Umbrella');
-        expect(await focused(page)).toBe('select-client');
+        await expect.poll(() => focused(page)).toBe('select-client');
         expect(await page.evaluate(() => window.__events)).toEqual(['input:umbrella', 'change:umbrella']);
 
         // Outside click closes, leaving focus where the click put it
@@ -73,7 +73,7 @@ test.describe('select', () => {
         await page.keyboard.press('Escape');
         await expect(list(page)).toBeHidden();
         await expect(native(page)).toHaveValue('globex');
-        expect(await focused(page)).toBe('select-client');
+        await expect.poll(() => focused(page)).toBe('select-client');
 
         // Typeahead opens on the first match; Enter chooses and closes
         await page.keyboard.press('h');
@@ -95,7 +95,7 @@ test.describe('select', () => {
         await page.keyboard.press('Tab');
         await expect(list(page)).toBeHidden();
         await expect(native(page)).toHaveValue('acme');
-        expect(await focused(page)).not.toBe('select-client');
+        await expect.poll(() => focused(page)).not.toBe('select-client');
         expectNoErrors(errors);
     });
 
@@ -139,7 +139,7 @@ test.describe('select', () => {
         const rows = page.locator('#select-country-listbox [role="option"]:visible');
 
         await country.click();
-        expect(await focused(page)).toBe('select-country-search');
+        await expect.poll(() => focused(page)).toBe('select-country-search');
         await expect(rows).toHaveCount(4);
         await page.keyboard.type('fra');
         await expect(rows).toHaveText(['France']);
@@ -153,7 +153,7 @@ test.describe('select', () => {
         await expect(rows).toHaveCount(4);
         await page.keyboard.press('Escape');
         await expect(page.locator('#select-country-popup')).toBeHidden();
-        expect(await focused(page)).toBe('select-country');
+        await expect.poll(() => focused(page)).toBe('select-country');
 
         await page.keyboard.press('Enter');
         await page.keyboard.type('germ');
@@ -182,7 +182,7 @@ test.describe('select', () => {
         await page.keyboard.press('Enter');
         await expect(page.locator('select[name="roles[dana]"]')).toHaveValue('Can edit');
         await expect(role).toHaveText('Can edit');
-        expect(await focused(page)).toBe('role-select-roles-dana-toggle');
+        await expect.poll(() => focused(page)).toBe('role-select-roles-dana-toggle');
         expectNoErrors(errors);
     });
 

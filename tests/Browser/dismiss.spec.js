@@ -10,18 +10,18 @@ test.describe('struxDismiss', () => {
         await alert.getByRole('button', { name: 'Dismiss' }).focus();
         await page.keyboard.press('Enter');
         await expect(alert).toBeHidden();
-        expect(await focused(page)).toBe('after-alert');
+        await expect.poll(() => focused(page)).toBe('after-alert');
 
         const badge = page.getByRole('button', { name: 'Dismiss Pending Review' });
         await badge.focus();
         await page.keyboard.press('Space');
         await expect(badge).toBeHidden();
-        expect(await focused(page)).toBe('after-badge');
+        await expect.poll(() => focused(page)).toBe('after-badge');
 
         // The last one on the page: focus goes back to the control before it
         await page.locator('[role="alert"]', { hasText: 'running late' }).getByRole('button', { name: 'Dismiss' }).click();
         await expect(page.getByText('The sync is running late.')).toBeHidden();
-        expect(await focused(page)).toBe('after-badge');
+        await expect.poll(() => focused(page)).toBe('after-badge');
         expectNoErrors(errors);
     });
 });

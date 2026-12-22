@@ -16,35 +16,35 @@ test.describe('dropdown', () => {
         await page.keyboard.press('Enter');
         await expect(menu).toBeVisible();
         await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-        expect(await focused(page)).toBe('item-archive');
+        await expect.poll(() => focused(page)).toBe('item-archive');
         await page.keyboard.press('ArrowDown');
-        expect(await focused(page)).toBe('item-copy');
+        await expect.poll(() => focused(page)).toBe('item-copy');
         await page.keyboard.press('End');
-        expect(await focused(page)).toBe('item-delete');
+        await expect.poll(() => focused(page)).toBe('item-delete');
         await page.keyboard.press('ArrowDown');
-        expect(await focused(page)).toBe('item-archive');
+        await expect.poll(() => focused(page)).toBe('item-archive');
         await page.keyboard.press('Home');
-        expect(await focused(page)).toBe('item-archive');
+        await expect.poll(() => focused(page)).toBe('item-archive');
         await page.keyboard.press('d');
-        expect(await focused(page)).toBe('item-delete');
+        await expect.poll(() => focused(page)).toBe('item-delete');
 
         // Escape closes it and returns focus to the trigger
         await page.keyboard.press('Escape');
         await expect(menu).toBeHidden();
         await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-        expect(await focused(page)).toBe('actions');
+        await expect.poll(() => focused(page)).toBe('actions');
 
         // ArrowUp opens on the last item; Tab closes it and moves on
         await page.keyboard.press('ArrowUp');
-        expect(await focused(page)).toBe('item-delete');
+        await expect.poll(() => focused(page)).toBe('item-delete');
         await page.keyboard.press('Tab');
         await expect(menu).toBeHidden();
-        expect(await focused(page)).toBe('after');
+        await expect.poll(() => focused(page)).toBe('after');
 
         // Space opens it too
         await trigger.focus();
         await page.keyboard.press(' ');
-        expect(await focused(page)).toBe('item-archive');
+        await expect.poll(() => focused(page)).toBe('item-archive');
         await page.keyboard.press('Escape');
         expectNoErrors(errors);
     });
@@ -87,7 +87,7 @@ test.describe('dropdown', () => {
 
         await expectAccessible(page);
         await page.keyboard.press('Escape');
-        expect(await focused(page)).toBe('page-actions-okta-connection-actions');
+        await expect.poll(() => focused(page)).toBe('page-actions-okta-connection-actions');
         expectNoErrors(errors);
     });
 });

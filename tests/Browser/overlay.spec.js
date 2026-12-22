@@ -15,20 +15,20 @@ test.describe('modal (struxDialog)', () => {
         await page.locator('#open-modal').click();
         await expect(dialog).toBeVisible();
         await expect(dialog).toHaveJSProperty('open', true);
-        expect(await focused(page)).toBe('modal-x');
+        await expect.poll(() => focused(page)).toBe('modal-x');
         expect(await canFocus(page, 'before')).toBe(false);
         await page.locator('#modal-x').focus();
 
         await page.keyboard.press('Shift+Tab');
-        expect(await focused(page)).toBe('modal-confirm');
+        await expect.poll(() => focused(page)).toBe('modal-confirm');
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toBe('modal-x');
+        await expect.poll(() => focused(page)).toBe('modal-x');
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toBe('modal-name');
+        await expect.poll(() => focused(page)).toBe('modal-name');
 
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();
-        expect(await focused(page)).toBe('open-modal');
+        await expect.poll(() => focused(page)).toBe('open-modal');
         expect(await canFocus(page, 'before')).toBe(true);
         expectNoErrors(errors);
     });
@@ -42,14 +42,14 @@ test.describe('modal (struxDialog)', () => {
         await expect(dialog).toBeVisible();
         await page.locator('#modal-cancel').click();
         await expect(dialog).toBeHidden();
-        expect(await focused(page)).toBe('event-open');
+        await expect.poll(() => focused(page)).toBe('event-open');
 
         // A click on the dimmed page closes it, and focus goes back to its trigger
         await page.locator('#open-modal').click();
         await expect(dialog).toBeVisible();
         await page.mouse.click(8, 780);
         await expect(dialog).toBeHidden();
-        expect(await focused(page)).toBe('open-modal');
+        await expect.poll(() => focused(page)).toBe('open-modal');
 
         // What Livewire's $this->dispatch('strux-open-dialog', id: …) sends
         await page.evaluate(() => window.dispatchEvent(new CustomEvent('strux-open-dialog', { detail: { id: 'confirm-delete' } })));
@@ -82,10 +82,10 @@ test.describe('sidebar drawer (struxDialog) and its collapsible group', () => {
 
         // Down the drawer and round again
         await page.keyboard.press('Tab');
-        expect(await focused(page)).toBe('sidebar-group-workspace-toggle');
+        await expect.poll(() => focused(page)).toBe('sidebar-group-workspace-toggle');
         await page.keyboard.press('Shift+Tab');
         await page.keyboard.press('Shift+Tab');
-        expect(await focused(page)).toBe('nav-billing');
+        await expect.poll(() => focused(page)).toBe('nav-billing');
         await page.keyboard.press('Tab');
         await expect(page.locator('#mobile-nav button[aria-label="Close Menu"]')).toBeFocused();
 
@@ -100,7 +100,7 @@ test.describe('sidebar drawer (struxDialog) and its collapsible group', () => {
 
         await page.keyboard.press('Escape');
         await expect(drawer).toBeHidden();
-        expect(await focused(page)).toBe('open-drawer');
+        await expect.poll(() => focused(page)).toBe('open-drawer');
 
         // Left open as the window reaches md, it closes itself
         await page.locator('#open-drawer').click();

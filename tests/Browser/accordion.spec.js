@@ -16,7 +16,7 @@ test.describe('struxAccordion and struxDisclosure', () => {
 
         await toggle(first).focus();
         await page.keyboard.press('ArrowDown');
-        expect(await focused(page)).toBe(`accordion-item-${second}-toggle`);
+        await expect.poll(() => focused(page)).toBe(`accordion-item-${second}-toggle`);
         await page.keyboard.press('Enter');
         await expect(toggle(second)).toHaveAttribute('aria-expanded', 'true');
         await expect(content(second)).toBeVisible();
@@ -24,11 +24,11 @@ test.describe('struxAccordion and struxDisclosure', () => {
         await expect(content(first)).toBeHidden();
 
         await page.keyboard.press('End');
-        expect(await focused(page)).toBe(`accordion-item-${third}-toggle`);
+        await expect.poll(() => focused(page)).toBe(`accordion-item-${third}-toggle`);
         await page.keyboard.press('Home');
-        expect(await focused(page)).toBe(`accordion-item-${first}-toggle`);
+        await expect.poll(() => focused(page)).toBe(`accordion-item-${first}-toggle`);
         await page.keyboard.press('ArrowUp');
-        expect(await focused(page)).toBe(`accordion-item-${third}-toggle`);
+        await expect.poll(() => focused(page)).toBe(`accordion-item-${third}-toggle`);
         await page.keyboard.press('Space');
         await expect(content(third)).toBeVisible();
         await expect(content(second)).toBeHidden();
