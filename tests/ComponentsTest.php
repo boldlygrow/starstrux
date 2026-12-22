@@ -274,23 +274,26 @@ describe('badge tones', function () {
 });
 
 describe('page-body', function () {
-    it('is one panel when flush, with no gutter, for a table edge to edge', function () {
+    it('is one white surface edge to edge when flush, with no gutter, margin, corners or ring', function () {
         $html = $this->render('<x-strux::page-body flush><table></table></x-strux::page-body>');
 
-        expect(trim($html))->toStartWith('<div data-slot="page-body" class="flex flex-col shell-page:min-h-0 shell-page:flex-1 shell-page:overflow-y-auto shell-page:m-2 shell-page:rounded-xl shell-page:bg-base shell-page:ring-1 shell-page:ring-border"')
+        expect(trim($html))->toStartWith('<div data-slot="page-body" data-flush class="flex flex-col shell-page:min-h-0 shell-page:flex-1 shell-page:overflow-y-auto shell-page:bg-base"')
             ->not->toContain('gap-4 p-4')
-            ->not->toContain('justify-center-safe');
+            ->not->toContain('m-2')
+            ->not->toContain('rounded')
+            ->not->toContain('ring-');
     });
 
-    it('draws no surface of its own, so its cards sit on the shell, and centres short content top to bottom', function () {
+    it('draws no surface of its own, so its cards sit on the shell, and starts at the top', function () {
         $html = $this->render('<x-strux::page-body><x-strux::card>One</x-strux::card></x-strux::page-body>');
 
-        expect(trim($html))->toStartWith('<div data-slot="page-body" class="flex flex-col gap-4 p-4 shell-page:min-h-0 shell-page:flex-1 shell-page:overflow-y-auto shell-page:justify-center-safe"')
+        expect(trim($html))->toStartWith('<div data-slot="page-body" class="flex flex-col gap-4 p-4 shell-page:min-h-0 shell-page:flex-1 shell-page:overflow-y-auto"')
+            ->not->toContain('justify-center')
             ->not->toMatch('/data-slot="page-body"[^>]*\b(?:shell-page:)?bg-base\b/')
             ->not->toMatch('/data-slot="page-body"[^>]*\bring-1\b/');
     });
 
-    it('centres a light page in a 42rem column, its layout grids one column', function () {
+    it('puts a light page in a 42rem column, centred across, its layout grids one column', function () {
         $html = $this->render('<x-strux::page-body narrow><div class="grid lg:grid-cols-3">x</div></x-strux::page-body>');
 
         expect(trim($html))->toMatch('/^<div data-slot="page-body" data-narrow class="[^"]*\bitems-center \*:w-full \*:max-w-2xl \[&amp;&gt;\.grid\]:grid-cols-1"/')
@@ -974,7 +977,7 @@ describe('the shell', function () {
 
         // No inset of the layout's own: the page's header, then its page-body, which is the inset from md up
         expect($html)->toMatch('/<main\s+id="main"\s+tabindex="-1"\s+data-shell="page"\s+class="[^"]*\bmax-md:m-2\b[^"]*\bmd:overflow-hidden\b[^"]*"\s*>\s*<div wire:id="abc"><header data-slot="page-header" class="shrink-0 text-foreground">/')
-            ->toMatch('/<div data-slot="page-body" class="[^"]*\bshell-page:min-h-0 shell-page:flex-1 shell-page:overflow-y-auto shell-page:justify-center-safe\b[^"]*">\s*<p id="the-page">/')
+            ->toMatch('/<div data-slot="page-body" class="[^"]*\bshell-page:min-h-0 shell-page:flex-1 shell-page:overflow-y-auto"\s*>\s*<p id="the-page">/')
             ->not->toContain('data-shell-header')
             ->toMatch('/<aside aria-label="Primary" class="flex w-16 shrink-0 flex-col border-e border-base">/')
             ->toMatch('/<aside aria-label="Secondary" class="w-65 shrink-0 overflow-y-auto border-e border-base">/')

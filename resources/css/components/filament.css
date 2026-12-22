@@ -76,12 +76,31 @@
     --strux-ta-filled: color-mix(in oklab, var(--color-primary) 12%, transparent);
 }
 
-/* ----- Frame: square, full-bleed, one surface --------------------------- */
+/* ----- Frame: a card, or square in a card or a flush body ---------------
+   On a page with a gutter (a list with metric cards above it, a settings
+   page, a record tab) the table and its toolbar are one card, with
+   <x-strux::card>'s edge (--border-base, the card's `border`), corners,
+   surface and shadow, so it never sits on the shell grey without an edge.
+   Filament's container keeps the corners clean: it's `relative`, and clips
+   (overflow-hidden) only when it has no header band, so header menus open.
+   Inside a card, or in a flush page-body (the page's one surface, edge to
+   edge), it's square and full-bleed, with only its bottom rule. */
 .fi-ta-ctn {
+    border: 1px solid var(--border-base);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-2xs);
+    background-color: var(--color-card);
+}
+.dark .fi-ta-ctn {
+    /* the card's top highlight in dark mode (dark:inset-shadow on <x-strux::card>) */
+    box-shadow: var(--shadow-2xs), inset 0 1px 0 var(--card-highlight);
+}
+[data-slot="card"] .fi-ta-ctn,
+[data-slot="page-body"][data-flush] .fi-ta-ctn {
+    border: 0;
+    border-bottom: 1px solid var(--strux-ta-rule);
     border-radius: 0;
     box-shadow: none;
-    background-color: var(--color-card);
-    border-bottom: 1px solid var(--strux-ta-rule);
 }
 .fi-ta-ctn.fi-loading {
     animation: none;            /* no full-table pulse; rows show the loading state */

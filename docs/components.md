@@ -823,19 +823,19 @@ code-block's CSP-safe `codeBlockCopy`: a check and "Copied" for three seconds.
 Everything under a page's header band: a 16px gutter on every side and the
 default `gap-4` between sections. In `<x-strux::layouts.app>`, from `md` up, it
 fills the window under the shell's header and scrolls on its own. It draws no
-surface: its cards sit on the shell, each with its own edge. Content shorter
-than the window sits in the middle, top to bottom; a long page starts at the
-top. `flush` drops the gutter and makes the body one panel, for a table edge to
-edge: a list page's table under its tabs. `narrow` is for a light page: a 42rem
-column in the middle of the width, its layout grids one column.
+surface: its cards sit on the shell, each with its own edge, and a Filament
+table is a card of its own. Every page starts at the top. `flush` drops the
+gutter and makes the body one white surface, edge to edge, for a list page's
+table under its tabs. `narrow` is for a light page: a 42rem column in the
+middle of the width, from the top, its layout grids one column.
 Attributes merge onto the root. A page that is only a Filament table, whose
 own header band is the page's header, can skip it: `<main>` is then the inset.
 
 | Prop | Type | Default | Options |
 |---|---|---|---|
 | `level` | int | `2` | `2` to `6`: the heading level of every `<x-strux::card.title>` inside it that doesn't set its own `as` |
-| `flush` | bool | `false` | No gutter; the body is one panel, for a table edge to edge |
-| `narrow` | bool | `false` | A light page: a 42rem column in the middle, layout grids one column |
+| `flush` | bool | `false` | No gutter; the body is one white surface, edge to edge, for a table |
+| `narrow` | bool | `false` | A light page: a 42rem column in the middle of the width, from the top, layout grids one column |
 
 The level reaches card titles in the body's own Blade. A card inside a
 Livewire component re-renders without the body around it, so give its title

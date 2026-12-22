@@ -80,9 +80,10 @@ The short version:
   "…" menu that holds the rest.
 - **Page header**: first in the page, then one `<x-strux::page-body>`; from
   `md` up the header sits on the shell and the page-body under it draws no
-  surface: its cards sit on the shell, each with its own edge (a `flush`
-  table is one panel), short content sits in the middle top to bottom, and
-  a light page passes `narrow` for a 42rem column. The title row is 60px, so its line continues the nav panel
+  surface: its cards sit on the shell, each with its own edge (a Filament
+  table is a card of its own; a `flush` body is one white surface, edge to
+  edge), every page starts at the top, and a light page passes `narrow` for
+  a 42rem column. The title row is 60px, so its line continues the nav panel
   header's: the title is the page's breadcrumb in `text-h1` (16px: "Okta /
   Groups / dept-eng", from `BoldlyGrow\Starstrux\Breadcrumbs`, which the
   app registers), its parents as text links; no icon tile; one line of
