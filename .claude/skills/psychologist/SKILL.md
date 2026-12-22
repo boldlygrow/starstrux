@@ -177,6 +177,12 @@ Engineers and the optometrist work from it, and the next pass starts from it.
 
 ### 6. Make the change
 
+When someone else makes the change (another session or an agent), give them
+the person's exact words with the brief, and name its scope: which pages,
+which components. Check the result against those words before showing it;
+a paraphrase that widens the scope ("every page" for "pages with little on
+them") changes pages the person never asked about.
+
 Restructure the view to match the brief:
 - reorder sections;
 - drop or demote elements;

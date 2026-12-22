@@ -473,7 +473,7 @@ describe('page-header status and meta', function () {
             ->and(substr_count($html, '>rswks_01</code>'))->toBe(1)
             ->and(substr_count($html, 'Degraded'))->toBe(1)
             // The IDs and state sit in the bar's place in the shell, over its empty box
-            ->and($html)->toMatch('/<div class="mt-1\.5 [^"]*\bshell:absolute shell:inset-x-0 shell:top-full\b[^"]*">.*rswks_01.*Degraded/s')
+            ->and($html)->toMatch('/<div data-slot="page-header-bar" class="mt-1\.5 [^"]*\bshell:absolute shell:inset-x-0 shell:top-full\b[^"]*">.*rswks_01.*Degraded/s')
             ->toMatch('/<div class="hidden h-11 border-b shell:block"><\/div>\s*<\/header>/');
     });
 
@@ -511,7 +511,7 @@ describe('page-header status and meta', function () {
     it('makes the tabs row the 44px bar in the shell, with the sync time on the description\'s line', function () {
         $html = $this->render('<x-strux::page-header title="Nordhavn Shipping" :crumbs="[]"><x-slot:meta><span>Synced 07:42 UTC</span></x-slot:meta><x-slot:tabs><x-strux::page-header.tab href="/o" active>Overview</x-strux::page-header.tab></x-slot:tabs></x-strux::page-header>');
 
-        expect($html)->toContain('<div class="flex items-stretch gap-x-6 border-b px-4 shell:h-11">')
+        expect($html)->toContain('<div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 shell:h-11">')
             ->toMatch('/<\/h1>\s*<p[^>]*>\s*<span class="[^"]*"><span>Synced 07:42 UTC<\/span>/')
             ->not->toContain('shell:block"></div>');
     });
@@ -581,7 +581,7 @@ describe('page-header status and meta', function () {
             </x-strux::page-header>
         BLADE);
 
-        preg_match('/<\/h1>.*?<div class="(mt-1\.5 [^"]*)">(.*?)<\/header>/s', $html, $row);
+        preg_match('/<\/h1>.*?<div data-slot="page-header-bar" class="(mt-1\.5 [^"]*)">(.*?)<\/header>/s', $html, $row);
         expect($row[2] ?? '')->toMatch('/rswks_01ma3ggrt9mhsb2wfzz5dhvtyb.*?nordhavn-shipping.*?Degraded/s')
             ->not->toContain('Synced')
             // From sm up the first chip starts at 7rem and grows to its full width, so the row breaks only when it no
@@ -1214,7 +1214,7 @@ describe('one style per button group', function () {
 
     it('puts a record\'s IDs and state at the right end of the shell\'s bar', function () {
         expect($this->render('<x-strux::page-header title="Nordhavn Shipping" :crumbs="[]" status="warning" status-label="Degraded"><x-slot:ids><x-strux::code-chip value="rswks_01" prefix="id" /></x-slot:ids></x-strux::page-header>'))
-            ->toMatch('/<div class="mt-1\.5 [^"]*\bshell:justify-end\b/');
+            ->toMatch('/<div data-slot="page-header-bar" class="mt-1\.5 [^"]*\bshell:justify-end\b/');
     });
 });
 

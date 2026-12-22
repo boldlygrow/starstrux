@@ -163,7 +163,7 @@ describe('app-sidebar', function () {
 describe('app-sidebar.header, nav and footer', function () {
     it('gives the header a 60px row with a hairline under it', function () {
         expect($this->render('<x-strux::app-sidebar.header class="gap-4"><span id="h">Help</span></x-strux::app-sidebar.header>'))
-            ->toMatch('/<div class="[^"]*\bh-15\b[^"]*\bborder-b\b[^"]*\bborder-base\b[^"]*\bgap-4">\s*<span id="h">Help<\/span>/');
+            ->toMatch('/<div data-slot="sidebar-header" class="[^"]*\bh-15\b[^"]*\bborder-b\b[^"]*\bborder-base\b[^"]*\bgap-4">\s*<span id="h">Help<\/span>/');
     });
 
     it('labels the nav, and lets its collapsible groups open on their own', function () {

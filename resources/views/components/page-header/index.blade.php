@@ -73,6 +73,9 @@
                       button, a confirmation)
 
     Notes
+        The title row carries data-slot="page-header-title" and the bar
+        data-slot="page-header-bar": design-review's surface scan reads them
+        to check the shell's lines, so keep them.
         In the shell (from `md` up, in a page with a page-body) the header is
         two fixed rows whose lines continue the nav panel's across the
         screen: the 60px title row, holding the title, one line of
@@ -193,7 +196,7 @@
          shrink to the band's width, so on the narrowest screens they wrap among themselves. --}}
     {{-- In the shell (`shell:`, from md up) the band is exactly 60px and never wraps: the title, one line
          of description ending in the sync time (`meta`), and the actions. Its line meets the nav panel header's. --}}
-    <div class="min-h-15 flex flex-wrap items-center gap-x-4 gap-y-3 border-b px-4 py-2.5 shell:relative shell:h-15 shell:min-h-0 shell:flex-nowrap shell:py-0">
+    <div data-slot="page-header-title" class="min-h-15 flex flex-wrap items-center gap-x-4 gap-y-3 border-b px-4 py-2.5 shell:relative shell:h-15 shell:min-h-0 shell:flex-nowrap shell:py-0">
         <div class="flex min-w-0 flex-1 basis-48 flex-col gap-0.5 shell:gap-0">
             @if ($hasBreadcrumb)
                 <div class="text-xs shell:hidden">{{ $breadcrumb }}</div>
@@ -220,7 +223,7 @@
                      wrapper is display: contents, so its chips are items of this row. On a phone the row wraps as
                      it comes. In the shell the row sits in the 44px bar under the title row (absolute, over the
                      bar's empty box), on one line, at its right end, where a tabs row puts them too. --}}
-                <div class="mt-1.5 flex min-w-0 flex-wrap items-center gap-2 shell:absolute shell:inset-x-0 shell:top-full shell:mt-0 shell:h-11 shell:flex-nowrap shell:justify-end shell:overflow-hidden shell:px-4">
+                <div data-slot="page-header-bar" class="mt-1.5 flex min-w-0 flex-wrap items-center gap-2 shell:absolute shell:inset-x-0 shell:top-full shell:mt-0 shell:h-11 shell:flex-nowrap shell:justify-end shell:overflow-hidden shell:px-4">
                     @if ($hasIds)
                         <div class="contents *:shrink-0 [&>*:first-child]:min-w-28 [&>*:first-child]:shrink sm:[&>*:first-child]:max-w-max sm:[&>*:first-child]:grow sm:[&>*:first-child]:basis-28">{{ $ids }}</div>
                     @endif
@@ -292,7 +295,7 @@
     @if ($hasTabs)
         {{-- The tabs keep their full width; the facts, state and IDs give way, so they never push a tab out of view.
              The tabs only scroll when they alone are wider than the row. --}}
-        <div class="flex items-stretch gap-x-6 border-b px-4 shell:h-11">
+        <div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 shell:h-11">
             <nav aria-label="{{ $tabsLabel }}" class="flex max-w-full min-w-0 shrink-0 gap-x-6 overflow-x-auto">
                 {{ $tabs }}
             </nav>

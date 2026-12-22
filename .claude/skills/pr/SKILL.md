@@ -97,12 +97,14 @@ composer show --locked boldlygrow/starstrux | grep '^versions'                  
 
 - If `main`'s lock is on the newest release, or an open pull request already moves to it (`gh pr list --search "starstrux in:title"`), there's nothing to do.
 - If the product is behind, or on a branch such as `dev-main`, tell the user, and open a separate pull request for the upgrade rather than folding it into this one. Follow the product's `CONTRIBUTING.md` where it says how to upgrade Starstrux; otherwise:
-  - Branch from `main` and run `composer update boldlygrow/starstrux`. Starstrux's repository uses Git's SHA-256 object format, whose tags Composer's Git driver can't read, so give Composer a token to read it through GitHub's API for the run: `COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$(gh auth token)\"}}" composer update boldlygrow/starstrux`. If the newest release is outside the product's constraint (before `1.0.0`, a new minor version is breaking), change the constraint with `composer require` and the same token.
+  - Branch from `main` and run `composer update boldlygrow/starstrux`. While Starstrux's repository is private, give Composer a token for the run: `COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$(gh auth token)\"}}" composer update boldlygrow/starstrux`.
+  - Before `1.0.0` a new minor version is breaking, so `composer update` alone stays on the old minor: raise the constraint first, with the same token (`composer require boldlygrow/starstrux:^0.6` to move from `^0.5`).
+  - A product whose `vendor/boldlygrow/starstrux` was cloned from the old SHA-256 repository (`boldlygrow/starstrux-ui`) can't fetch from `boldlygrow/starstrux`: Git stops with "mismatched algorithms". Delete `vendor/boldlygrow/starstrux` and install again. A product's CI or merge tooling that keeps a clone needs the same fresh clone once.
   - Follow each `**How:**` in the **Breaking** entries of every release in between, in their release notes (`gh release view <tag> --repo boldlygrow/starstrux`) or in `vendor/boldlygrow/starstrux/CHANGELOG.md` after the update.
   - Remove any workaround in the product that the release makes unnecessary.
   - The product reads its skills from `vendor/boldlygrow/starstrux/.claude/skills/`, so the upgrade brings the release's skills with it. Update anything in the product's `CLAUDE.md` or docs that restates a rule the release changed.
   - Run the full checks.
-- If the release changes how pages look, render the product's main pages before and after, in both modes (with the optometrist skill where it's installed, or as the design-review skill describes), and let the user decide before it merges.
+- If the release changes how pages look, run the whole-app render (optometrist, "Whole-app render") and the surface scan (design-review, "The surface scan") before and after, over the product's page list, in both modes, and show the user before the upgrade merges.
 
 ## 11. Report
 
