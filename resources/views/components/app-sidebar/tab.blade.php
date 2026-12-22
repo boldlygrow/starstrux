@@ -38,7 +38,7 @@
         aria-label="{{ $label }}"
         tabindex="{{ $selected ? '0' : '-1' }}"
         data-tab="{{ $name }}"
-        x-on:click="select"
+        x-on:click="navTabsSelect"
         {{ $attributes->class(['nav-tab', 'nav-tab-accent' => $accent]) }}
     ><x-icon :name="$icon" class="size-5" aria-hidden="true" /></button>
 </x-strux::tooltip>

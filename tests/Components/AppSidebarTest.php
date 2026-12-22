@@ -285,10 +285,10 @@ describe('app-sidebar.tabs', function () {
     it('draws a tablist of icon tabs, the default selected and in the tab order', function () use ($strip) {
         $html = $this->render($strip);
 
-        expect($html)->toMatch('/x-data="struxNavTabs"\s+x-on:keydown\.window="shortcut"\s+data-nav-tabs="ws"/')
-            ->toMatch('/<div role="tablist" aria-label="Workspace Tools" class="nav-tabs" x-on:keydown="move">/')
+        expect($html)->toMatch('/x-data="struxNavTabs"\s+x-on:keydown\.window="navTabsShortcut"\s+data-nav-tabs="ws"/')
+            ->toMatch('/<div role="tablist" aria-label="Workspace Tools" class="nav-tabs" x-on:keydown="navTabsMove">/')
             ->toMatch('/x-data="struxTooltip"[^>]*class="[^"]*nav-tab-cell[^"]*"/')
-            ->toMatch('/<button\s+type="button"\s+role="tab"\s+id="ws-tab-navigate"\s+aria-controls="ws-panel-navigate"\s+aria-selected="true"\s+aria-label="Navigate"\s+tabindex="0"\s+data-tab="navigate"\s+x-on:click="select"/')
+            ->toMatch('/<button\s+type="button"\s+role="tab"\s+id="ws-tab-navigate"\s+aria-controls="ws-panel-navigate"\s+aria-selected="true"\s+aria-label="Navigate"\s+tabindex="0"\s+data-tab="navigate"\s+x-on:click="navTabsSelect"/')
             ->toMatch('/id="ws-tab-actions"[^>]*aria-selected="false"[^>]*tabindex="-1"[^>]*class="[^"]*nav-tab nav-tab-accent/s');
     });
 

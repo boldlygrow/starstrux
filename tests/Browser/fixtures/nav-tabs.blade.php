@@ -6,7 +6,7 @@
             <x-strux::app-sidebar.tab name="docs" icon="phosphor-book-open-text" label="Docs" />
         </x-slot:tabs>
         <x-strux::app-sidebar.tab-panel name="navigate"><p class="p-4">Pages</p></x-strux::app-sidebar.tab-panel>
-        <x-strux::app-sidebar.tab-panel name="search"><p class="p-4">Search the workspace</p></x-strux::app-sidebar.tab-panel>
+        <x-strux::app-sidebar.tab-panel name="search"><x-strux::app-sidebar.search-panel url="/tests/Browser/fixtures/nav-search.json" :icons="['phosphor-compass', 'phosphor-cube']" /></x-strux::app-sidebar.tab-panel>
         <x-strux::app-sidebar.tab-panel name="docs"><p class="p-4">Guides</p></x-strux::app-sidebar.tab-panel>
     </x-strux::app-sidebar.tabs>
 </div>
