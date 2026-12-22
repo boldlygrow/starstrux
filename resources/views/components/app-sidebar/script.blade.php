@@ -6,6 +6,12 @@
     every page, since a panel can arrive in a Livewire update, and once by
     each component itself for other layouts. Registering twice is harmless:
     the guard keeps it to one.
+
+    Every member is named navTabs… or navSearch… (`navTabsSelect`,
+    `navSearchQuery`; Alpine's own `init` aside). Alpine merges nested scopes
+    and the search sits inside the tabs, so a plain `show` or `select` could
+    answer for a tooltip, menu or select inside a panel, or the other way
+    round.
 --}}
 <script @cspNonce>
     (() => {
@@ -32,19 +38,19 @@
 
             window.Alpine.data('struxNavTabs', () => ({
                 init() {
-                    const saved = remembered(this.key(this.$el));
-                    if (saved && this.tabs(this.$el).some((tab) => tab.dataset.tab === saved)) {
-                        this.show(this.$el, saved, false);
+                    const saved = remembered(this.navTabsKey(this.$el));
+                    if (saved && this.navTabsList(this.$el).some((tab) => tab.dataset.tab === saved)) {
+                        this.navTabsShow(this.$el, saved, false);
                     }
                 },
-                key(root) {
+                navTabsKey(root) {
                     return 'strux-nav-tab:' + (root.dataset.navTabs || 'nav');
                 },
-                tabs(root) {
+                navTabsList(root) {
                     return Array.from(root.querySelectorAll('[role="tab"]'));
                 },
-                show(root, name, keep) {
-                    this.tabs(root).forEach((tab) => {
+                navTabsShow(root, name, keep) {
+                    this.navTabsList(root).forEach((tab) => {
                         const on = tab.dataset.tab === name;
                         tab.setAttribute('aria-selected', on ? 'true' : 'false');
                         tab.tabIndex = on ? 0 : -1;
@@ -53,19 +59,19 @@
                         panel.hidden = panel.dataset.tabPanel !== name;
                     });
                     if (keep) {
-                        remember(this.key(root), name);
+                        remember(this.navTabsKey(root), name);
                     }
                 },
-                select(event) {
-                    this.show(event.currentTarget.closest('[data-nav-tabs]'), event.currentTarget.dataset.tab, true);
+                navTabsSelect(event) {
+                    this.navTabsShow(event.currentTarget.closest('[data-nav-tabs]'), event.currentTarget.dataset.tab, true);
                 },
                 // Left and Right move to the next tab and show it; Home and End go to the ends
-                move(event) {
+                navTabsMove(event) {
                     if (! ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
                         return;
                     }
                     const root = event.currentTarget.closest('[data-nav-tabs]');
-                    const tabs = this.tabs(root);
+                    const tabs = this.navTabsList(root);
                     const at = tabs.indexOf(document.activeElement);
                     if (at < 0) {
                         return;
@@ -75,19 +81,19 @@
                         : event.key === 'End' ? tabs.length - 1
                         : (at + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
                     tabs[next].focus();
-                    this.show(root, tabs[next].dataset.tab, true);
+                    this.navTabsShow(root, tabs[next].dataset.tab, true);
                 },
                 // ⌘K or Ctrl+K: the Search tab, its field focused
-                shortcut(event) {
+                navTabsShortcut(event) {
                     if (! (event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') {
                         return;
                     }
                     const root = this.$el;
-                    if (! this.tabs(root).some((tab) => tab.dataset.tab === 'search')) {
+                    if (! this.navTabsList(root).some((tab) => tab.dataset.tab === 'search')) {
                         return;
                     }
                     event.preventDefault();
-                    this.show(root, 'search', true);
+                    this.navTabsShow(root, 'search', true);
                     const field = root.querySelector('[data-nav-search-input]');
                     if (field) {
                         field.focus();
@@ -117,17 +123,17 @@
                 };
 
                 return {
-                    search(event) {
+                    navSearchQuery(event) {
                         const root = event.currentTarget.closest('[data-url]');
                         const query = event.currentTarget.value.trim();
                         clearTimeout(timer);
                         if (query === '') {
-                            this.reset(root);
+                            this.navSearchReset(root);
                             return;
                         }
-                        timer = setTimeout(() => this.fetch(root, query), 200);
+                        timer = setTimeout(() => this.navSearchFetch(root, query), 200);
                     },
-                    reset(root) {
+                    navSearchReset(root) {
                         const { field, status, results } = parts(root);
                         if (request) {
                             request.abort();
@@ -139,7 +145,7 @@
                         field.removeAttribute('aria-activedescendant');
                         root.removeAttribute('aria-busy');
                     },
-                    fetch(root, query) {
+                    navSearchFetch(root, query) {
                         const { status } = parts(root);
                         if (request) {
                             request.abort();
@@ -160,7 +166,7 @@
                                 }
                                 return response.json();
                             })
-                            .then((data) => this.render(root, query, Array.isArray(data && data.groups) ? data.groups : []))
+                            .then((data) => this.navSearchRender(root, query, Array.isArray(data && data.groups) ? data.groups : []))
                             .catch((error) => {
                                 if (error.name === 'AbortError') {
                                     return;
@@ -170,7 +176,7 @@
                                 status.textContent = 'Search isn’t available right now. Try again in a moment.';
                             });
                     },
-                    render(root, query, groups) {
+                    navSearchRender(root, query, groups) {
                         const { field, status, results } = parts(root);
                         const base = field.id || 'nav-search';
                         const icon = (name) => {
@@ -228,7 +234,7 @@
                             : count === 1 ? '1 result.' : `${count} results.`;
                     },
                     // Down and Up through the results, Enter follows one, Escape clears
-                    navigate(event) {
+                    navSearchNavigate(event) {
                         const root = event.currentTarget.closest('[data-url]');
                         const field = event.currentTarget;
                         const list = options(root);
@@ -237,7 +243,7 @@
                             if (field.value !== '') {
                                 event.preventDefault();
                                 field.value = '';
-                                this.reset(root);
+                                this.navSearchReset(root);
                             }
                             return;
                         }

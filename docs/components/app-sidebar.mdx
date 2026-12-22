@@ -514,6 +514,12 @@ the button's id (stable across renders)
 
 Registers the Alpine components a section panel's tabs use, under the strict CSP: `struxNavTabs` (`<x-strux::app-sidebar.tabs>`) and `struxNavSearch` (`<x-strux::app-sidebar.search-panel>`). Loaded by `<x-strux::layouts.app>` on every page, since a panel can arrive in a Livewire update, and once by each component itself for other layouts. Registering twice is harmless: the guard keeps it to one.
 
+Every member is named navTabs… or navSearch… (`navTabsSelect`,
+`navSearchQuery`; Alpine's own `init` aside). Alpine merges nested scopes
+and the search sits inside the tabs, so a plain `show` or `select` could
+answer for a tooltip, menu or select inside a panel, or the other way
+round.
+
 ## app-sidebar.search
 
 `<x-strux::app-sidebar.search>`

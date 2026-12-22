@@ -1,0 +1,10 @@
+{"groups": [
+    {"label": "Pages", "items": [
+        {"title": "Bridge Status", "subtitle": "/status/bridge", "url": "/status/bridge", "icon": "phosphor-compass"}
+    ]},
+    {"label": "Workspaces", "items": [
+        {"title": "Bridge Operations", "subtitle": "rswks_01hbridgeops", "url": "/workspaces/bridge-operations", "icon": "phosphor-cube"},
+        {"title": "Bridge Simulator", "subtitle": "rswks_01hbridgesim", "url": "/workspaces/bridge-simulator", "icon": "phosphor-cube"},
+        {"title": "Unsafe Link", "subtitle": "skipped", "url": "javascript:alert(1)"}
+    ]}
+]}

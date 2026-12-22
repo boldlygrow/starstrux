@@ -69,8 +69,8 @@
         autocomplete="off"
         spellcheck="false"
         data-nav-search-input
-        x-on:input="search"
-        x-on:keydown="navigate"
+        x-on:input="navSearchQuery"
+        x-on:keydown="navSearchNavigate"
     />
     <p data-nav-search-status role="status" class="text-subtle px-1 text-sm">{{ $hint }}</p>
     <div id="{{ $id }}-search-results" role="listbox" aria-label="Results" data-nav-search-results class="flex flex-col"></div>

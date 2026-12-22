@@ -62,8 +62,8 @@
     'label' => 'Panel',
 ])
 
-<div x-data="struxNavTabs" x-on:keydown.window="shortcut" data-nav-tabs="{{ $id }}" {{ $attributes->class(['flex min-h-0 flex-1 flex-col']) }}>
-    <div role="tablist" aria-label="{{ $label }}" class="nav-tabs" x-on:keydown="move">{{ $tabs ?? '' }}</div>
+<div x-data="struxNavTabs" x-on:keydown.window="navTabsShortcut" data-nav-tabs="{{ $id }}" {{ $attributes->class(['flex min-h-0 flex-1 flex-col']) }}>
+    <div role="tablist" aria-label="{{ $label }}" class="nav-tabs" x-on:keydown="navTabsMove">{{ $tabs ?? '' }}</div>
     {{ $slot }}
 </div>
 @once
