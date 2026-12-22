@@ -1,12 +1,16 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "maple",
+  "theme": "aspen",
+  "version": 2,
   "name": "Starstrux",
   "description": "Blade components for Laravel apps, built on design tokens, with light and dark mode both first-class.",
   "colors": {
     "primary": "#B002ED",
     "light": "#CD60FF",
     "dark": "#9500C8"
+  },
+  "background": {
+    "color": { "light": "#F7F8FB", "dark": "#070709" }
   },
   "fonts": {
     "heading": { "family": "Geist", "weight": 600 },
