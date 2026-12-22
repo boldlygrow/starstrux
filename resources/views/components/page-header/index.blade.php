@@ -223,7 +223,7 @@
                      wrapper is display: contents, so its chips are items of this row. On a phone the row wraps as
                      it comes. In the shell the row sits in the 44px bar under the title row (absolute, over the
                      bar's empty box), on one line, at its right end, where a tabs row puts them too. --}}
-                <div data-slot="page-header-bar" class="mt-1.5 flex min-w-0 flex-wrap items-center gap-2 shell:absolute shell:inset-x-0 shell:top-full shell:mt-0 shell:h-11 shell:flex-nowrap shell:justify-end shell:overflow-hidden shell:px-4">
+                <div data-slot="page-header-bar" class="mt-1.5 flex min-w-0 flex-wrap items-center gap-2 shell:absolute shell:inset-x-0 shell:top-15 shell:mt-0 shell:h-11 shell:flex-nowrap shell:justify-end shell:overflow-hidden shell:px-4">
                     @if ($hasIds)
                         <div class="contents *:shrink-0 [&>*:first-child]:min-w-28 [&>*:first-child]:shrink sm:[&>*:first-child]:max-w-max sm:[&>*:first-child]:grow sm:[&>*:first-child]:basis-28">{{ $ids }}</div>
                     @endif

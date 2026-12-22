@@ -473,7 +473,7 @@ describe('page-header status and meta', function () {
             ->and(substr_count($html, '>rswks_01</code>'))->toBe(1)
             ->and(substr_count($html, 'Degraded'))->toBe(1)
             // The IDs and state sit in the bar's place in the shell, over its empty box
-            ->and($html)->toMatch('/<div data-slot="page-header-bar" class="mt-1\.5 [^"]*\bshell:absolute shell:inset-x-0 shell:top-full\b[^"]*">.*rswks_01.*Degraded/s')
+            ->and($html)->toMatch('/<div data-slot="page-header-bar" class="mt-1\.5 [^"]*\bshell:absolute shell:inset-x-0 shell:top-15\b[^"]*">.*rswks_01.*Degraded/s')
             ->toMatch('/<div class="hidden h-11 border-b shell:block"><\/div>\s*<\/header>/');
     });
 
@@ -588,7 +588,7 @@ describe('page-header status and meta', function () {
             // longer fits even shortened; the chips are items of the row itself
             ->toMatch('/<div class="contents [^"]*\[&>\*:first-child\]:min-w-28[^"]*sm:\[&>\*:first-child\]:basis-28">/')
             // In the shell the row sits in the 44px bar under the title row, on one line
-            ->and($row[1] ?? '')->toContain('shell:absolute shell:inset-x-0 shell:top-full shell:mt-0 shell:h-11 shell:flex-nowrap');
+            ->and($row[1] ?? '')->toContain('shell:absolute shell:inset-x-0 shell:top-15 shell:mt-0 shell:h-11 shell:flex-nowrap');
     });
 
     it('shows no avatar in the title, even when one is passed', function () {

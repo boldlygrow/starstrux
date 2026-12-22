@@ -154,10 +154,13 @@ async function signIn(page, o, person) {
     }
 }
 
-// Runs in the page. Returns { checks: { edges, flush, top, lines, double }, notes }.
+// Runs in the page. Returns { checks, measured, notes }: what failed, how many things each check
+// actually measured (so a pass with nothing measured shows), and what it couldn't check.
 function inspect({ LINE_TITLE, LINE_BAR, GUTTER }) {
     const rect = (el) => el.getBoundingClientRect();
-    const near = (a, b, d = 1) => Math.abs(a - b) <= d;
+    // Lines, the start and the flush body's edges are exact, to the CSS pixel; a 1px miss is a miss
+    const same = (a, b) => Math.round(a) === Math.round(b);
+    const near = (a, b, d) => Math.abs(a - b) <= d;
     const alpha = (color) => {
         if (!color || color === 'transparent') return 0;
         const slash = color.match(/\/\s*([\d.]+)(%?)\s*\)\s*$/);
@@ -224,6 +227,7 @@ function inspect({ LINE_TITLE, LINE_BAR, GUTTER }) {
     const opaque = (el) => alpha(getComputedStyle(el).backgroundColor) >= 0.5;
 
     const checks = { edges: [], flush: [], top: [], lines: [], double: [] };
+    const measured = { edges: 0, flush: 0, top: 0, 'title row': 0, 'nav header': 0, 'page bar': 0, 'nav bar': 0, double: 0 };
     const notes = [];
     const header = document.querySelector('[data-slot="page-header"]');
     const body = document.querySelector('[data-slot="page-body"]');
@@ -254,12 +258,14 @@ function inspect({ LINE_TITLE, LINE_BAR, GUTTER }) {
             const s = getComputedStyle(el);
             if (s.position === 'fixed' || el.closest('[popover], [role="tooltip"], dialog')) continue;
             if (s.backgroundColor === shellColor) continue;
+            measured.edges++;
             if (!edge(el)) checks.edges.push(`${describe(el)}: a surface on the shell with ${why(el)}`);
         }
     }
 
     // flush: no margin, radius or ring; meets the header's line and the nav panel's edge
     if (body && body.hasAttribute('data-flush')) {
+        measured.flush++;
         const s = getComputedStyle(body);
         if (['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(s[`margin${side}`]) !== 0)) {
             checks.flush.push(`flush page body has a margin (${s.margin})`);
@@ -271,11 +277,11 @@ function inspect({ LINE_TITLE, LINE_BAR, GUTTER }) {
             checks.flush.push('flush page body draws an edge of its own');
         }
         const b = rect(body);
-        if (header && !near(b.top, rect(header).bottom)) {
+        if (header && !same(b.top, rect(header).bottom)) {
             checks.flush.push(`flush page body starts at y=${Math.round(b.top)}, not under the header (y=${Math.round(rect(header).bottom)})`);
         }
         const nav = document.querySelector('aside[aria-label="Secondary"]');
-        if (nav && visible(nav) && !near(b.left, rect(nav).right)) {
+        if (nav && visible(nav) && !same(b.left, rect(nav).right)) {
             checks.flush.push(`flush page body starts at x=${Math.round(b.left)}, not at the nav panel's edge (x=${Math.round(rect(nav).right)})`);
         }
     }
@@ -288,29 +294,43 @@ function inspect({ LINE_TITLE, LINE_BAR, GUTTER }) {
             checks.top.push(`the page body centres its content top to bottom (justify-content: ${s.justifyContent})`);
         }
         if (first) {
+            measured.top++;
             const gap = Math.round(rect(first).top - rect(header).bottom);
             const want = body.hasAttribute('data-flush') ? 0 : GUTTER;
-            if (!near(gap, want)) {
+            if (gap !== want) {
                 checks.top.push(`content starts ${gap}px under the header, not ${want}px: ${describe(first)}`);
             }
         }
     }
 
-    // lines: 60px and 104px
-    const lineCheck = (selector, want, what) => {
+    // lines: 60px and 104px, exactly
+    const lineCheck = (key, selector, want, what) => {
         const el = [...document.querySelectorAll(selector)].find(visible);
-        if (el && !near(rect(el).bottom, want)) {
-            checks.lines.push(`${what} ends at y=${Math.round(rect(el).bottom)}, not ${want}`);
+        if (!el) return false;
+        measured[key]++;
+        if (!same(rect(el).bottom, want)) {
+            checks.lines.push(`${what} ends at y=${Math.round(rect(el).bottom * 10) / 10}, not ${want}`);
         }
+        return true;
     };
-    lineCheck('[data-slot="page-header-title"]', LINE_TITLE, "the page header's title row");
-    lineCheck('[data-slot="sidebar-header"]', LINE_TITLE, "the nav panel's header");
-    lineCheck('[data-slot="page-header-bar"]', LINE_BAR, "the page header's bar");
-    lineCheck('[data-slot="sidebar-bar"], [data-nav-tabs] > [role="tablist"]', LINE_BAR, "the nav panel's bar");
+    const nav = document.querySelector('aside[aria-label="Secondary"]');
+    if (!lineCheck('title row', '[data-slot="page-header-title"]', LINE_TITLE, "the page header's title row") && header) {
+        notes.push('the page header has no page-header-title hook (Starstrux before 0.6.1?): its line is not checked');
+    }
+    if (!lineCheck('nav header', '[data-slot="sidebar-header"]', LINE_TITLE, "the nav panel's header") && nav && visible(nav)) {
+        notes.push('the nav panel has no sidebar-header hook (an older nav, or Starstrux before 0.6.1?): its line is not checked');
+    }
+    if (!lineCheck('page bar', '[data-slot="page-header-bar"]', LINE_BAR, "the page header's bar") && header && rect(header).height > LINE_TITLE + 1) {
+        notes.push('the page header is taller than its title row but has no page-header-bar hook: the bar\'s line is not checked');
+    }
+    if (!lineCheck('nav bar', '[data-slot="sidebar-bar"], [data-nav-tabs] > [role="tablist"]', LINE_BAR, "the nav panel's bar") && nav && visible(nav)) {
+        notes.push('the nav panel has no bar (no sidebar-bar or tab strip): its line is not checked');
+    }
 
     // double: an edge inside another on the same box, or a table frame inside an edged wrapper or card
     if (body) {
         const edged = [...body.querySelectorAll('*')].filter((el) => visible(el) && rect(el).width >= 64 && edge(el));
+        measured.double += edged.length;
         for (const el of edged) {
             for (let up = el.parentElement; up && up !== body.parentElement; up = up.parentElement) {
                 if (!edge(up)) continue;
@@ -326,7 +346,7 @@ function inspect({ LINE_TITLE, LINE_BAR, GUTTER }) {
         }
     }
     if (!shell) notes.push('not in <x-strux::layouts.app>: the shell checks may not apply');
-    return { checks, notes };
+    return { checks, measured, notes };
 }
 
 async function main() {
@@ -372,6 +392,8 @@ async function main() {
 
     let failures = 0;
     const summary = [];
+    const totals = {};
+    const noted = new Map();
     for (const r of results) {
         if (r.error) {
             failures++;
@@ -382,10 +404,22 @@ async function main() {
             failures += found.length;
             found.forEach((f) => summary.push(`✗ ${r.name} (${r.mode}) ${check}: ${f}`));
         }
+        for (const [what, n] of Object.entries(r.measured)) {
+            totals[what] ??= { loads: 0, count: 0 };
+            totals[what].count += n;
+            if (n) totals[what].loads++;
+        }
+        r.notes.forEach((n) => noted.set(n, (noted.get(n) ?? 0) + 1));
     }
-    console.log(JSON.stringify({ base: o.base, width: o.width, failures, pages: results }, null, 2));
+    const loads = results.length;
+    const unit = { edges: 'surfaces', double: 'edged elements' };
+    const measuredLine = Object.entries(totals).map(([what, t]) => (unit[what]
+        ? `${what} ${t.count} ${unit[what]} on ${t.loads}/${loads}` : `${what} ${t.loads}/${loads}`)).join(' · ');
+    console.log(JSON.stringify({ base: o.base, width: o.width, failures, measured: totals, notes: Object.fromEntries(noted), pages: results }, null, 2));
     console.error(summary.join('\n'));
-    console.error(`${results.length} page loads, ${failures ? `${failures} failure${failures === 1 ? '' : 's'}` : 'all checks pass'}`);
+    noted.forEach((count, note) => console.error(`note (${count}/${loads} loads): ${note}`));
+    console.error(`${loads} page loads. Measured: ${measuredLine || 'nothing'}.`);
+    console.error(failures ? `${failures} failure${failures === 1 ? '' : 's'}.` : 'All checks pass on what was measured.');
     process.exitCode = failures ? 1 : 0;
 }
 
