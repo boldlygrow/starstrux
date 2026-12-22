@@ -88,9 +88,9 @@ describe('action-links', function () {
 
 describe('action-links.item', function () {
     it('is a button by default, with its label, a decorative icon tile and a caret', function () {
-        $html = $this->render('<x-strux::action-links.item label="Restart Tenant" icon="phosphor-arrow-clockwise" data-hs-overlay="#restart" aria-haspopup="dialog" />');
+        $html = $this->render('<x-strux::action-links.item label="Restart Tenant" icon="phosphor-arrow-clockwise" data-strux-open="restart" aria-haspopup="dialog" />');
 
-        expect($html)->toMatch('/^<button\s+type="button"\s+class="[^"]*\bfocus-visible:outline-2\b[^"]*" data-hs-overlay="#restart" aria-haspopup="dialog"/')
+        expect($html)->toMatch('/^<button\s+type="button"\s+class="[^"]*\bfocus-visible:outline-2\b[^"]*" data-strux-open="restart" aria-haspopup="dialog"/')
             ->toMatch('/<span class="[^"]*\bsize-9\.5\b[^"]*" aria-hidden="true">\s*<svg/')
             ->toMatch('/<span class="[^"]*">Restart Tenant<\/span>/')
             ->toMatch('/<svg(?=[^>]*aria-hidden="true")[^>]*class="[^"]*\btext-icon-subtle\b/')

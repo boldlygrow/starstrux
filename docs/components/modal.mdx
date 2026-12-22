@@ -74,9 +74,6 @@ Events, for Livewire and Alpine: `strux-open-dialog` and
 `$this->dispatch`('strux-close-dialog', id: 'change-plan'), or from
 Alpine `$dispatch`('strux-open-dialog', \{ id: 'change-plan' \}).
 `<form method="dialog">` inside it closes it too.
-Deprecated: the older `data-hs-overlay="#{id}"` trigger still toggles it (the
-old triggers and Cancel buttons keep working) and logs a warning
-once; it goes in the next major release.
 
 ## Behaviour (struxDialog, `<x-strux::overlay.script>`)
 
@@ -185,7 +182,7 @@ The component below is from before the 2026-11 design, with raw colours instead 
 Older: the modal from before the 2026-11 design. Use `<x-strux::modal>`.
 
 An older modal: a white panel with an optional header (title and a close button), a scrolling body and a
-right-aligned footer. A button with data-hs-overlay="#\{id\}" opens it.
+right-aligned footer. A button with data-strux-open="\{id\}" opens it.
 
 #### Props
 

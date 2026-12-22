@@ -35,7 +35,6 @@
         to the opener. From 2xl it's docked, an ordinary column on the end
         edge (make room for it with `2xl:pe-96` on the page); a drawer left
         open as the window reaches 2xl closes itself into it.
-        Deprecated: the older `data-hs-overlay="#{id}"` trigger still toggles it.
 
         The sections open and close on their own: opening one never closes
         another.

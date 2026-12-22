@@ -18,8 +18,6 @@
           `aria-controls`; Enter or Space opens and closes it. Up and Down
           move between the item buttons, Home and End go to the first and
           last. What someone opened survives a Livewire morph.
-        - The older `data-hs-accordion-always-open` attribute still works,
-          as `alwaysOpen`.
 
     Examples
         <x-strux::accordion>
@@ -39,7 +37,6 @@
 ])
 
 @php
-    $alwaysOpen = $alwaysOpen || $attributes->has('data-hs-accordion-always-open');
 @endphp
 
 <div
@@ -48,7 +45,7 @@
     @unless ($alwaysOpen) data-single @endunless
     x-on:strux-disclosure-open="accordionCloseOthers"
     x-on:keydown="accordionMove"
-    {{ $attributes->except('data-hs-accordion-always-open')->class(['flex flex-col gap-3']) }}
+    {{ $attributes->class(['flex flex-col gap-3']) }}
 >
     {{ $slot }}
 </div>

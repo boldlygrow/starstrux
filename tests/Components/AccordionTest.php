@@ -9,13 +9,11 @@ describe('accordion', function () {
     it('is a struxAccordion that keeps one item open, unless alwaysOpen', function () {
         $one = $this->render('<x-strux::accordion class="mt-4">x</x-strux::accordion>');
         $many = $this->render('<x-strux::accordion always-open>x</x-strux::accordion>');
-        $older = $this->render('<x-strux::accordion data-hs-accordion-always-open>x</x-strux::accordion>');
 
         expect($one)
             ->toMatch('/^<div\s+x-data="struxAccordion"\s+data-strux-accordion\s+data-single\s+x-on:strux-disclosure-open="accordionCloseOthers"\s+x-on:keydown="accordionMove"\s+class="flex flex-col gap-3 mt-4"/')
             ->toContain("window.Alpine.data('struxAccordion'")
-            ->and($many)->not->toMatch('/^<div[^>]*\sdata-single\s/')
-            ->and($older)->not->toMatch('/^<div[^>]*\sdata-single\s/')->not->toContain('data-hs-');
+            ->and($many)->not->toMatch('/^<div[^>]*\sdata-single\s/');
     });
 });
 

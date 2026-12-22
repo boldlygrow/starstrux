@@ -37,7 +37,6 @@ dialog (they bubble; detail.id is its id).
 - `data-strux-close`: inside a dialog: a click closes it
 - `data-strux-close="id"`: anywhere: a click closes dialog `id`
 - `window events`: `strux-open-dialog` / `strux-close-dialog` with the id as detail.id (or as the detail); strux-close-dialog without an id closes the dialog on top. From Livewire: `$this->dispatch`('strux-close-dialog', id: 'x'); from Alpine: `$dispatch`('strux-open-dialog', \{ id: 'x' \})
-- `data-hs-overlay="#id"`: deprecated, the older trigger: toggles the dialog, so the old triggers and close buttons keep working. Use the attributes above; it goes in the next major release.
 
 struxCollapsible: a heading button that shows and hides a region
 (`<x-strux::sidebar.group collapsible>`, `<x-strux::profile-pane.section>`).

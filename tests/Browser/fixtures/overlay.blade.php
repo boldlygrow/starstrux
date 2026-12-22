@@ -1,7 +1,6 @@
 <div class="flex flex-wrap items-center gap-3">
     <button id="before" type="button" class="btn btn-secondary-outline">Before</button>
     <x-strux::button id="open-modal" data-strux-open="confirm-delete" aria-haspopup="dialog" text="Delete Workspace" variant="secondary-outline" />
-    <x-strux::button id="legacy-open" data-hs-overlay="#confirm-delete" aria-haspopup="dialog" text="Legacy Trigger" variant="secondary-outline" />
     <div x-data>
         <x-strux::button id="event-open" x-on:click="$dispatch('strux-open-dialog', { id: 'confirm-delete' })" aria-haspopup="dialog" text="Open by Event" variant="secondary-outline" />
     </div>
