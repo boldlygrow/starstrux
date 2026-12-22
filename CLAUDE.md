@@ -25,6 +25,14 @@ left out of the site by `docs/.mintignore`. Examples in the docs name the demo
 company, Redshirt Systems. Check a docs change from `docs/` with
 `npx mint validate` and `npx mint broken-links`.
 
+The site wears Starstrux's look: Mintlify's Aspen theme, set in
+`docs/docs.json` (the accent, the page's grey, the fonts), dressed by
+`docs/starstrux.css`, which copies Starstrux's role tokens as hex values, each
+commented with the token it comes from. The copy doesn't follow the tokens by
+itself: a change to a colour, a radius or a font in `resources/css/` changes
+its copy in `docs/starstrux.css` (and `docs/docs.json` for the accent and the
+page's grey) in the same pull request.
+
 ## Design language (read this before any visual work)
 
 The look changed in **2026-11**: cool grey neutrals (the `ink` ramp) in both
