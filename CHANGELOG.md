@@ -4,6 +4,30 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-21
+
+### Added
+
+- **The whole-app render, in the optometrist skill**
+  - `scripts/render-app.sh <pages.txt> <out>` screenshots every page in a product's page list (`name|path|person`) in light and dark through `capture.mjs`, and `scripts/grid-sheet.py` tiles the shots into numbered sheets of nine.
+  - **Why:** one render of a product's 42 pages caught what page-by-page review had missed: short pages centred top to bottom, an inset margin around list tables, and tables with no edge.
+  - **How:** keep a page list in your product, and render it before and after a Starstrux upgrade or a change to a shared component or the shell; show the sheets before the change merges (optometrist, "Whole-app render").
+- **The surface scan, in the design-review skill**
+  - `scripts/surface-scan.mjs --pages pages.txt` loads every page in light and dark and checks that every surface on the shell has an edge, a flush page body runs edge to edge, content starts 16px under the header, and the shell's lines meet at 60px and 104px, to the pixel. It prints JSON and a summary naming what each check measured, and exits 1 on any failure.
+  - **Why:** a sheet of screenshots hides a 1px edge; a script doesn't, and it can gate a pull request.
+
+### Changed
+
+- **Data hooks on the shell**
+  - The page header's title row and bar, and the nav panel's header, carry `data-slot="page-header-title"`, `page-header-bar` and `sidebar-header`, which the surface scan reads. Markup only.
+- **The pr skill's upgrade step**
+  - Before 1.0 a new minor version needs the constraint raised (`^0.5` to `^0.6`); a `vendor/boldlygrow/starstrux` cloned from the old SHA-256 repository must be installed again ("mismatched algorithms"); and a release that changes how pages look gets the whole-app render and the surface scan, before and after.
+
+### Fixed
+
+- **A record's row of IDs sat 1px high**
+  - On a record page with IDs and no tabs, the row holding the IDs and state ended at 103px, while the bar's line, and the nav panel's, are at 104px.
+
 ## [0.6.0] - 2026-12-21
 
 ### Breaking
@@ -564,7 +588,8 @@ The first release of Starstrux. Components use the `x-strux::` namespace, such a
   - Rows added to a `form-repeater` were invisible, because Preline's copy of the template row kept its `hidden` class. They show now.
   - `dropdown`, `subnav.dropdown` and `mega-menu` no longer need the app to define `App\View\Support\ActiveLabel`.
 
-[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.6.0...main
+[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.6.1...main
+[0.6.1]: https://github.com/boldlygrow/starstrux/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/boldlygrow/starstrux/compare/0.5.1...0.6.0
 [0.5.1]: https://github.com/boldlygrow/starstrux/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/boldlygrow/starstrux/releases/tag/0.5.0
