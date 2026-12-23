@@ -50,8 +50,9 @@
         Wraps itself in <li> so callers can drop items directly inside
         a <x-strux::sidebar.group> without managing list markup.
 
-        For icon-only usage in mini sidebars, omit the slot — the
-        component still renders correctly with just the icon.
+        For icon-only usage in mini sidebars, omit the slot and pass an
+        `aria-label`, so the link keeps a name: it lands on the link,
+        like any other attribute.
 
     Examples
         <x-strux::sidebar.item href="{{ route('dashboard') }}" icon="phosphor-house" activeRoute="dashboard">Dashboard</x-strux::sidebar.item>
@@ -64,7 +65,7 @@
             disabled tooltip="Complete the earlier steps to unlock this one.">CLI Setup</x-strux::sidebar.item>
 
         // icon-only (mini sidebar)
-        <x-strux::sidebar.item href="/" icon="phosphor-house" active />
+        <x-strux::sidebar.item href="/" icon="phosphor-house" aria-label="Dashboard" active />
 --}}
 @props([
     'href' => null,

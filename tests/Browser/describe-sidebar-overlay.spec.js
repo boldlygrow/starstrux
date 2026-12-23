@@ -59,24 +59,39 @@ test.describe('describe-sidebar overlay (struxDialog)', () => {
         expectNoErrors(errors);
     });
 
-    test('with `open` it renders open but not modal, and its close button closes it', async ({ page }) => {
+    test('with `open` it renders open but not modal; Escape inside it closes it, and focus moves on to the page', async ({ page }) => {
         const errors = await openFixture(page, 'describe-sidebar-overlay');
         const linked = page.locator('#linked-drawer');
         const close = page.locator('#linked-drawer button[aria-label="Close"]');
 
         await expect(linked).toBeVisible();
         expect(await isModal(linked)).toBe(false);
-        // The page behind stays in reach, and Tab passes in and out of the drawer
+        // The page behind stays in reach, Escape there leaves the drawer open, and Tab passes in and out of it
         expect(await canFocus(page, 'before')).toBe(true);
+        await page.keyboard.press('Escape');
+        await expect(linked).toBeVisible();
         await page.locator('#open-ticket').focus();
         await page.keyboard.press('Tab');
         await expect(close).toBeFocused();
         await page.keyboard.press('Shift+Tab');
         await expect.poll(() => focused(page)).toBe('open-ticket');
 
-        await close.click();
+        // With nothing that opened it to go back to, focus moves on to the page's <main>, not the body
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Escape');
         await expect(linked).toBeHidden();
         await expect(linked).toHaveJSProperty('open', false);
+        await expect.poll(() => focused(page)).toBe('fixture');
+        expectNoErrors(errors);
+    });
+
+    test('with `open`, its close button closes it, and focus moves on to the page', async ({ page }) => {
+        const errors = await openFixture(page, 'describe-sidebar-overlay');
+        const linked = page.locator('#linked-drawer');
+
+        await page.locator('#linked-drawer button[aria-label="Close"]').click();
+        await expect(linked).toBeHidden();
+        await expect.poll(() => focused(page)).toBe('fixture');
         expectNoErrors(errors);
     });
 

@@ -19,8 +19,11 @@
                    element with data-strux-open="{id}" (a kanban card),
                    with its own close button. Needs `id`.              false
         open       bool — overlay only: render it already open, not modal  false
-                   (a deep link to a card); a page that wants it modal
-                   dispatches strux-open-dialog on load
+                   (a deep link to a card). The page stays usable;
+                   Escape (with focus in it) or its close button closes
+                   it, and focus moves on to the page's <main>. A page
+                   that wants it modal leaves `open` off and dispatches
+                   strux-open-dialog on load
 
     Slots
         header   usually <x-strux::describe-sidebar.header>                  optional
@@ -46,7 +49,8 @@
         Give the first tab and panel `active`; the selection survives a
         Livewire morph.
         As an overlay it is 27rem wide (full width on phones), with a
-        backdrop; Esc and the close button dismiss it.
+        backdrop; Esc and the close button dismiss it, and focus goes back
+        to what opened it.
         Inside a Filament slide-over (RecordActions::preview()) the drawer is
         the frame: the sidebar drops its edge and background, its text lines
         up with the drawer's heading, and its section hairlines run 12px past
