@@ -55,6 +55,11 @@
     "config": {
         "allow-plugins": {
             "pestphp/pest-plugin": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "openspout's ODS and XLSX readers (memory exhaustion on a crafted file). Filament reads CSV for imports and writes XLSX for exports, so neither reaches them. Filament 5.12 requires openspout ^4.23, all affected; remove this once Filament allows openspout 5.16.1 or newer."
+            }
         }
     }
 }
