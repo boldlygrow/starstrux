@@ -69,7 +69,7 @@
   },
   "navbar": {
     "links": [
-      { "label": "0.6.1", "href": "https://github.com/boldlygrow/starstrux/releases/tag/0.6.1" },
+      { "label": "0.6.2", "href": "https://github.com/boldlygrow/starstrux/releases/tag/0.6.2" },
       { "label": "Changelog", "href": "https://github.com/boldlygrow/starstrux/blob/main/CHANGELOG.md" },
       { "type": "github", "href": "https://github.com/boldlygrow/starstrux" }
     ],

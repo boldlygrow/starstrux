@@ -4,6 +4,46 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-23
+
+### Added
+
+- **One placement for everything that floats**
+  - `<x-strux::floating.script>` defines `window.struxPlaceFloating(anchor, floating, options)`, the placement that menus, tooltips, popovers and the select now share. The app layout loads it, and so does each of their scripts, so a layout of your own that includes `<x-strux::dropdown.script />`, `<x-strux::tooltip.script />` or `<x-strux::select.script />` gets it with them.
+  - **Why:** three copies of the same placement had drifted apart; one of them caused the select bug fixed below.
+- **Documentation**
+  - A Diagrams page under Page Patterns, for `<x-strux::flow>`: building a graph with `FlowGraph`, the modes, edit mode with Livewire and `InteractsWithFlow`, setting AlpineFlow up, the CSP rules and accessibility.
+  - The Chart page shows how to register Chart.js (`npm install chart.js@4.6.1` and `window.struxChartJs`) and which colours a series takes.
+  - An Interactive components page under Contributing, for building a menu, a dialog or a picker the way Starstrux builds its own.
+  - Every component page shows the component in light and dark, and the home page shows a whole app page.
+
+### Removed
+
+- **`docs/components.md`**, the hand-written component guide
+  - **Why:** the reference generated from each component's docblock (`docs/components/`, and the documentation site) replaced it; the two had started to disagree.
+  - **How:** read a component's page in `docs/components/` or on the site, or its docblock.
+
+### Fixed
+
+- **A value a component takes from its parent can be passed to the component itself**
+  - Before, `level` on `card.title`, `id` on `modal.header` and the like failed with "Undefined variable", `id` on a tab or tab panel was ignored and drawn twice, and `flush` on `list-group.item` landed on the element. Now the passed value wins over the parent's. `<x-strux::app-sidebar.search-panel id="find">` names its field `find-search`.
+- **Screen readers and the keyboard in the nav**
+  - A tooltip around a tab (`<x-strux::app-sidebar.tab>`, the describe-sidebar rail) is hidden from screen readers; while open it sat inside the tab list.
+  - A minified push-mini sidebar keeps each row's label for screen readers, and a collapsible group's toggle hides with its label instead of staying in the tab order as an empty button.
+- **A push-mini sidebar without a `header` gives its minify toggle the top row to itself**
+  - It sat over the end of the first row, and once minified over the first row's icon. The first group now starts 36px lower.
+- **A select with `placement="top"` or `"bottom"` stays on that side**
+  - When its list was taller than the room there, it opened on the other side part of the time. It now stays, capped to the room.
+- **An open drawer closes on Escape, and focus never drops to the page body**
+  - A describe-sidebar drawer rendered with `open` closes on Escape while focus is inside it. Closing any dialog with nothing to return focus to moves focus to the page's `<main>`.
+- **The sidebar `mini` example** names its icon-only items with `aria-label`.
+
+### Security
+
+- **An advisory on openspout blocks `composer update`**
+  - Packagist's PKSA-fzw3-cjhk-3239 (openspout's ODS and XLSX readers exhaust memory on a crafted file) covers every openspout version Filament 5.12 allows, so Composer refuses to resolve them. Starstrux's own installs ignore it; an app needs the same.
+  - **How:** check that your app doesn't read untrusted ODS or XLSX files with openspout (Filament reads CSV for imports and writes XLSX for exports), then add under `config` in your `composer.json`: `"audit": {"ignore": {"PKSA-fzw3-cjhk-3239": "<your reason>"}}`. Remove it once Filament allows openspout 5.16.1 or newer.
+
 ## [0.6.1] - 2026-12-21
 
 ### Added
@@ -588,7 +628,8 @@ The first release of Starstrux. Components use the `x-strux::` namespace, such a
   - Rows added to a `form-repeater` were invisible, because Preline's copy of the template row kept its `hidden` class. They show now.
   - `dropdown`, `subnav.dropdown` and `mega-menu` no longer need the app to define `App\View\Support\ActiveLabel`.
 
-[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.6.1...main
+[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.6.2...main
+[0.6.2]: https://github.com/boldlygrow/starstrux/compare/0.6.1...0.6.2
 [0.6.1]: https://github.com/boldlygrow/starstrux/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/boldlygrow/starstrux/compare/0.5.1...0.6.0
 [0.5.1]: https://github.com/boldlygrow/starstrux/compare/0.5.0...0.5.1
