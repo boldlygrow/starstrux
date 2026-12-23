@@ -14,8 +14,10 @@
                  wire:click), drawn the same
         icon     icon name (e.g. 'phosphor-house')               null
                  Leading icon. In mini / minified sidebars only the icon
-                 is shown — the label and badge hide inside a minified
-                 rail (`in-data-minified:hidden`).
+                 is shown: inside a minified rail the badge hides and
+                 the label is kept for screen readers alone
+                 (`in-data-minified:sr-only`), so the link keeps its
+                 name.
         active   bool                                            false
                  Marks the item as the current page. Applies the `primary`
                  button variant and `aria-current="page"`. Usually you want
@@ -107,7 +109,7 @@
                 <x-icon :name="$icon" class="size-5 shrink-0" />
             @endif
 
-            <span class="in-data-minified:hidden flex-1 truncate text-start">{{ $slot }}</span>
+            <span class="in-data-minified:sr-only flex-1 truncate text-start">{{ $slot }}</span>
 
             @if (filled($badge))
                 {{-- A count: a small mono badge (4px corners, like status badges), not a

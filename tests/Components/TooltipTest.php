@@ -65,6 +65,14 @@ describe('tooltip', function () use ($xpath) {
         expect($dom->query('//button')->item(0)->hasAttribute('aria-describedby'))->toBeFalse();
     });
 
+    it('keeps a tab\'s bubble out of the accessibility tree, since a tab list may own only tabs', function () use ($xpath) {
+        $tab = $xpath($this->render('<x-strux::tooltip text="Access"><button type="button" role="tab" aria-label="Access, 2" tabindex="-1">A</button></x-strux::tooltip>'));
+        $button = $xpath($this->render('<x-strux::tooltip text="Export"><button type="button">A</button></x-strux::tooltip>'));
+
+        expect($tab->query('//span[@role="tooltip"]')->item(0)->getAttribute('aria-hidden'))->toBe('true')
+            ->and($button->query('//span[@role="tooltip"]')->item(0)->hasAttribute('aria-hidden'))->toBeFalse();
+    });
+
     it('describes a disabled control when nothing can take focus, so a screen reader still hears why', function () use ($xpath) {
         $dom = $xpath($this->render('<x-strux::tooltip text="Read-only access"><button type="button" disabled>Edit</button></x-strux::tooltip>'));
         $id = $dom->query('//span[@role="tooltip"]')->item(0)->getAttribute('id');

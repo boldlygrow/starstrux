@@ -18,7 +18,9 @@ Variants:
    docked as a static side rail from lg.
   - push-mini   Default-width sidebar with a toggle (from lg) that
    minifies it to a 64px (w-16) icon rail; the rows' labels
-   hide and the rail carries `data-minified`.
+   hide and the rail carries `data-minified`. The toggle
+   sits at the top end, in the `header` when there is
+   one; without one the rows start below it.
   - mini        Always-on icon-only rail (w-16). No expand toggle.
   - drawer      Navigation on phones: a drawer at every width, opened
    from a menu button (in layouts.app's `topbar`, say). It
@@ -164,8 +166,10 @@ Collapsible: the struxCollapsible Alpine component
 the rows are a region named by it, animated open and shut in 200ms.
 A Livewire update keeps the state the user left it in.
 
-In a minified rail the label and caret hide (`in-data-minified:`)
-so only the items' icons remain.
+In a minified rail the label hides, and a collapsible group's
+toggle with it (`in-data-minified:hidden`), so only the items'
+icons remain; a shut group stays shut until the sidebar is
+expanded again.
 
 ### Attributes
 
@@ -195,7 +199,7 @@ a button for an action (a wire:click), drawn the same
 </ResponseField>
 
 <ResponseField name="icon" type="icon name (e.g. 'phosphor-house')" default="null">
-Leading icon. In mini / minified sidebars only the icon is shown — the label and badge hide inside a minified rail (`in-data-minified:hidden`).
+Leading icon. In mini / minified sidebars only the icon is shown: inside a minified rail the badge hides and the label is kept for screen readers alone (`in-data-minified:sr-only`), so the link keeps its name.
 </ResponseField>
 
 <ResponseField name="active" type="bool" default="false">
