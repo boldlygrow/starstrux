@@ -5,9 +5,9 @@
   "name": "Starstrux",
   "description": "Blade components for Laravel apps, built on design tokens, with light and dark mode both first-class.",
   "colors": {
-    "primary": "#B002ED",
-    "light": "#CD60FF",
-    "dark": "#9500C8"
+    "primary": "#1373AC",
+    "light": "#3C98D7",
+    "dark": "#0E6091"
   },
   "background": {
     "color": { "light": "#FFFFFF", "dark": "#070709" }

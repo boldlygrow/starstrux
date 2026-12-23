@@ -16,6 +16,10 @@
 /* themes/starstrux.css, each named where it's set. Keep them in step      */
 /* when a token changes. Contrast figures are WCAG ratios.                 */
 /*                                                                         */
+/* The accent is Starstrux's named blue (hue 242), not the default purple: */
+/* the steps of Branding::accentRamp('blue') and accentDarkRamp('blue'),   */
+/* as a product with theme.accent = 'blue' gets them.                      */
+/*                                                                         */
 /* How it reaches Mintlify:                                                */
 /*   1. --strux-* properties: the Starstrux tokens, per mode.              */
 /*   2. Mintlify's own role variables (--text-main-*, --stroke-main-*…)    */
@@ -48,8 +52,8 @@
   /* Text: two colours. */
   --strux-text-default: #0e0f11; /* --text-default: ink, 18.9:1 on white */
   --strux-text-subtle: #4d4e50; /* --text-subtle: ink-600, 8.3:1 on white, 7.8:1 on the shell */
-  --strux-text-accent: #b002ed; /* --text-accent: accent-600, 5.2:1 on white, 4.8:1 on the shell */
-  --strux-text-accent-strong: #9500c8; /* --primary-700: accent-700, the current nav row, 5.4:1 on its tint */
+  --strux-text-accent: #1373ac; /* --text-accent: accent-600 of the blue accent (242), 5.2:1 on white, 4.9:1 on the shell */
+  --strux-text-accent-strong: #0e6091; /* --primary-700: accent-700, the current nav row, 5.9:1 on its tint */
 
   /* Lines: translucent ink, so they sit right on any surface. */
   --strux-border-base: color-mix(in oklab, #0e0f11 13%, transparent); /* --border-base */
@@ -57,7 +61,7 @@
   --strux-border-strong: color-mix(in oklab, #0e0f11 22%, transparent); /* --border-strong */
   --strux-border-control: #8c8f92; /* --border-control: 3.2:1 on white */
   --strux-border-control-hover: #686b6e; /* --border-control-hover: 5.3:1 */
-  --strux-border-focus: #b002ed; /* --border-focus: accent-600, 5.2:1 */
+  --strux-border-focus: #1373ac; /* --border-focus: accent-600, 5.2:1 */
 
   /* Cards: shadow-2xs; the 1px top highlight is dark mode's alone. */
   --strux-shadow-card: 0 1px rgb(0 0 0 / 0.05); /* Tailwind's --shadow-2xs */
@@ -66,11 +70,11 @@
   --strux-font-mono: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; /* --font-mono */
 
   /* The docs home page's band (section 7), the same in both modes. */
-  --strux-band-bg: #44015b; /* accent-950 */
+  --strux-band-bg: #032942; /* accent-950 */
   --strux-band-title: #ffffff; /* white, 15.0:1 on the band */
-  --strux-band-text: #efd2ff; /* accent-200, 10.9:1 */
-  --strux-band-label: #e4afff; /* accent-300, 8.5:1 */
-  --strux-band-focus: #cd60ff; /* accent-450, 4.8:1 (accent-600 would be 2.9:1) */
+  --strux-band-text: #bfe1fb; /* accent-200, 11.0:1 */
+  --strux-band-label: #8ccaf9; /* accent-300, 8.5:1 */
+  --strux-band-focus: #2999de; /* accent-450, 4.8:1 (accent-600 would be 2.9:1) */
 }
 
 html.dark {
@@ -84,15 +88,15 @@ html.dark {
 
   --strux-text-default: #ffffff; /* --text-default: white */
   --strux-text-subtle: #acadaf; /* --text-subtle: ink-300, 8.5:1 on the card, 9.0:1 on the page */
-  --strux-text-accent: #cd60ff; /* --text-accent: accent-450, 6.1:1 on the card */
-  --strux-text-accent-strong: #cd60ff; /* the current nav row keeps --primary (accent-450) in dark */
+  --strux-text-accent: #3c98d7; /* --text-accent: accent-450 of the blue's dark ramp, 6.0:1 on the card */
+  --strux-text-accent-strong: #3c98d7; /* the current nav row keeps --primary (accent-450) in dark */
 
   --strux-border-base: color-mix(in oklab, #ffffff 14%, transparent); /* --border-base */
   --strux-border-subtle: color-mix(in oklab, #ffffff 6%, transparent); /* --border-subtle */
   --strux-border-strong: color-mix(in oklab, #ffffff 22%, transparent); /* --border-strong */
   --strux-border-control: #626567; /* --border-control: 3.2:1 on a field */
   --strux-border-control-hover: #7e8183; /* --border-control-hover */
-  --strux-border-focus: #cd60ff; /* --border-focus: accent-450, 5.9:1 */
+  --strux-border-focus: #3c98d7; /* --border-focus: accent-450, 6.0:1 on the card, 6.4:1 on the page */
 
   --strux-card-highlight: color-mix(in oklab, #ffffff 5%, transparent); /* --card-highlight */
 }
@@ -460,9 +464,9 @@ pre {
 
 /* Starstrux's accent icon tile (the header tile recipe, 40px with 6px
    corners on a small card): the accent at 10%, an inset ring at 25%, the
-   icon in the accent (4.3:1 light, 5.5:1 dark; an icon needs 3:1). The
+   icon in the accent (4.5:1 light, 5.5:1 dark; an icon needs 3:1). The
    same tile holds a step's number, in accent-700 in light mode because a
-   number is text (5.7:1; 5.9:1 dark). */
+   number is text (5.9:1; 5.5:1 dark). */
 [data-component-item="card-icon"] {
   box-sizing: border-box;
   width: 2.5rem;
