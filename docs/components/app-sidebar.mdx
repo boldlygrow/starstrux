@@ -9,6 +9,11 @@ description: "The signed-in shell's navigation as one block: an optional 64px ic
 
 The signed-in shell's navigation as one block: an optional 64px icon rail beside the 260px section panel. For pages that place their own shell; `<x-strux::layouts.app>` places the two columns itself (pass an `<x-strux::app-sidebar.rail>` as its `rail` slot and an `<x-strux::app-sidebar.panel>` as its `nav` slot).
 
+<Frame caption="The first example below, rendered.">
+  <img className="block dark:hidden" src="/images/components/app-sidebar-light.webp" alt="The App Sidebar component in light mode" />
+  <img className="hidden dark:block" src="/images/components/app-sidebar-dark.webp" alt="The App Sidebar component in dark mode" />
+</Frame>
+
 ## Props
 
 <ResponseField name="width" type="string" default="'w-65'">

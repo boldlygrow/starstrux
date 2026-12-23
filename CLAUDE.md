@@ -23,7 +23,10 @@ holds notes only agents read). `docs/internal/` holds the maintainers'
 records (the design spec, the 2026-11 brief, the accessibility audit) and is
 left out of the site by `docs/.mintignore`. Examples in the docs name the demo
 company, Redshirt Systems. Check a docs change from `docs/` with
-`npx mint validate` and `npx mint broken-links`.
+`npx mint validate` and `npx mint broken-links`. Each component page shows
+the component in both modes, from `npm run docs:screenshots -- <page>`:
+capture it again when a component's look changes (CONTRIBUTING.md,
+"Documentation Screenshots").
 
 The site wears Starstrux's look: Mintlify's Aspen theme, set in
 `docs/docs.json` (the accent, the white page, the fonts, the logo, the top

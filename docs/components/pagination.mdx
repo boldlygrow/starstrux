@@ -7,6 +7,11 @@ description: "Pagination as a bordered group of page buttons."
 
 `<x-strux::pagination>`
 
+<Frame caption="Eloquent paginator, controller-rendered page.">
+  <img className="block dark:hidden" src="/images/components/pagination-light.webp" alt="The Pagination component in light mode" />
+  <img className="hidden dark:block" src="/images/components/pagination-dark.webp" alt="The Pagination component in dark mode" />
+</Frame>
+
 Renders a `<nav>` of segmented buttons: Previous, page numbers (with ellipses
 when totalPages exceeds the visible window), and Next. Adjacent borders
 collapse via -space-x-px so the row reads as one segmented control.

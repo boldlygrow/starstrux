@@ -7,6 +7,11 @@ description: "A textarea with an optional floating label, sizes, helper text, an
 
 `<x-strux::textarea>`
 
+<Frame caption="The first example below, rendered.">
+  <img className="block dark:hidden" src="/images/components/textarea-light.webp" alt="The Textarea component in light mode" />
+  <img className="hidden dark:block" src="/images/components/textarea-dark.webp" alt="The Textarea component in dark mode" />
+</Frame>
+
 Renders a single `<textarea>`, optionally wrapped in a floating-label
 container when `label` is provided. Errors flow in automatically from
 the Laravel `$errors` bag, keyed on the `name` prop — same pattern as

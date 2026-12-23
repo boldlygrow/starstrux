@@ -9,6 +9,11 @@ description: "A node-and-edge diagram: conditions feeding rules, a group feeding
 
 A node-and-edge diagram: conditions feeding rules, a group feeding apps, an inheritance chain. PHP lays it out (BoldlyGrow\Starstrux\Flow\LayeredLayout) and draws it as a static SVG, with a List view that names every node and connection in words. In explore mode (the default) AlpineFlow then takes over the drawing, adding pan, zoom, selection and keyboard navigation. Build the graph with BoldlyGrow\Starstrux\Flow\FlowGraph:
 
+<Frame caption="A static diagram: two conditions feeding a rule that grants a group.">
+  <img className="block dark:hidden" src="/images/components/flow-light.webp" alt="The Flow component in light mode" />
+  <img className="hidden dark:block" src="/images/components/flow-dark.webp" alt="The Flow component in dark mode" />
+</Frame>
+
 ```blade
 @php
     $graph = \BoldlyGrow\Starstrux\Flow\FlowGraph::make()

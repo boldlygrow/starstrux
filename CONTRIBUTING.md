@@ -20,6 +20,10 @@ npm run test:browser
 
 Building an interactive component (a menu, a dialog, a picker): Starstrux uses no UI JavaScript library, so follow the recipe in the `blade-components` skill, under "Interactive components: building on Alpine". It covers the WAI-ARIA pattern to follow, how to register the Alpine component under the strict CSP, the top layer for anything that floats, what survives a Livewire morph, and the browser test to write.
 
+## Documentation Screenshots
+
+Each component's page in the documentation (`docs/components/`) shows it in light and dark mode, captured from the examples in its docblock. When a component's look changes, or its first example does, capture it again and commit the images with the change: `npm run docs:screenshots -- <page>` (one or more pages, by their file names in `docs/components/`; no names for all of them and the home page's picture, `docs/images/home/record-split.webp`, which takes about ten minutes). `bin/docs-screenshots.mjs` renders each page through Testbench (`tests/Browser/RenderScreenshotsTest.php`), captures it with Playwright, writes `docs/images/components/<page>-light.webp` and `-dark.webp`, and regenerates the reference. `tests/Browser/screenshots/config.php` says which examples a screenshot shows, how wide, in what pose (a menu open, a dialog shown), and which components draw nothing; `tests/DocsComponentsTest.php` fails while a component page has no screenshot and isn't listed there as drawing nothing.
+
 ## Local Development With a Consuming App
 
 To work on the package alongside an app, check it out as a **sibling** of the app and symlink it into the app's `vendor/` directory, so edits reach the app's Vite build with no publish and no `composer update`:

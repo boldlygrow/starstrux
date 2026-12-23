@@ -7,6 +7,11 @@ description: "Single-field POST form with a trailing icon submit button."
 
 `<x-strux::input-submit>`
 
+<Frame caption="Bare quick-add form.">
+  <img className="block dark:hidden" src="/images/components/input-submit-light.webp" alt="The Input Submit component in light mode" />
+  <img className="hidden dark:block" src="/images/components/input-submit-dark.webp" alt="The Input Submit component in dark mode" />
+</Frame>
+
 A field with a trailing button joined to it, in a
 self-contained `<form>`. CSRF is baked in. PUT/PATCH/DELETE are spoofed via
 @method on a POST form. The default slot is reserved for additional

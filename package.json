@@ -5,7 +5,8 @@
   "scripts": {
     "test:browser": "npm run browser:fixtures && npm run browser:css && playwright test",
     "browser:fixtures": "STRUX_BROWSER_BUILD=1 vendor/bin/pest tests/Browser/RenderFixturesTest.php",
-    "browser:css": "tailwindcss -i tests/Browser/app.css -o tests/Browser/build/app.css"
+    "browser:css": "tailwindcss -i tests/Browser/app.css -o tests/Browser/build/app.css",
+    "docs:screenshots": "node bin/docs-screenshots.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",

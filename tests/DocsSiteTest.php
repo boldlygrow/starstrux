@@ -4,7 +4,7 @@
  * The documentation site (docs/, on Mintlify) shows the newest release as a chip in its top bar: a link in
  * docs/docs.json's navbar.links, labelled with the version and pointing at its release tag. These tests hold the chip
  * to the newest release in CHANGELOG.md, so a release's changelog pull request fails until the chip is bumped with it,
- * and check that the logo and favicon docs.json names are there.
+ * and check that the logo and favicon docs.json names, and every image a page shows, are there.
  */
 
 /** @return array<string, mixed> docs/docs.json, decoded */
@@ -36,4 +36,24 @@ it('has the logo and favicon files it names', function () {
     foreach ($paths as $path) {
         expect(dirname(__DIR__) . '/docs' . $path)->toBeFile();
     }
+});
+
+it('has every image its pages show', function () {
+    $docs = dirname(__DIR__) . '/docs';
+    $missing = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($docs, FilesystemIterator::SKIP_DOTS)) as $file) {
+        if (! str_ends_with($file->getFilename(), '.mdx')) {
+            continue;
+        }
+        // Images the page shows, not ones in its code examples.
+        $mdx = preg_replace('/^(`{3,}).*?^\1\s*$/ms', '', (string) file_get_contents($file->getPathname()));
+        preg_match_all('#src="(/images/[^"]+)"#', $mdx, $m);
+        foreach ($m[1] as $src) {
+            if (! is_file($docs . $src)) {
+                $missing[] = substr($file->getPathname(), strlen($docs) + 1) . ': ' . $src;
+            }
+        }
+    }
+
+    expect($missing)->toBe([], 'These images are shown but missing (npm run docs:screenshots draws the screenshots).');
 });

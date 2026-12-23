@@ -7,6 +7,11 @@ description: "Monospace code block with copy-to-clipboard."
 
 `<x-strux::code-block>`
 
+<Frame caption="String prop form (preferred when the snippet comes from PHP); slot form (use when the snippet is literal markup).">
+  <img className="block dark:hidden" src="/images/components/code-block-light.webp" alt="The Code Block component in light mode" />
+  <img className="hidden dark:block" src="/images/components/code-block-dark.webp" alt="The Code Block component in dark mode" />
+</Frame>
+
 Used for CLI install snippets, API examples, configuration samples. A primary
 copy button sits in the top-right corner and flips to a filled emerald check
 for three seconds on click.

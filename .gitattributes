@@ -1,0 +1,2 @@
+# The documentation site's screenshots stay out of the archive Composer installs.
+/docs/images export-ignore
