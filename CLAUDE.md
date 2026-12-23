@@ -26,12 +26,14 @@ company, Redshirt Systems. Check a docs change from `docs/` with
 `npx mint validate` and `npx mint broken-links`.
 
 The site wears Starstrux's look: Mintlify's Aspen theme, set in
-`docs/docs.json` (the accent, the page's grey, the fonts), dressed by
-`docs/starstrux.css`, which copies Starstrux's role tokens as hex values, each
-commented with the token it comes from. The copy doesn't follow the tokens by
-itself: a change to a colour, a radius or a font in `resources/css/` changes
-its copy in `docs/starstrux.css` (and `docs/docs.json` for the accent and the
-page's grey) in the same pull request.
+`docs/docs.json` (the accent, the white page, the fonts, the logo, the top
+bar's links and button), dressed by `docs/starstrux.css`, which copies
+Starstrux's role tokens as hex values, each commented with the token it comes
+from. The copy doesn't follow the tokens by itself: a change to a colour, a
+radius or a font in `resources/css/` changes its copy in `docs/starstrux.css`
+(and `docs/docs.json` for the accent and the page's colour) in the same pull
+request. The top bar's version chip, a link in `docs/docs.json`, is bumped with
+every release; `tests/DocsSiteTest.php` fails until it names the newest one.
 
 ## Design language (read this before any visual work)
 

@@ -85,7 +85,7 @@ This changelog is for the developers of the apps built on Starstrux. Describe wh
 ### Releasing
 
 1. Run `/changelog` and commit `CHANGELOG.md` as changes merge, so `## [Unreleased]` stays current.
-2. **Release:** run `/changelog 0.2.0`. It renames `## [Unreleased]` to `## [0.2.0] - YYYY-MM-DD`, adds an empty `## [Unreleased]` above it, and adds `[0.2.0]: https://github.com/boldlygrow/starstrux/compare/0.1.0...0.2.0` to the link references. For the first release, use `https://github.com/boldlygrow/starstrux/releases/tag/0.1.0`. Merge `CHANGELOG.md` to `main` in its own pull request, then tag `0.2.0` on that merge commit and push the tag.
+2. **Release:** run `/changelog 0.2.0`. It renames `## [Unreleased]` to `## [0.2.0] - YYYY-MM-DD`, adds an empty `## [Unreleased]` above it, and adds `[0.2.0]: https://github.com/boldlygrow/starstrux/compare/0.1.0...0.2.0` to the link references. For the first release, use `https://github.com/boldlygrow/starstrux/releases/tag/0.1.0`. Merge `CHANGELOG.md` to `main` in its own pull request, with the version chip in `docs/docs.json` bumped in it (its label and its release link; `tests/DocsSiteTest.php` fails until it names the new version), then tag `0.2.0` on that merge commit and push the tag.
 3. Publish the tag's section as its GitHub release notes: `gh release create 0.2.0 --verify-tag --title 0.2.0 --notes-file <the section>`. Mark a pre-release with `--prerelease`.
 
 ## Commit Messages and Pull Requests

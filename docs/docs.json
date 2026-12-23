@@ -10,12 +10,14 @@
     "dark": "#9500C8"
   },
   "background": {
-    "color": { "light": "#F7F8FB", "dark": "#070709" }
+    "color": { "light": "#FFFFFF", "dark": "#070709" }
   },
   "fonts": {
     "heading": { "family": "Geist", "weight": 600 },
     "body": { "family": "Inter" }
   },
+  "logo": { "light": "/logo/light.png", "dark": "/logo/dark.png" },
+  "favicon": "/favicon.png",
   "appearance": { "default": "system" },
   "icons": { "library": "lucide" },
   "navigation": {
@@ -66,11 +68,14 @@
   },
   "navbar": {
     "links": [
-      { "label": "Changelog", "href": "https://github.com/boldlygrow/starstrux/blob/main/CHANGELOG.md" }
+      { "label": "0.6.1", "href": "https://github.com/boldlygrow/starstrux/releases/tag/0.6.1" },
+      { "label": "Changelog", "href": "https://github.com/boldlygrow/starstrux/blob/main/CHANGELOG.md" },
+      { "type": "github", "href": "https://github.com/boldlygrow/starstrux" }
     ],
     "primary": {
-      "type": "github",
-      "href": "https://github.com/boldlygrow/starstrux"
+      "type": "button",
+      "label": "Get Started",
+      "href": "/quickstart"
     }
   },
   "footer": {

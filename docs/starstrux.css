@@ -6,8 +6,10 @@
 /* neutral ink greys in both modes, two text colours, translucent 1px      */
 /* hairlines, cards with a hairline edge and a faint shadow, corners of    */
 /* 6px and 8px, Red Hat Mono for code, eyebrows for labels, and a 2px      */
-/* accent focus ring. docs.json carries what it can: the accent, the       */
-/* page's grey, the fonts for text and titles.                             */
+/* accent focus ring; a 16px body for reading, one 60px top bar, accent    */
+/* icon tiles, and an accent band on the home page. docs.json carries what */
+/* it can: the accent, the white page, the fonts for text and titles, the  */
+/* logo and favicon, and the top bar's links and button.                   */
 /*                                                                         */
 /* The values are Starstrux's own role tokens, copied as hex from          */
 /* resources/css/theme-tokens.css, theme-light.css, theme-dark.css and     */
@@ -33,8 +35,10 @@
 /* ---------- 1. Starstrux tokens ---------- */
 
 :root {
-  /* Surfaces. The page is the shell grey (docs.json background.color);
-     cards, code blocks and tables are white on it, as in the app. */
+  /* Surfaces. The page is white (docs.json background.color), the canvas
+     a long read wants; cards, code blocks and tables are white on it,
+     each with its border-base edge, so they still read as surfaces. */
+  --strux-bg-page: #ffffff; /* --bg-base: white, the canvas */
   --strux-bg-base: #ffffff; /* --bg-base: white */
   --strux-bg-subtle: #f7f8fb; /* --bg-subtle: ink-25, the shell */
   --strux-bg-muted: #f0f2f4; /* --bg-muted: ink-50, quiet fills */
@@ -60,11 +64,19 @@
   --strux-card-highlight: transparent; /* --card-highlight */
 
   --strux-font-mono: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; /* --font-mono */
+
+  /* The docs home page's band (section 7), the same in both modes. */
+  --strux-band-bg: #44015b; /* accent-950 */
+  --strux-band-title: #ffffff; /* white, 15.0:1 on the band */
+  --strux-band-text: #efd2ff; /* accent-200, 10.9:1 */
+  --strux-band-label: #e4afff; /* accent-300, 8.5:1 */
+  --strux-band-focus: #cd60ff; /* accent-450, 4.8:1 (accent-600 would be 2.9:1) */
 }
 
 html.dark {
   /* Neutral grey, never navy: ink-925 cards on an ink-950 page. */
   --strux-bg-base: #0f1012; /* --bg-base: ink-925 */
+  --strux-bg-page: #070709; /* --bg-subtle: ink-950, the page under ink-925 cards */
   --strux-bg-subtle: #070709; /* --bg-subtle: ink-950 */
   --strux-bg-muted: color-mix(in oklab, #ffffff 6%, transparent); /* --bg-muted */
   --strux-bg-raised: #121315; /* --bg-raised: ink-900 */
@@ -98,7 +110,8 @@ html.dark {
   --icon-main-base: var(--strux-text-subtle); /* --icon-subtle */
   --icon-main-weak: var(--strux-text-subtle);
 
-  /* Cards on the shell. */
+  /* The page, and cards on it. */
+  --surface-main-surface-0: var(--strux-bg-page);
   --surface-main-surface-1: var(--strux-bg-base);
   --surface-main-surface-2: var(--strux-bg-raised);
 
@@ -120,17 +133,34 @@ html.dark {
 
 /* ---------- 3. Type ---------- */
 
-/* Prose: 14px on a 21px line (text-base), in the default text colour. */
+/* Prose: 16px on a 29px line (1.8), in the default text colour. A long
+   read on a white page wants more room than the app's 14px on 21px
+   (text-base); 16px is on Starstrux's scale. */
 [data-layout-item="article"] {
   color: var(--strux-text-default);
+  font-size: 1rem;
+  line-height: 1.8125rem;
+}
+
+/* Callouts read as paragraphs, at the body's size (Mintlify sets 15px,
+   off Starstrux's scale). A card's text stays compact, 14px on 21px
+   (text-base): a card is a link with a line about where it goes, not a
+   paragraph. */
+[data-component-item="alert-description"] {
+  font-size: 1rem;
+  line-height: 1.8125rem;
+}
+
+[data-component-item="card-description"] {
   font-size: 0.875rem;
   line-height: 1.3125rem;
 }
 
 /* The page's title and headings follow Starstrux's title sizes, set in
-   Geist at 600 (docs.json fonts.heading): text-h2 (24px on 30px) for the
-   page, text-title (20px on 24px) for sections, text-h1 (16px on 24px)
-   under them, with no tracking of their own. Starstrux's scale has no
+   Geist at 600 (docs.json fonts.heading), with no tracking of their own:
+   text-h2 (24px on 30px) for the page, text-title (20px on 24px) for
+   sections, 18px on 28px (text-lg) under them, so an h3 doesn't tie the
+   16px body, and the body's 16px below that. Starstrux's scale has no
    32px, Aspen's page title. */
 [data-layout-item="page-title"] {
   font-size: 1.5rem;
@@ -146,22 +176,21 @@ html.dark {
 
 [data-layout-item="article"] h3 {
   color: var(--strux-text-default);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+[data-layout-item="article"] :is(h4, h5, h6) {
+  color: var(--strux-text-default);
   font-size: 1rem;
   line-height: 1.5rem;
 }
 
-/* A heading inside content: the body's 14px (text-base). */
-[data-layout-item="article"] :is(h4, h5, h6) {
-  color: var(--strux-text-default);
-  font-size: 0.875rem;
-  line-height: 1.3125rem;
-}
-
-/* The page's one-line summary: supporting text. */
+/* The page's one-line summary: supporting text, at the body's size. */
 [data-layout-item="page-description"] {
   color: var(--strux-text-subtle);
-  font-size: 0.875rem;
-  line-height: 1.3125rem;
+  font-size: 1rem;
+  line-height: 1.8125rem;
 }
 
 /* Labels are eyebrows: 12px, 600, capitals, wider tracking, the subtle
@@ -201,13 +230,14 @@ pre {
   font-weight: 400;
 }
 
-/* Inline code, a quiet chip: bg-muted with a hairline, 4px corners. */
+/* Inline code, a quiet chip: bg-muted with a hairline, 4px corners,
+   14px beside the 16px body. */
 [data-layout-item="article"] :not(pre) > code {
   background-color: var(--strux-bg-muted);
   border-color: var(--strux-border-base);
   border-radius: 4px;
   color: var(--strux-text-default);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 /* ---------- 4. Surfaces ---------- */
@@ -229,7 +259,7 @@ pre {
   box-shadow: none;
 }
 
-/* Cards: the same edge, on the shell. Mintlify draws a card's edge, hover
+/* Cards: the same edge, on the page. Mintlify draws a card's edge, hover
    and focus ring from its shadow parts; only the lift changes, to
    shadow-2xs. */
 [data-component-item="card"] {
@@ -245,7 +275,7 @@ pre {
 }
 
 /* A table on the page is a card too: hairlines between rows
-   (border-subtle), column heads as eyebrows, 13px cells (text-sm) in the
+   (border-subtle), column heads as eyebrows, 14px cells (text-base) in the
    default colour, 16px in from the edge. Built from Mintlify's own table
    frame variables. */
 [data-component-item="docs-table"] {
@@ -277,8 +307,8 @@ pre {
 
 [data-component-item="docs-table-cell"] {
   color: var(--alert-ink, var(--strux-text-default));
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
 }
 
 /* Callouts, frames and accordions: 6px for callouts, 8px for panels. */
@@ -335,4 +365,159 @@ pre {
   box-shadow:
     inset 0 0 0 1px var(--strux-border-focus),
     0 0 0 1px var(--strux-border-focus);
+}
+
+/* ---------- 6. The top bar ---------- */
+
+/* One 60px row on desktop: the logo, the tabs, search, then the version
+   chip, the links, the button and the mode toggle. Aspen draws two rows, a
+   56px one for the name and a 48px strip holding only the two tabs. From
+   63.875rem, Mintlify's own breakpoint for its full navbar; below it,
+   Mintlify's tablet and phone layouts are untouched. Mintlify measures the
+   header, so the sidebar and the page follow its new height. The tabs get
+   16rem and the right-hand group twice their share of what's left, so at
+   1280px the chip and Changelog show and the GitHub link sits in the "⋮"
+   menu; Mintlify moves links that don't fit into that menu. */
+@media (width >= 63.875rem) {
+  [data-layout-item="navbar"] {
+    grid-template-columns: max-content minmax(16rem, 1fr) minmax(0, 20rem) minmax(max-content, 2fr);
+    grid-template-rows: 3.75rem;
+    column-gap: 1.5rem;
+  }
+
+  [data-layout-item="navbar"] > :has(> [data-layout-item="logo"]) {
+    grid-area: 1 / 1;
+  }
+
+  [data-layout-item="tabs"] {
+    grid-area: 1 / 2;
+    align-self: stretch;
+    align-items: center;
+    margin-inline: 0;
+    padding-block: 0;
+  }
+
+  /* The one rule without a documented hook: the search entry's container
+     has none, so it's named as the navbar's second child. If Mintlify
+     reorders the navbar, search lands in the wrong column; check it after
+     a Mintlify update. */
+  [data-layout-item="navbar"] > :nth-child(2) {
+    grid-area: 1 / 3;
+  }
+
+  [data-layout-item="navbar"] > :has(> [data-layout-item="theme-toggle"]) {
+    grid-area: 1 / 4;
+  }
+
+  /* The current tab's underline on the bar's bottom line: the 32px tab is
+     centred in the 60px row, 14px above it, and the line covers the
+     header's hairline, as in Aspen's strip. */
+  [data-layout-item="tabs"] li::after {
+    bottom: -15px;
+  }
+}
+
+/* The version chip, the newest release (docs.json navbar.links; bump it
+   with every release, which tests/DocsSiteTest.php checks): Starstrux's
+   chip, 6px corners, a border-base edge, 12px at 500, in mono because
+   versions are compared. It keeps the 32px height of the buttons beside
+   it: Mintlify moves the bar's links into its menu when one of them
+   changes height. */
+[data-layout-item="navbar-links"] a[href*="/releases/tag/"] {
+  padding-inline: 0.5rem;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--strux-border-base);
+  color: var(--strux-text-subtle);
+  font-family: var(--strux-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* The bar's button (docs.json navbar.primary) is outline, Starstrux's
+   secondary-outline: filled buttons only submit a form or confirm a
+   dialog. A 3:1 control edge, a bg-muted tint on hover. The tablet and
+   phone menus repeat it at their foot. */
+:is(
+  [data-layout-item="navbar-primary"],
+  [data-layout-item="mobile-nav"] [data-component-item="button"][data-variant="brand"],
+  [data-layout-item="phone-nav"] [data-component-item="button"][data-variant="brand"]
+) {
+  background: transparent;
+  color: var(--strux-text-default);
+  box-shadow: inset 0 0 0 1px var(--strux-border-control);
+}
+
+:is(
+  [data-layout-item="navbar-primary"],
+  [data-layout-item="mobile-nav"] [data-component-item="button"][data-variant="brand"],
+  [data-layout-item="phone-nav"] [data-component-item="button"][data-variant="brand"]
+):hover {
+  background: var(--strux-bg-muted);
+  box-shadow: inset 0 0 0 1px var(--strux-border-control-hover);
+}
+
+/* ---------- 7. Character ---------- */
+
+/* Starstrux's accent icon tile (the header tile recipe, 40px with 6px
+   corners on a small card): the accent at 10%, an inset ring at 25%, the
+   icon in the accent (4.3:1 light, 5.5:1 dark; an icon needs 3:1). The
+   same tile holds a step's number, in accent-700 in light mode because a
+   number is text (5.7:1; 5.9:1 dark). */
+[data-component-item="card-icon"] {
+  box-sizing: border-box;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--strux-text-accent) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--strux-text-accent) 25%, transparent);
+  color: var(--strux-text-accent);
+}
+
+[data-component-item="steps-marker-symbol"] {
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--strux-text-accent) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--strux-text-accent) 25%, transparent);
+  color: var(--strux-text-accent-strong);
+  font-weight: 600;
+}
+
+/* The current tab's underline at Starstrux's 2px. */
+[data-layout-item="tabs"] li::after {
+  height: 2px;
+}
+
+/* The docs home page's header as a band in accent-950, 8px corners: the
+   title white, the summary accent-200, the eyebrow accent-300, and its own
+   focus ring in accent-450 in both modes. This is the documentation's front
+   door, never the app: it breaks Starstrux's "no accent-filled panels" rule
+   on purpose, and only here. In dark mode the band sits on the ink-950 page
+   by hue alone (1.3:1), as chosen. */
+html[data-current-path="/"] [data-layout-item="page-header"] {
+  --shadow-part-focus-ring: 0 0 0 2px var(--strux-band-focus);
+  padding: 1.5rem;
+  border-radius: 8px;
+  background: var(--strux-band-bg);
+}
+
+@media (width >= 47rem) {
+  html[data-current-path="/"] [data-layout-item="page-header"] {
+    padding: 2rem;
+  }
+}
+
+html[data-current-path="/"] [data-layout-item="page-header"] [data-layout-item="eyebrow"] {
+  color: var(--strux-band-label);
+}
+
+html[data-current-path="/"] [data-layout-item="page-header"] [data-layout-item="page-title"] {
+  color: var(--strux-band-title);
+}
+
+html[data-current-path="/"] [data-layout-item="page-header"] [data-layout-item="page-description"] {
+  color: var(--strux-band-text);
 }
