@@ -8,7 +8,9 @@
                     docked as a static side rail from lg.
       - push-mini   Default-width sidebar with a toggle (from lg) that
                     minifies it to a 64px (w-16) icon rail; the rows' labels
-                    hide and the rail carries `data-minified`.
+                    hide and the rail carries `data-minified`. The toggle
+                    sits at the top end, in the `header` when there is
+                    one; without one the rows start below it.
       - mini        Always-on icon-only rail (w-16). No expand toggle.
       - drawer      Navigation on phones: a drawer at every width, opened
                     from a menu button (in layouts.app's `topbar`, say). It
@@ -164,7 +166,11 @@
         @endif
 
         <!-- Body -->
-        <nav class="[&::-webkit-scrollbar-track]:bg-scrollbar-track [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb flex size-full flex-col overflow-y-auto p-3 [&::-webkit-scrollbar-thumb]:rounded-none [&::-webkit-scrollbar]:w-2">
+        {{-- Without a header the minify toggle would sit over the first row (in the 64px rail, over its icon) --}}
+        <nav @class([
+            '[&::-webkit-scrollbar-track]:bg-scrollbar-track [&::-webkit-scrollbar-thumb]:bg-scrollbar-thumb flex size-full flex-col overflow-y-auto p-3 [&::-webkit-scrollbar-thumb]:rounded-none [&::-webkit-scrollbar]:w-2',
+            'pt-12' => $isPushMini && ! isset($header),
+        ])>
             <div class="space-y-1">
                 {{ $slot }}
             </div>
