@@ -65,8 +65,8 @@ Nesting for side-by-side rails. Level 2 sits one mini rail (w-16) in, beside a l
 
 ```blade mini: always icon-only
 <x-strux::sidebar id="app-sidebar" variant="mini">
-    <x-strux::sidebar.item href="/" icon="phosphor-house" active />
-    <x-strux::sidebar.item href="/inbox" icon="phosphor-tray" />
+    <x-strux::sidebar.item href="/" icon="phosphor-house" aria-label="Dashboard" active />
+    <x-strux::sidebar.item href="/inbox" icon="phosphor-tray" aria-label="Inbox" />
 </x-strux::sidebar>
 ```
 
@@ -249,7 +249,7 @@ opens link in a new tab + rel="noopener noreferrer". Ignored when `disabled` (no
 ```
 
 ```blade icon-only (mini sidebar)
-<x-strux::sidebar.item href="/" icon="phosphor-house" active />
+<x-strux::sidebar.item href="/" icon="phosphor-house" aria-label="Dashboard" active />
 ```
 
 ### Notes
@@ -257,8 +257,9 @@ opens link in a new tab + rel="noopener noreferrer". Ignored when `disabled` (no
 Wraps itself in `<li>` so callers can drop items directly inside
 a `<x-strux::sidebar.group>` without managing list markup.
 
-For icon-only usage in mini sidebars, omit the slot — the
-component still renders correctly with just the icon.
+For icon-only usage in mini sidebars, omit the slot and pass an
+`aria-label`, so the link keeps a name: it lands on the link,
+like any other attribute.
 
 <Visibility for="agents">
 Source: `resources/views/components/sidebar/index.blade.php`, and each section's own file in `resources/views/components/sidebar/`. The docblock at the top of each file is the source of truth for its props, slots and examples, and this page is generated from them by `bin/docs-components`. When they disagree, trust the docblock, and the component's `@props` for the exact defaults.

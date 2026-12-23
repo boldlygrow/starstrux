@@ -70,8 +70,8 @@
 
         // mini: always icon-only
         <x-strux::sidebar id="app-sidebar" variant="mini">
-            <x-strux::sidebar.item href="/" icon="phosphor-house" active />
-            <x-strux::sidebar.item href="/inbox" icon="phosphor-tray" />
+            <x-strux::sidebar.item href="/" icon="phosphor-house" aria-label="Dashboard" active />
+            <x-strux::sidebar.item href="/inbox" icon="phosphor-tray" aria-label="Inbox" />
         </x-strux::sidebar>
 
         // drawer: navigation on phones, opened from a menu button

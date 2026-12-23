@@ -1,11 +1,12 @@
 {{--
     <x-strux::overlay.script>: the dialog engine for every Starstrux overlay
     (<x-strux::modal>, <x-strux::sidebar>, <x-strux::sidebar-icon>,
-    <x-strux::profile-pane>). Registers three Alpine components under the
-    strict CSP, and one document listener for the triggers. Loaded by
-    <x-strux::layouts.app> on every page, since a dialog can arrive in a
-    Livewire update, and once by each component itself for other layouts.
-    Running it twice is harmless: the guards keep one of each.
+    <x-strux::profile-pane>, <x-strux::describe-sidebar overlay>). Registers
+    three Alpine components under the strict CSP, and one document listener
+    for the triggers. Loaded by <x-strux::layouts.app> on every page, since a
+    dialog can arrive in a Livewire update, and once by each component itself
+    for other layouts. Running it twice is harmless: the guards keep one of
+    each.
 
     struxDialog, on a native <dialog>
         Opening calls showModal(): the dialog goes to the top layer over a
@@ -19,7 +20,15 @@
         press started inside the dialog (a text selection dragged out).
         Closing, however it happens (Escape, a close button, `<form
         method="dialog">`, an event), returns focus to the element that
-        opened it, if that's still on the page and visible.
+        opened it, if that's still on the page and visible. With none to
+        go back to (a dialog the server rendered open, or one whose opener
+        has gone), focus moves on to the page's main content (`#main`, the
+        page's <main>, or else the dialog's nearest landmark), never the
+        body. Focus that has already moved elsewhere stays there.
+        Non-modal: a dialog rendered with `open` (the describe-sidebar's
+        `open` prop) or shown with show() leaves the page usable: no
+        backdrop, no trap. Escape still closes it while focus is inside
+        it, as the WAI-ARIA dialog pattern has it.
         `data-close-at="48rem"`: the dialog closes itself once the window is
         that wide. A drawer whose layout hides it there (the sidebar drawer
         at md) can't leave an invisible modal over the page, and a panel
@@ -77,6 +86,21 @@
         const dialogById = (id) => {
             const el = id ? document.getElementById(String(id).replace(/^#/, '')) : null;
             return el instanceof HTMLDialogElement && el.hasAttribute('data-strux-dialog') ? el : null;
+        };
+
+        // Where focus goes when a dialog closes with no opener to go back to: the page's main content, or the
+        // dialog's nearest landmark, made focusable from script (tabindex -1) if it isn't. Never the body.
+        const mainContent = (dialog) => {
+            const target = document.getElementById('main')
+                || document.querySelector('main, [role="main"]')
+                || dialog.parentElement?.closest('[role="region"], section[aria-label], section[aria-labelledby], aside, nav, form, article');
+            if (! target || ! visible(target)) {
+                return null;
+            }
+            if (! target.hasAttribute('tabindex') && target.tabIndex < 0) {
+                target.setAttribute('tabindex', '-1');
+            }
+            return target;
         };
 
         // A dialog whose aria-labelledby points at nothing (a header that wrote its own heading without the
@@ -183,14 +207,23 @@
                         const lost = ! active || active === document.body || dialog.contains(active);
                         // Not when the dialog stays on screen docked and focus is in it: leave it there
                         const docked = dialog.contains(active) && visible(dialog);
-                        if (opener && opener.isConnected && visible(opener) && lost && ! docked) {
-                            opener.focus();
+                        if (lost && ! docked) {
+                            const target = opener && opener.isConnected && visible(opener) ? opener : mainContent(dialog);
+                            target?.focus({ preventScroll: target !== opener });
                         }
                         dialog.dispatchEvent(new CustomEvent('strux-dialog-closed', { bubbles: true, detail: { id: dialog.id } }));
                     },
-                    // Tab from the last control wraps to the first, Shift+Tab from the first to the last
+                    // Escape closes a non-modal dialog too (the browser cancels only a modal one), and only it: not a
+                    // dialog behind it. Tab from the last control wraps to the first, Shift+Tab from the first to
+                    // the last, in a modal one.
                     keydown(event) {
                         const dialog = this.$el;
+                        if (event.key === 'Escape' && ! event.defaultPrevented && dialog.open && ! dialog.matches(':modal')) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            closeDialog(dialog);
+                            return;
+                        }
                         if (event.key !== 'Tab' || event.defaultPrevented || ! dialog.matches(':modal')) {
                             return;
                         }
