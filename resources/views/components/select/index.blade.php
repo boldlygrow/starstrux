@@ -53,7 +53,8 @@
         (aria-expanded, aria-controls, aria-activedescendant) and the list
         role="listbox", its rows role="option" with aria-selected. The list
         opens in the top layer, so a dialog or a scrolling card never clips
-        it, under the button or above it when there's more room there.
+        it, under the button or above it when there's more room there
+        (`window.struxPlaceFloating`, from <x-strux::floating.script>).
         Keys, closed: Enter, Space, Down, Up open on the chosen option; Home
         and End on the first or last; a character on the first option that
         starts with it. Open: Down, Up, Home, End, Page Down, Page Up move,

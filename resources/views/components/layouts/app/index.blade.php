@@ -255,6 +255,8 @@
          <x-strux::flow.script /> itself. --}}
     <x-strux::code-block.script />
     <x-strux::chart.script />
+    {{-- The placement the tooltips, selects and menus below share --}}
+    <x-strux::floating.script />
     <x-strux::tooltip.script />
     <x-strux::select.script />
     <x-strux::choice-list.script />

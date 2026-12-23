@@ -189,6 +189,7 @@
                 "components/accordion",
                 "components/disclosure",
                 "components/dismiss",
+                "components/floating",
                 "components/overlay",
                 "components/range-slider",
                 "components/theme"

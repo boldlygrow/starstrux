@@ -39,6 +39,7 @@ return [
         // Components that draw nothing: no screenshot.
         'disclosure' => ['skip' => 'A script: the Alpine component behind disclosures. It draws nothing of its own.'],
         'dismiss' => ['skip' => 'A script: the close buttons\' Alpine component. It draws nothing of its own.'],
+        'floating' => ['skip' => 'A script: the placement menus, tooltips, popovers and the select share. It draws nothing of its own.'],
         'overlay' => ['skip' => 'A script: the dialog engine behind every overlay. It draws nothing of its own.'],
         'theme' => ['skip' => 'A <style> tag of CSS variables. It draws nothing of its own.'],
 

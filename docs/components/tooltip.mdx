@@ -60,8 +60,9 @@ The bubble is a native `popover="manual"`, so it sits in the
 browser's top layer: above everything, dialogs included, and never
 cut off by an overflow container. It goes on the `placement` side,
 flips to the other side when there's no room, and shifts to stay 8px
-inside the window. It's as wide as its text, up to 20rem; longer
-text wraps. Runs in the `struxTooltip` Alpine component
+inside the window (`window.struxPlaceFloating`, from
+`<x-strux::floating.script>`). It's as wide as its text, up to 20rem;
+longer text wraps. Runs in the `struxTooltip` Alpine component
 (`<x-strux::tooltip.script>`, loaded by `<x-strux::layouts.app>` and once
 here), under the strict CSP.
 
@@ -86,19 +87,17 @@ so callers can wrap unconditionally and pass the text as a prop.
 
 `<x-strux::tooltip.script>`
 
-Registers the Alpine components that `<x-strux::tooltip>` (`struxTooltip`) and `<x-strux::popover>` (`struxPopover`) use, under the strict CSP, and the placement routine they share. Loaded by `<x-strux::layouts.app>` on every page, since a tooltip can arrive in a Livewire update, and once by each component itself for other layouts. Registering twice is harmless: the guard keeps it to one.
+Registers the Alpine components that `<x-strux::tooltip>` (`struxTooltip`) and `<x-strux::popover>` (`struxPopover`) use, under the strict CSP. Loaded by `<x-strux::layouts.app>` on every page, since a tooltip can arrive in a Livewire update, and once by each component itself for other layouts. Registering twice is harmless: the guard keeps it to one.
 
 Both bubbles are native popovers (`popover="manual"` for a tooltip,
 `popover="auto"` for a popover), so the browser shows them in its top
 layer: above everything, modal dialogs included, and never clipped by an
-overflow container. `struxPlaceFloating` puts them beside their trigger
-in the window's coordinates.
-
-Why not x-anchor: the Floating UI bundled with Livewire's Alpine treats a
-`container-type` ancestor (every @container card header) as the box a
-fixed element is placed in, and doesn't know the top layer, so it puts a
-top-layer bubble off by that ancestor's position. In the top layer the
-window is always that box, which makes the placement a few lines.
+overflow container. `window.struxPlaceFloating`
+(`<x-strux::floating.script>`, which this script loads first) puts them
+beside their trigger in the window's coordinates: on the placement's
+side, or the other side when there's no room and the other side has it,
+shifted to stay 8px inside the window. A tooltip sits 6px from its
+trigger, a popover 8px.
 
 <Visibility for="agents">
 Source: `resources/views/components/tooltip/index.blade.php`, and each section's own file in `resources/views/components/tooltip/`. The docblock at the top of each file is the source of truth for its props, slots and examples, and this page is generated from them by `bin/docs-components`. When they disagree, trust the docblock, and the component's `@props` for the exact defaults.

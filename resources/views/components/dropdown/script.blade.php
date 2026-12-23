@@ -20,7 +20,14 @@
         data-hover       opens on hover too (where the panel floats)
         data-disclosure  a panel of links or controls, not a menu: Tab moves
                          through it, no arrow keys or typeahead
+
+    The panel is placed by `window.struxPlaceFloating`
+    (<x-strux::floating.script>, which this script loads first): on the
+    placement's side, or the other side when it doesn't fit and that one
+    has more room, its height capped to the room there (it scrolls), and
+    shifted to stay 8px inside the window.
 --}}
+<x-strux::floating.script />
 <script @cspNonce>
     (() => {
         // Register on alpine:init and also right away when Alpine is already
@@ -30,63 +37,6 @@
                 return;
             }
             window.__struxDropdown = true;
-
-            /**
-             * struxPlace: puts a floating element in the top layer (popover, position: fixed) against its anchor.
-             * `placement` is side[-align] (side top, right, bottom or left; align start or end, or centred when
-             * left out; start and end follow the anchor's direction). It flips to the other side when the
-             * element doesn't fit and the other side has more room, shifts along the window's edges so it never
-             * leaves the window, and caps its height (it scrolls) when neither side has room for all of it.
-             * Window coordinates are right in any context, since the top layer's containing block is the window:
-             * an @container, a transformed dialog or a scrolling panel around the anchor changes nothing.
-             * Returns the side it used.
-             */
-            const struxPlace = (anchor, floating, placement = 'bottom-start', offset = 8, padding = 8) => {
-                const a = anchor.getBoundingClientRect();
-                const width = document.documentElement.clientWidth;
-                const height = document.documentElement.clientHeight;
-                let [side, align] = String(placement).split('-');
-                if (! ['top', 'right', 'bottom', 'left'].includes(side)) {
-                    side = 'bottom';
-                }
-                if (align && window.getComputedStyle(anchor).direction === 'rtl') {
-                    align = align === 'start' ? 'end' : 'start';
-                }
-
-                floating.style.maxHeight = '';
-                const w = floating.offsetWidth;
-                let h = floating.offsetHeight;
-                const room = {
-                    top: a.top - offset - padding,
-                    bottom: height - a.bottom - offset - padding,
-                    left: a.left - offset - padding,
-                    right: width - a.right - offset - padding,
-                };
-                const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
-                const vertical = side === 'top' || side === 'bottom';
-                if ((vertical ? h : w) > room[side] && room[opposite[side]] > room[side]) {
-                    side = opposite[side];
-                }
-                if (vertical && h > room[side]) {
-                    h = Math.max(room[side], 0);
-                    floating.style.maxHeight = h + 'px';
-                }
-
-                let x;
-                let y;
-                if (vertical) {
-                    y = side === 'bottom' ? a.bottom + offset : a.top - offset - h;
-                    x = align === 'start' ? a.left : align === 'end' ? a.right - w : a.left + (a.width - w) / 2;
-                } else {
-                    x = side === 'right' ? a.right + offset : a.left - offset - w;
-                    y = align === 'start' ? a.top : align === 'end' ? a.bottom - h : a.top + (a.height - h) / 2;
-                }
-                x = Math.max(padding, Math.min(x, width - padding - w));
-                y = Math.max(padding, Math.min(y, height - padding - h));
-                Object.assign(floating.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' });
-
-                return side;
-            };
 
             const ITEMS = '[role=menuitem], [role=menuitemradio], [role=menuitemcheckbox]';
             const CONTROLS = 'a[href], button, input, select, textarea, summary';
@@ -190,7 +140,12 @@
                     const menu = panel();
                     const button = trigger();
                     if (menu && button) {
-                        struxPlace(button, menu, root.dataset.placement || 'bottom-start', Number(root.dataset.offset || 8));
+                        window.struxPlaceFloating(button, menu, {
+                            placement: root.dataset.placement || 'bottom-start',
+                            gap: Number(root.dataset.offset || 8),
+                            flip: 'room',
+                            maxHeight: true,
+                        });
                     }
                 };
 

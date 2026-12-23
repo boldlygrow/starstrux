@@ -1,52 +1,24 @@
 {{--
     <x-strux::tooltip.script> — Registers the Alpine components that
     <x-strux::tooltip> (`struxTooltip`) and <x-strux::popover>
-    (`struxPopover`) use, under the strict CSP, and the placement routine they
-    share. Loaded by <x-strux::layouts.app> on every page, since a tooltip can
-    arrive in a Livewire update, and once by each component itself for other
-    layouts. Registering twice is harmless: the guard keeps it to one.
+    (`struxPopover`) use, under the strict CSP. Loaded by
+    <x-strux::layouts.app> on every page, since a tooltip can arrive in a
+    Livewire update, and once by each component itself for other layouts.
+    Registering twice is harmless: the guard keeps it to one.
 
     Both bubbles are native popovers (`popover="manual"` for a tooltip,
     `popover="auto"` for a popover), so the browser shows them in its top
     layer: above everything, modal dialogs included, and never clipped by an
-    overflow container. `struxPlaceFloating` puts them beside their trigger
-    in the window's coordinates.
-
-    Why not x-anchor: the Floating UI bundled with Livewire's Alpine treats a
-    `container-type` ancestor (every @container card header) as the box a
-    fixed element is placed in, and doesn't know the top layer, so it puts a
-    top-layer bubble off by that ancestor's position. In the top layer the
-    window is always that box, which makes the placement a few lines.
+    overflow container. `window.struxPlaceFloating`
+    (<x-strux::floating.script>, which this script loads first) puts them
+    beside their trigger in the window's coordinates: on the placement's
+    side, or the other side when there's no room and the other side has it,
+    shifted to stay 8px inside the window. A tooltip sits 6px from its
+    trigger, a popover 8px.
 --}}
+<x-strux::floating.script />
 <script @cspNonce>
     (() => {
-        // Where a floating element goes beside its anchor, in the window's coordinates, for `position: fixed` in the
-        // top layer. `placement` is top, bottom, left, right or auto (top when it fits, else bottom). The side flips
-        // to the opposite one when the element doesn't fit and the opposite side has room, then the element shifts
-        // along its side to stay `margin` inside the window. Self-contained: no state, no Alpine, measures only.
-        const struxPlaceFloating = (anchor, floating, placement, gap = 6, margin = 8) => {
-            const a = anchor.getBoundingClientRect();
-            const w = floating.offsetWidth;
-            const h = floating.offsetHeight;
-            const vw = document.documentElement.clientWidth;
-            const vh = document.documentElement.clientHeight;
-            const room = { top: a.top - margin, bottom: vh - a.bottom - margin, left: a.left - margin, right: vw - a.right - margin };
-            const need = { top: h + gap, bottom: h + gap, left: w + gap, right: w + gap };
-            const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
-
-            let side = ['top', 'bottom', 'left', 'right'].includes(placement) ? placement : (room.top >= need.top ? 'top' : 'bottom');
-            if (room[side] < need[side] && room[opposite[side]] >= need[opposite[side]]) {
-                side = opposite[side];
-            }
-
-            let x = side === 'left' ? a.left - gap - w : side === 'right' ? a.right + gap : a.left + (a.width - w) / 2;
-            let y = side === 'top' ? a.top - gap - h : side === 'bottom' ? a.bottom + gap : a.top + (a.height - h) / 2;
-            x = Math.min(Math.max(x, margin), Math.max(margin, vw - margin - w));
-            y = Math.min(Math.max(y, margin), Math.max(margin, vh - margin - h));
-
-            return { x: Math.round(x), y: Math.round(y), side };
-        };
-
         const register = () => {
             if (window.__struxTooltip) {
                 return;
@@ -142,10 +114,8 @@
                         if (! shown || ! el) {
                             return;
                         }
-                        const at = struxPlaceFloating(root, el, root.dataset.placement || 'top', 6);
                         // Set at once for the first frame, and through the binding so a Livewire morph keeps it
-                        el.style.left = at.x + 'px';
-                        el.style.top = at.y + 'px';
+                        const at = window.struxPlaceFloating(root, el, { placement: root.dataset.placement || 'top', gap: 6 });
                         self.tooltipAt = { x: at.x, y: at.y };
                     },
                 };
@@ -245,9 +215,7 @@
                         if (! el || ! from || ! showing(el)) {
                             return;
                         }
-                        const at = struxPlaceFloating(from, el, root.dataset.placement || 'top', 8);
-                        el.style.left = at.x + 'px';
-                        el.style.top = at.y + 'px';
+                        const at = window.struxPlaceFloating(from, el, { placement: root.dataset.placement || 'top', gap: 8 });
                         self.popoverAt = { x: at.x, y: at.y };
                     },
                 };

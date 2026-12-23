@@ -144,7 +144,8 @@ layer: never clipped by a scrolling panel or a table, never under a
 dialog, and placed in window coordinates, so it's right inside an
 @container, a transformed dialog or a scrolling panel. It flips to
 the other side when there's no room, shifts to stay inside the
-window, and follows the trigger while open. It fades in and out
+window (`window.struxPlaceFloating`, from `<x-strux::floating.script>`),
+and follows the trigger while open. It fades in and out
 over 120ms. A Livewire morph keeps it open and in place.
 
 ARIA: the trigger has aria-haspopup="menu", aria-expanded (kept in
@@ -411,6 +412,12 @@ attributes on the root:
    data-hover       opens on hover too (where the panel floats)
    data-disclosure  a panel of links or controls, not a menu: Tab moves
    through it, no arrow keys or typeahead
+
+The panel is placed by `window.struxPlaceFloating`
+(`<x-strux::floating.script>`, which this script loads first): on the
+placement's side, or the other side when it doesn't fit and that one
+has more room, its height capped to the room there (it scrolls), and
+shifted to stay 8px inside the window.
 
 ## Older
 

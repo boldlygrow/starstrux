@@ -21,10 +21,12 @@
           setters on that element are wrapped to tell the component.
         - Positions itself under the button, or above it when there's more
           room there, inside the window, and follows scrolling and resizing
-          while open. Alpine's x-anchor isn't used: its Floating UI treats an
-          @container ancestor (form-grid, field.group) as the containing
-          block of a fixed element and doesn't know the top layer, so the
-          list landed offset.
+          while open. `window.struxPlaceFloating` (<x-strux::floating.script>,
+          which this script loads first) places it, with the menus,
+          tooltips and popovers; Alpine's x-anchor isn't used, since its
+          Floating UI treats an @container ancestor (form-grid, field.group)
+          as the containing block of a fixed element and doesn't know the
+          top layer, so the list landed offset.
 
     Keyboard (WAI-ARIA select-only combobox; editable with a search field)
         Closed:  Enter, Space, Down, Up open on the chosen option; Home and
@@ -38,35 +40,9 @@
                  (with search, clears the search first); Tab chooses the
                  active option and moves on.
 --}}
+<x-strux::floating.script />
 <script @cspNonce>
     (() => {
-        // Where a floating element goes beside its anchor, in the window's coordinates (for a popover in the top
-        // layer): on `placement`'s side, or the opposite one when only that one has room, lined up with the anchor's
-        // start, centre or end, and kept `margin` inside the window. The tooltip has the same function.
-        const struxPlaceFloating = (anchor, floating, placement, gap = 8, margin = 8, align = 'center') => {
-            const a = anchor.getBoundingClientRect();
-            const w = floating.offsetWidth;
-            const h = floating.offsetHeight;
-            const vw = document.documentElement.clientWidth;
-            const vh = document.documentElement.clientHeight;
-            const room = { top: a.top - margin, bottom: vh - a.bottom - margin, left: a.left - margin, right: vw - a.right - margin };
-            const need = { top: h + gap, bottom: h + gap, left: w + gap, right: w + gap };
-            const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
-
-            let side = ['top', 'bottom', 'left', 'right'].includes(placement) ? placement : (room.bottom >= need.bottom ? 'bottom' : 'top');
-            if (room[side] < need[side] && room[opposite[side]] >= need[opposite[side]]) {
-                side = opposite[side];
-            }
-
-            const along = align === 'start' ? a.left : align === 'end' ? a.right - w : a.left + (a.width - w) / 2;
-            let x = side === 'left' ? a.left - gap - w : side === 'right' ? a.right + gap : along;
-            let y = side === 'top' ? a.top - gap - h : side === 'bottom' ? a.bottom + gap : a.top + (a.height - h) / 2;
-            x = Math.min(Math.max(x, margin), Math.max(margin, vw - margin - w));
-            y = Math.min(Math.max(y, margin), Math.max(margin, vh - margin - h));
-
-            return { x: Math.round(x), y: Math.round(y), side };
-        };
-
         const register = () => {
             if (window.__struxSelect) {
                 return;
@@ -356,33 +332,25 @@
                         this.$refs.trigger.focus();
                     },
 
-                    // Under the button, or above it when there's more room there, its height capped to that room;
-                    // the width of the button unless the widget asks for its own (data-width="auto").
+                    // Under the button, or above it when there's more room there (data-placement keeps it on one
+                    // side), its height capped to that room but never under 96px; lined up with the button's start,
+                    // or its end with data-align="end"; the width of the button unless the widget asks for its own
+                    // (data-width="auto").
                     selectPlace() {
                         const popup = this.$refs.popup;
                         const trigger = this.$refs.trigger;
                         if (! this.selectOpen || ! popup || ! trigger) {
                             return;
                         }
-                        const rect = trigger.getBoundingClientRect();
-                        popup.style.maxHeight = '';
-                        if (root.dataset.width !== 'auto') {
-                            popup.style.width = rect.width + 'px';
-                        }
-                        const height = popup.offsetHeight;
-                        const below = document.documentElement.clientHeight - rect.bottom - 16;
-                        const above = rect.top - 16;
                         const placement = root.dataset.placement;
-                        const side = placement === 'top' || placement === 'bottom' ? placement
-                            : (height <= below || below >= above ? 'bottom' : 'top');
-                        const room = Math.max(side === 'bottom' ? below : above, 96);
-                        if (height > room) {
-                            popup.style.maxHeight = room + 'px';
-                        }
-                        const rtl = getComputedStyle(trigger).direction === 'rtl';
-                        const at = struxPlaceFloating(trigger, popup, side, 8, 8, (root.dataset.align === 'end') !== rtl ? 'end' : 'start');
-                        popup.style.top = at.y + 'px';
-                        popup.style.left = at.x + 'px';
+                        const fixed = placement === 'top' || placement === 'bottom';
+                        const at = window.struxPlaceFloating(trigger, popup, {
+                            placement: (fixed ? placement : 'bottom') + (root.dataset.align === 'end' ? '-end' : '-start'),
+                            flip: fixed ? 'fit' : 'room',
+                            matchWidth: root.dataset.width !== 'auto',
+                            maxHeight: true,
+                            minHeight: 96,
+                        });
                         popup.dataset.side = at.side;
                     },
 
