@@ -30,14 +30,15 @@
             <table>...</table>
         </x-strux::card-tabs.panel>
 --}}
+@aware([
+    'name',
+])
+
 @props([
+    'name' => null,
     'id',
     'active' => false,
     'padded' => true,
-])
-
-@aware([
-    'name',
 ])
 
 @php

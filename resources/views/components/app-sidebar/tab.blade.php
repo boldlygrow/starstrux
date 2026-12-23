@@ -18,6 +18,8 @@
 ])
 
 @props([
+    'id' => null,
+    'default' => null,
     'name',
     'icon',
     'label',

@@ -50,6 +50,35 @@ it('compiles every Blade view in the package', function () {
     expect($failed)->toBe([])->and(array_keys($appComponents))->toBe([]);
 });
 
+it('lists every name a component reads with @aware in its @props too', function () {
+    // @props unsets each variable named after an attribute it doesn't list. A name read with @aware and passed to
+    // the component itself would otherwise be unset ("Undefined variable") or fall back to a default, and would land
+    // on the root element as well. Listed, the value passed wins over the parent's and stays off the root.
+    $root = realpath(__DIR__ . '/../resources/views/components');
+    // The arrays are the package's own literals
+    $names = function (string $array): array {
+        $list = eval("return {$array};");
+
+        return array_map(fn ($key, $value) => is_int($key) ? $value : $key, array_keys($list), $list);
+    };
+    $unlisted = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+        if (! str_ends_with($file->getFilename(), '.blade.php')) {
+            continue;
+        }
+        $code = preg_replace('/\{\{--.*?--\}\}/s', '', (string) file_get_contents($file->getPathname()));
+        if (! preg_match('/^@aware\s*\((\[.*?\])\)\s*$/ms', $code, $aware)) {
+            continue;
+        }
+        $props = preg_match('/^@props\s*\((\[.*?\])\)\s*$/ms', $code, $m) ? $names($m[1]) : [];
+        if ($missing = array_diff($names($aware[1]), $props)) {
+            $unlisted[] = substr($file->getPathname(), strlen($root) + 1) . ': ' . implode(', ', $missing);
+        }
+    }
+
+    expect($unlisted)->toBe([]);
+});
+
 describe('page-header', function () {
     it('renders a list page header with one primary action and no tabs', function () {
         $html = $this->render(<<<'BLADE'

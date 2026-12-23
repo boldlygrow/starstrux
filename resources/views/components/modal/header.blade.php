@@ -25,6 +25,7 @@
 --}}
 @aware(['id' => null])
 @props([
+    'id' => null,
     'divider' => false,
     'title' => null,
 ])

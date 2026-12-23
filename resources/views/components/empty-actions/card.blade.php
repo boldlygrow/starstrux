@@ -36,6 +36,7 @@
 ])
 
 @props([
+    'layout' => null,
     'title',
     'description' => null,
     'icon' => null,

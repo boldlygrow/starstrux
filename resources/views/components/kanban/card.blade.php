@@ -89,6 +89,8 @@
 --}}
 @aware(['sort' => null, 'level' => null])
 @props([
+    'sort' => null,
+    'level' => null,
     'key' => null,
     'title',
     'icon' => null,

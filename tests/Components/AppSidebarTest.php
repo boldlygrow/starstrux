@@ -335,6 +335,27 @@ describe('app-sidebar.tabs', function () {
     });
 });
 
+describe('app-sidebar.search-panel and tab-panel ids', function () {
+    it('names the search field and its results from the tabs\' id, or from one of its own', function () {
+        $inTabs = $this->render('<x-strux::app-sidebar.tabs id="ws"><x-strux::app-sidebar.tab-panel name="search"><x-strux::app-sidebar.search-panel url="/search" /></x-strux::app-sidebar.tab-panel></x-strux::app-sidebar.tabs>');
+        $own = $this->render('<x-strux::app-sidebar.tabs id="ws"><x-strux::app-sidebar.tab-panel name="search"><x-strux::app-sidebar.search-panel id="find" url="/search" /></x-strux::app-sidebar.tab-panel></x-strux::app-sidebar.tabs>');
+
+        expect($this->render('<x-strux::app-sidebar.search-panel url="/search" />'))->toMatch('/<input[^>]*id="nav-search"[^>]*aria-controls="nav-search-results"/s')
+            ->and($inTabs)->toMatch('/<input[^>]*id="ws-search"[^>]*aria-controls="ws-search-results"/s')
+            ->and($this->render('<x-strux::app-sidebar.search-panel id="find" url="/search" />'))->toMatch('/<input[^>]*id="find-search"[^>]*aria-controls="find-search-results"/s')
+            ->toContain('<div id="find-search-results" role="listbox"')
+            ->not->toMatch('/<div x-data="struxNavSearch"[^>]*\sid=/')
+            ->and($own)->toMatch('/<input[^>]*id="find-search"/s')->not->toContain('ws-search');
+    });
+
+    it('names a tab panel from the tabs\' id, or from one of its own', function () {
+        expect($this->render('<x-strux::app-sidebar.tabs id="ws"><x-strux::app-sidebar.tab-panel name="docs">Docs</x-strux::app-sidebar.tab-panel></x-strux::app-sidebar.tabs>'))
+            ->toMatch('/<div\s+role="tabpanel"\s+id="ws-panel-docs"\s+aria-labelledby="ws-tab-docs"/')
+            ->and($this->render('<x-strux::app-sidebar.tab-panel id="tools" name="docs">Docs</x-strux::app-sidebar.tab-panel>'))
+            ->toMatch('/<div\s+role="tabpanel"\s+id="tools-panel-docs"\s+aria-labelledby="tools-tab-docs"\s+data-tab-panel="docs"\s+hidden\s*>/');
+    });
+});
+
 describe('app-sidebar in the app layout', function () {
     it('keeps the rail and panel sizes the shell lines up with', function () {
         $html = $this->render('<x-strux::layouts.app><x-slot:head></x-slot:head><x-slot:rail><x-strux::app-sidebar.rail /></x-slot:rail><x-slot:nav><x-strux::app-sidebar.panel /></x-slot:nav><p>Page</p></x-strux::layouts.app>');

@@ -59,7 +59,7 @@
         <x-strux::navs.item href="/docs" icon="phosphor-book-open-text" iconOnly>Read the Docs</x-strux::navs.item>
 --}}
 @aware(['variant' => 'default'])
-@props(['href', 'icon' => null, 'badge' => null, 'active' => false, 'external' => false, 'iconOnly' => false, 'tooltip' => null, 'tooltipPlacement' => 'top'])
+@props(['variant' => null, 'href', 'icon' => null, 'badge' => null, 'active' => false, 'external' => false, 'iconOnly' => false, 'tooltip' => null, 'tooltipPlacement' => 'top'])
 
 @php
     $isUnderline = $variant === 'bar-underline';
