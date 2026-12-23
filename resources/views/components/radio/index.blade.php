@@ -38,9 +38,9 @@
         // List with description (label + secondary description)
         <x-strux::radio
             name="notify"
-            value="delete"
-            label="Delete"
-            description="Notify me when this action happens."
+            value="immediately"
+            label="Immediately"
+            description="Email me as soon as a workspace is deleted."
             checked
         />
 

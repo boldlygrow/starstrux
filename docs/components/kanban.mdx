@@ -56,11 +56,38 @@ heading level of the column and lane titles; card titles are one below. Defaults
             <x-strux::kanban.filter icon="phosphor-user" label="Assignee" />
         </x-strux::kanban.toolbar>
     </x-slot:toolbar>
-    <x-strux::kanban.column key="todo" title="To Do" :count="3" icon="phosphor-circle" sort="move">
+    <x-strux::kanban.column key="todo" title="To Do" :count="2" sort="move">
         <x-strux::kanban.card key="TC-201" title="Rotate the Okta API token" action="open('TC-201')" overlay="ticket-drawer">
             <x-slot:footer>
                 <x-strux::kanban.priority level="high" />
-                <x-strux::kanban.date at="2026-10-20" due />
+                <x-strux::kanban.date at="2026-12-20" due />
+            </x-slot:footer>
+        </x-strux::kanban.card>
+        <x-strux::kanban.card key="TC-204" title="Map Workday departments to groups" action="open('TC-204')">
+            <x-slot:footer>
+                <x-strux::kanban.priority level="normal" />
+                <x-strux::kanban.assignees :people="[['name' => 'Priya Natarajan', 'initials' => 'PN']]" />
+            </x-slot:footer>
+        </x-strux::kanban.card>
+    </x-strux::kanban.column>
+    <x-strux::kanban.column key="doing" title="In Progress" :count="2" icon="phosphor-circle-half" tone="info" sort="move">
+        <x-strux::kanban.card key="TC-198" title="Retry failed Slack invites" action="open('TC-198')">
+            <x-slot:footer>
+                <x-strux::kanban.priority level="urgent" />
+                <x-strux::kanban.assignees :people="[['name' => 'Dana Ruiz', 'initials' => 'DR']]" />
+            </x-slot:footer>
+        </x-strux::kanban.card>
+        <x-strux::kanban.card key="TC-195" title="Connect the GitHub organization" action="open('TC-195')">
+            <x-slot:footer>
+                <x-strux::kanban.priority level="low" />
+                <x-strux::kanban.date at="2026-12-23" />
+            </x-slot:footer>
+        </x-strux::kanban.card>
+    </x-strux::kanban.column>
+    <x-strux::kanban.column key="done" title="Done" :count="1" icon="phosphor-check-circle" tone="success" sort="move">
+        <x-strux::kanban.card key="TC-190" title="Sync leavers from Workday" action="open('TC-190')">
+            <x-slot:footer>
+                <x-strux::kanban.assignees :people="[['name' => 'Ravi Menon', 'initials' => 'RM']]" />
             </x-slot:footer>
         </x-strux::kanban.card>
     </x-strux::kanban.column>

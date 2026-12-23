@@ -38,12 +38,12 @@ no connector line after it
 ## Examples
 
 ```blade
-<x-strux::setup-step n="1" title="Choose How the App Connects" state="done">…</x-strux::setup-step>
-<x-strux::setup-step n="2" title="Your Okta org" state="current">
+<x-strux::setup-step n="1" title="Choose How the App Connects" state="done">Okta's API, with a read-only token.</x-strux::setup-step>
+<x-strux::setup-step n="2" title="Your Okta Org" state="current">
     <x-slot:description>The address you sign in to Okta with.</x-slot:description>
-    …
+    <x-strux::input name="okta_domain" label="Okta Domain" placeholder="e.g. redshirt.okta.com" />
 </x-strux::setup-step>
-<x-strux::setup-step n="3" title="Test the connection" last>…</x-strux::setup-step>
+<x-strux::setup-step n="3" title="Test the Connection" last>Redshirt reads one user and one group to check the token.</x-strux::setup-step>
 ```
 
 ## Notes

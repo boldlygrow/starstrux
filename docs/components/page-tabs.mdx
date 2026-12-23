@@ -50,9 +50,13 @@ side padding on the panels; false runs a chart or a table edge to edge
         <x-strux::page-tabs.tab name="storage" icon="phosphor-database" value="3.2 TB" trend="up" trend-value="2%">Storage</x-strux::page-tabs.tab>
     </x-slot:tabs>
 
-    <x-strux::page-tabs.panel name="tenants" active>Tenants chart</x-strux::page-tabs.panel>
-    <x-strux::page-tabs.panel name="deploys">Deploys chart</x-strux::page-tabs.panel>
-    <x-strux::page-tabs.panel name="storage">Storage chart</x-strux::page-tabs.panel>
+    <x-strux::page-tabs.panel name="tenants" active>
+        <x-strux::chart type="bar" label="New tenants per week, last 6 weeks" :height="180" integer
+            :labels="['Nov 9', 'Nov 16', 'Nov 23', 'Nov 30', 'Dec 7', 'Dec 14']"
+            :series="[['name' => 'New Tenants', 'data' => [18, 23, 19, 14, 28, 27]]]" />
+    </x-strux::page-tabs.panel>
+    <x-strux::page-tabs.panel name="deploys">…</x-strux::page-tabs.panel>
+    <x-strux::page-tabs.panel name="storage">…</x-strux::page-tabs.panel>
 </x-strux::page-tabs>
 ```
 

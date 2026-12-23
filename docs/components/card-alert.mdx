@@ -49,20 +49,20 @@ the ARIA role. Use 'note' for static content (a justification), 'status' for a p
 ## Examples
 
 ```blade
-<x-strux::card-alert>You have unread notifications.</x-strux::card-alert>
+<x-strux::card-alert>3 access requests are waiting for your approval.</x-strux::card-alert>
 
-<x-strux::card-alert severity="success" title="Saved" dismissible>
-    Your settings were saved successfully.
+<x-strux::card-alert severity="success" title="Settings Saved" dismissible>
+    Every workspace picks them up within a minute.
 </x-strux::card-alert>
 
 <x-strux::card-alert variant="outlined" severity="warning"
               icon="phosphor-clock"
-              title="Maintenance window">
-    We will be deploying at 03:00 UTC.
+              title="Maintenance Window">
+    Release 4.2.0 deploys at 03:00 UTC. Sign-ins pause for about 5 minutes.
 </x-strux::card-alert>
 
-<x-strux::card-alert severity="danger" :icon="''" title="Connection lost">
-    Reconnecting…
+<x-strux::card-alert severity="danger" :icon="''" title="Connection Lost">
+    Reconnecting to Okta. Changes made now sync once it's back.
 </x-strux::card-alert>
 ```
 

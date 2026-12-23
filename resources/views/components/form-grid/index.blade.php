@@ -29,11 +29,11 @@
         <x-strux::form-grid :cols="2">
             <x-strux::field>
                 <x-strux::field.label for="input-name">Workspace Name</x-strux::field.label>
-                <x-strux::input name="name" placeholder="Nordhavn Shipping" />
+                <x-strux::input name="name" placeholder="e.g. Nordhavn Shipping" />
             </x-strux::field>
             <x-strux::field>
                 <x-strux::field.label for="input-slug">Slug</x-strux::field.label>
-                <x-strux::input name="slug" placeholder="nordhavn-shipping" />
+                <x-strux::input name="slug" placeholder="e.g. nordhavn-shipping" />
             </x-strux::field>
         </x-strux::form-grid>
 

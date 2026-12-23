@@ -29,8 +29,8 @@ render as block w-full instead of inline-block. Use when wrapping wide content (
 ## Examples
 
 ```blade
-<x-strux::tooltip text="Save your work">
-    <button>Save</button>
+<x-strux::tooltip text="Saves without publishing">
+    <x-strux::button variant="secondary-outline" text="Save Draft" />
 </x-strux::tooltip>
 
 <x-strux::tooltip text="Drag to reorder" placement="right">

@@ -68,10 +68,10 @@
 
             <x-strux::describe-sidebar.panel name="details" active>
                 <x-strux::describe-sidebar.attention :count="1">
-                    <x-strux::describe-sidebar.notice tone="danger" title="Slack invite failing" href="/requests/1842">4 attempts · seat limit reached</x-strux::describe-sidebar.notice>
+                    <x-strux::describe-sidebar.notice tone="danger" title="Slack Invite Failing" href="/requests/1842">4 attempts · seat limit reached</x-strux::describe-sidebar.notice>
                 </x-strux::describe-sidebar.attention>
                 <x-strux::describe-sidebar.section title="Identity">
-                    <x-strux::describe-sidebar.item label="Email" value="sarah.miller@acme.com" />
+                    <x-strux::describe-sidebar.item label="Email" value="sarah.miller@redshirt.example" />
                     <x-strux::describe-sidebar.item label="Employee ID" value="EMP-44821" mono />
                 </x-strux::describe-sidebar.section>
             </x-strux::describe-sidebar.panel>
@@ -85,7 +85,7 @@
             <x-slot:footer>
                 <div class="grid grid-cols-2 gap-3">
                     <x-strux::button size="sm" variant="secondary-outline" text="Suspend" block />
-                    <x-strux::button size="sm" text="Edit identity" block />
+                    <x-strux::button size="sm" text="Edit Identity" block />
                 </div>
             </x-slot:footer>
         </x-strux::describe-sidebar>

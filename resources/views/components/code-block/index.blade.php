@@ -25,8 +25,8 @@
         <x-strux::code-block :code="$installScript" />
 
         // Slot form (use when the snippet is literal markup):
-        <x-strux::code-block>brew tap example/cli
-brew install strux</x-strux::code-block>
+        <x-strux::code-block>brew tap redshirt/tap
+brew install redshirt-agent</x-strux::code-block>
 --}}
 @props([
     'code' => null,

@@ -74,6 +74,17 @@ function measure({ crop, padding }) {
         return s.content !== 'none' && s.content !== 'normal' && fills(s);
     });
     const paints = (el, s) => replaced.has(el.tagName) || fills(s) || pseudo(el);
+    // Hidden by clipping, like Tailwind's sr-only: a screen-reader table lays out at full size (a table ignores the
+    // 1px box) and only its clip-path hides it.
+    const clippedAway = (el) => {
+        for (let a = el; a; a = a.parentElement) {
+            const s = getComputedStyle(a);
+            if (s.clipPath === 'inset(50%)' || /^rect\(0(px)?,? 0(px)?/.test(s.clip)) {
+                return true;
+            }
+        }
+        return false;
+    };
     const clipFor = (node) => {
         let clip = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
         for (let a = node.parentElement; a && a !== document.documentElement; a = a.parentElement) {
@@ -105,7 +116,7 @@ function measure({ crop, padding }) {
         const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
         for (let node = walker.currentNode; node; node = walker.nextNode()) {
             if (node.nodeType === Node.TEXT_NODE) {
-                if (node.textContent.trim() === '' || !node.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+                if (node.textContent.trim() === '' || !node.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || clippedAway(node.parentElement)) {
                     continue;
                 }
                 const range = document.createRange();
@@ -114,7 +125,7 @@ function measure({ crop, padding }) {
                 for (const rect of range.getClientRects()) {
                     add(rect, clip);
                 }
-            } else if (node.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && paints(node, getComputedStyle(node))) {
+            } else if (node.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && paints(node, getComputedStyle(node)) && !clippedAway(node)) {
                 add(node.getBoundingClientRect(), clipFor(node));
             }
         }

@@ -34,12 +34,12 @@
         />
 
         <x-strux::video-card
-            title="Your first policy"
+            title="Your First Policy"
             href="#video-first-policy"
             data-strux-open="video-first-policy"
             aria-haspopup="dialog"
             duration="4:12"
-            description="Build a Dept-based rule and activate it"
+            description="Build a department rule and turn it on."
         />
 --}}
 @props([

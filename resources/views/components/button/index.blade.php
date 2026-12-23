@@ -96,18 +96,18 @@
         <x-strux::button text="Cancel" variant="secondary" />
         <x-strux::button text="Connect Okta" variant="tertiary" />
         <x-strux::button text="Preview" variant="primary-outline" />
-        <x-strux::button text="Get started" size="lg" />
+        <x-strux::button text="Get Started" size="lg" />
         <x-strux::button text="Skip" variant="ghost" />
-        <x-strux::button text="Approve access" variant="success" />
-        <x-strux::button text="Disconnect IDP" variant="danger" />
+        <x-strux::button text="Approve Access" variant="success" />
+        <x-strux::button text="Disconnect Okta" variant="danger" />
         <x-strux::button text="Deactivate" variant="danger-outline" prefixIcon="phosphor-trash" />
         <x-strux::button as="a" href="/domains/verify" size="sm" variant="warning-soft" text="Not Verified" />
 
-        <x-strux::button text="Save changes" variant="success" prefixIcon="phosphor-check" />
+        <x-strux::button text="Save Changes" variant="success" prefixIcon="phosphor-check" />
         <x-strux::button icon="phosphor-x" variant="ghost" aria-label="Close" />
         <x-strux::button size="sm" variant="secondary" icon="phosphor-warning" tone="warning" tooltip="Needs Attention" aria-label="Needs Attention" />
         <x-strux::button text="Start a Free Trial" size="lg" as="a" href="/signup" />
-        <x-strux::button text="Read the docs" as="a" href="https://laravel.com" external />
+        <x-strux::button text="Read the Docs" as="a" href="https://docs.redshirt.example" external />
         <x-strux::button text="Submit" autoSpin />
 
         // Tooltip when disabled

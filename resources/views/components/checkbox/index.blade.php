@@ -49,13 +49,13 @@
 
     Examples
         // Default: checkbox + label
-        <x-strux::checkbox name="newsletter" label="Subscribe to the newsletter" />
+        <x-strux::checkbox name="release_notes" label="Email Me Release Notes" />
 
         // List with description: label + supporting text
         <x-strux::checkbox
             name="notify_delete"
-            label="Delete"
-            description="Notify me when this action happens."
+            label="Workspace Deleted"
+            description="Email me when someone deletes a workspace."
             checked
         />
 

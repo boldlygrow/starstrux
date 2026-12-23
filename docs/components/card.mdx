@@ -66,15 +66,15 @@ dim and desaturate the card for an option that is not available; sets `data-mute
 ```blade
 <x-strux::card>
     <x-strux::card.header>
-        <x-strux::card.title>Active users</x-strux::card.title>
+        <x-strux::card.title>Active Users</x-strux::card.title>
         <x-strux::card.description>Signed in during the last 24 hours.</x-strux::card.description>
         <x-strux::card.action>
-            <x-strux::button variant="ghost" size="sm" text="Export" />
+            <x-strux::button variant="ghost" size="sm" text="Export CSV" />
         </x-strux::card.action>
     </x-strux::card.header>
     <x-strux::card.body>1,247</x-strux::card.body>
     <x-strux::card.footer divider>
-        <x-strux::card.link href="/users">View all</x-strux::card.link>
+        <x-strux::card.link href="/users">View All Users</x-strux::card.link>
     </x-strux::card.footer>
 </x-strux::card>
 ```

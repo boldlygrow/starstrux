@@ -61,11 +61,11 @@
         <x-strux::badge rounded="md" :tone="$state->getColor()">{{ $state->getLabel() }}</x-strux::badge>
         <x-strux::badge color="green">Active</x-strux::badge>
         <x-strux::badge color="red" variant="outline" icon="phosphor-warning">Failed</x-strux::badge>
-        <x-strux::badge color="blue" avatar="/img/jane.jpg">Jane Doe</x-strux::badge>
-        <x-strux::badge color="yellow" dismissible>Pending review</x-strux::badge>
+        <x-strux::badge color="blue" avatar="/img/people/dana.jpg">Dana Ruiz</x-strux::badge>
+        <x-strux::badge color="yellow" dismissible>Pending Review</x-strux::badge>
         <x-strux::badge color="indigo" size="sm" icon="phosphor-sparkle">New</x-strux::badge>
         <x-strux::badge variant="plain" color="teal" dot>Active</x-strux::badge>
-        <x-strux::badge variant="plain" color="primary" dot>In use</x-strux::badge>
+        <x-strux::badge variant="plain" color="primary" dot>In Use</x-strux::badge>
 --}}
 @props([
     'variant' => 'soft',

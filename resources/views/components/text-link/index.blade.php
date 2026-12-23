@@ -28,9 +28,9 @@
         in flex/grid containers. Don't remove the @php @endphp.
 
     Examples
-        <x-strux::text-link href="/docs">Read the docs</x-strux::text-link>
+        <x-strux::text-link href="/docs">Read the Docs</x-strux::text-link>
         <x-strux::text-link href="https://laravel.com" external>Laravel</x-strux::text-link>
-        <x-strux::text-link href="/users" showIcon>View all users</x-strux::text-link>
+        <x-strux::text-link href="/users" showIcon>View All Users</x-strux::text-link>
 --}}
 @props([
     'href',

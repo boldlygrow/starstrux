@@ -42,7 +42,7 @@
     Examples
         <x-strux::field.group>
             <x-strux::field>
-                <x-strux::field.label for="input-email">Work email</x-strux::field.label>
+                <x-strux::field.label for="input-email">Work Email</x-strux::field.label>
                 <x-strux::input name="email" type="email" aria-describedby="email-help" />
                 <x-strux::field.description id="email-help">Used for audit notifications.</x-strux::field.description>
             </x-strux::field>
@@ -57,7 +57,7 @@
 
             <x-strux::field orientation="responsive" :invalid="$errors->has('region')">
                 <x-strux::field.content>
-                    <x-strux::field.label for="region">Data region</x-strux::field.label>
+                    <x-strux::field.label for="region">Data Region</x-strux::field.label>
                     <x-strux::field.description>Where identity data is stored.</x-strux::field.description>
                 </x-strux::field.content>
                 <x-strux::select name="region" id="region" :options="$regions" />

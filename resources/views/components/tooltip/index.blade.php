@@ -47,8 +47,8 @@
         so callers can wrap unconditionally and pass the text as a prop.
 
     Examples
-        <x-strux::tooltip text="Save your work">
-            <button>Save</button>
+        <x-strux::tooltip text="Saves without publishing">
+            <x-strux::button variant="secondary-outline" text="Save Draft" />
         </x-strux::tooltip>
 
         <x-strux::tooltip text="Drag to reorder" placement="right">

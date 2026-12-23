@@ -86,7 +86,7 @@
 
     Examples
         // Bare quick-add form
-        <x-strux::input-submit :action="route('tags.store')" name="tag" placeholder="Add a tag" />
+        <x-strux::input-submit :action="route('tags.store')" name="tag" placeholder="e.g. production" aria-label="Add a tag" />
 
         // Floating label + helper text
         <x-strux::input-submit

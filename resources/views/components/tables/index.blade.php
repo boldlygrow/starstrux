@@ -43,8 +43,8 @@
             </thead>
             <tbody class="divide-y divide-table-line">
                 <tr>
-                    <td class="px-6 py-2 text-sm text-foreground">Jane Doe</td>
-                    <td class="px-6 py-2 text-sm text-muted-foreground">jane@example.com</td>
+                    <td class="px-6 py-2 text-sm text-foreground">Dana Ruiz</td>
+                    <td class="px-6 py-2 text-sm text-muted-foreground">dana.ruiz@redshirt.example</td>
                 </tr>
             </tbody>
         </x-strux::tables>
@@ -52,7 +52,7 @@
         <x-strux::tables hoverable>
             <tbody class="divide-y divide-table-line">
                 <tr>
-                    <td class="px-6 py-2 text-sm text-foreground">Row hovers highlight</td>
+                    <td class="px-6 py-2 text-sm text-foreground">Priya Natarajan</td>
                 </tr>
             </tbody>
         </x-strux::tables>
@@ -60,12 +60,12 @@
         <x-strux::tables bordered hoverable class="text-sm">
             <thead>
                 <tr>
-                    <th class="eyebrow px-6 py-2 text-start">Header</th>
+                    <th class="eyebrow px-6 py-2 text-start">Group</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="px-6 py-2 text-foreground">Cells get borders, rows highlight on hover</td>
+                    <td class="px-6 py-2 text-foreground">eng-all</td>
                 </tr>
             </tbody>
         </x-strux::tables>

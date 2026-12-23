@@ -72,7 +72,8 @@ return [
 
         // Open: the menu, the dialog or the tip is the point.
         'dropdown' => ['pose' => [['click', '[aria-haspopup="menu"]']]],
-        'select' => ['width' => 420, 'pose' => [['click', '#select-status']]],
+        // The last of the example's selects, so its list hangs over the page, not over the next one.
+        'select' => ['width' => 420, 'pose' => [['click', '#select-plan']]],
         // The whole window, the column's width: the dialog over the dimmed page, its trigger behind it.
         'modal' => ['pose' => [['click', '[data-strux-open="confirm-delete"]']], 'full' => true, 'viewport' => [712, 220], 'caption' => 'A confirmation, opened by its trigger, over the dimmed page.'],
         'tooltip' => ['pose' => [['hover', 'button'], ['wait', 400]], 'caption' => 'A tooltip on hover.'],
@@ -99,6 +100,7 @@ return [
         'page-header' => ['examples' => [2], 'width' => 960],
         'page-body' => ['file' => 'pages/record-page.blade.php', 'width' => 1280, 'full' => true, 'caption' => 'A record page: under its header, the page body holds its cards.'],
         'kanban' => ['width' => 1280],
+        'page-tabs' => ['pose' => [['wait', 1500]]], // its open panel's chart animates in
         'layouts-guest' => [
             'width' => 960,
             'full' => true,
