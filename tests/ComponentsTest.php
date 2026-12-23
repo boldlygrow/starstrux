@@ -994,7 +994,8 @@ describe('the shell', function () {
     it('runs the header\'s line across the rail when there is no nav panel', function () {
         $html = $this->render('<x-strux::layouts.app><x-slot:head></x-slot:head><x-slot:rail><x-strux::app-sidebar.rail><x-slot:header><a href="/">Home</a></x-slot:header></x-strux::app-sidebar.rail></x-slot:rail><x-slot:header><x-strux::page-header title="Fleet" :crumbs="[]" /></x-slot:header><p>Page</p></x-strux::layouts.app>');
 
-        expect($html)->toContain('<div class="hidden md:contents [&_[data-rail-header]]:border-b [&_[data-rail-header]]:border-base">')
+        // Laravel 13.49's @class writes & as &amp; in the attribute; the browser reads both the same
+        expect(html_entity_decode($html))->toContain('<div class="hidden md:contents [&_[data-rail-header]]:border-b [&_[data-rail-header]]:border-base">')
             ->toMatch('/<div data-rail-header class="grid h-15 shrink-0 place-items-center"><a href="\/">/');
     });
 
