@@ -120,6 +120,17 @@ menu with its own `<x-list-tabs>` and `<x-export-menu>`.
 
 ## Choices
 
+### 2026-12-22 · the Starstrux docs site · every page · the accent
+- Asked: once the theme was live, the maintainer asked: "Can we switch the
+  docs site to use our blue theme color instead of pink?"
+- Chose: the named blue accent (hue 242), Starstrux's own, in place of
+  the default purple: links, focus, the current nav row, the icon tiles,
+  the home band and the logo, step for step from its light and dark
+  ramps. Blue was drawn at purple's lightness, so the contrast figures
+  barely moved
+- Status: page-specific (the docs site); the package's default accent
+  stays purple
+
 ### 2026-12-22 · the Starstrux docs site · every page · the page, the reading size, the top bar, the character
 - Asked: with the docs live on Mintlify, the maintainer said: "It's a not
   boring on the theme and we could use more text paragraphs line height
