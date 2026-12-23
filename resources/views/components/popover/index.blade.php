@@ -44,8 +44,9 @@
 
         Runs in the `struxPopover` Alpine component
         (<x-strux::tooltip.script>, loaded by <x-strux::layouts.app> and once
-        here), under the strict CSP; it places the panel and keeps
-        `aria-expanded`, through bindings a Livewire morph keeps.
+        here), under the strict CSP; it places the panel (with
+        `window.struxPlaceFloating`, from <x-strux::floating.script>) and
+        keeps `aria-expanded`, through bindings a Livewire morph keeps.
 
     Examples
         <x-strux::popover>

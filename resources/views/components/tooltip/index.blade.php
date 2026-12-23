@@ -25,8 +25,9 @@
         browser's top layer: above everything, dialogs included, and never
         cut off by an overflow container. It goes on the `placement` side,
         flips to the other side when there's no room, and shifts to stay 8px
-        inside the window. It's as wide as its text, up to 20rem; longer
-        text wraps. Runs in the `struxTooltip` Alpine component
+        inside the window (`window.struxPlaceFloating`, from
+        <x-strux::floating.script>). It's as wide as its text, up to 20rem;
+        longer text wraps. Runs in the `struxTooltip` Alpine component
         (<x-strux::tooltip.script>, loaded by <x-strux::layouts.app> and once
         here), under the strict CSP.
 

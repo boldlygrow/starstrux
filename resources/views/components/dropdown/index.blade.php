@@ -91,7 +91,8 @@
         dialog, and placed in window coordinates, so it's right inside an
         @container, a transformed dialog or a scrolling panel. It flips to
         the other side when there's no room, shifts to stay inside the
-        window, and follows the trigger while open. It fades in and out
+        window (`window.struxPlaceFloating`, from <x-strux::floating.script>),
+        and follows the trigger while open. It fades in and out
         over 120ms. A Livewire morph keeps it open and in place.
 
         ARIA: the trigger has aria-haspopup="menu", aria-expanded (kept in

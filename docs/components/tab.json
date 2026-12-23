@@ -188,6 +188,12 @@
                 "components/talent-card",
                 "components/editor-layout"
             ]
+        },
+        {
+            "group": "Other",
+            "pages": [
+                "components/floating"
+            ]
         }
     ]
 }

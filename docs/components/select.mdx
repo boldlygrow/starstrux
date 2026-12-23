@@ -98,7 +98,8 @@ WAI-ARIA select-only combobox: the button is role="combobox"
 (aria-expanded, aria-controls, aria-activedescendant) and the list
 role="listbox", its rows role="option" with aria-selected. The list
 opens in the top layer, so a dialog or a scrolling card never clips
-it, under the button or above it when there's more room there.
+it, under the button or above it when there's more room there
+(`window.struxPlaceFloating`, from `<x-strux::floating.script>`).
 Keys, closed: Enter, Space, Down, Up open on the chosen option; Home
 and End on the first or last; a character on the first option that
 starts with it. Open: Down, Up, Home, End, Page Down, Page Up move,
@@ -178,10 +179,12 @@ popover), so a dialog or a scrolling card never clips it.
   setters on that element are wrapped to tell the component.
 - Positions itself under the button, or above it when there's more
   room there, inside the window, and follows scrolling and resizing
-  while open. Alpine's x-anchor isn't used: its Floating UI treats an
-  @container ancestor (form-grid, field.group) as the containing
-  block of a fixed element and doesn't know the top layer, so the
-  list landed offset.
+  while open. `window.struxPlaceFloating` (`<x-strux::floating.script>`,
+  which this script loads first) places it, with the menus,
+  tooltips and popovers; Alpine's x-anchor isn't used, since its
+  Floating UI treats an @container ancestor (form-grid, field.group)
+  as the containing block of a fixed element and doesn't know the
+  top layer, so the list landed offset.
 
 Keyboard (WAI-ARIA select-only combobox; editable with a search field)
 Closed:  Enter, Space, Down, Up open on the chosen option; Home and

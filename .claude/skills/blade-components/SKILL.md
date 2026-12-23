@@ -94,9 +94,13 @@ existing one:
 Menus, tooltips, popovers and select lists open in the browser's **top
 layer** (`popover="manual"`, or `popover="auto"` where the browser should
 close it on Escape and outside clicks), so no `overflow` or stacking context
-clips them. Position them with the small placement function the menu,
-tooltip and select scripts use (below or above the trigger, flipped to the
-side with room, shifted to stay in the window, height capped). Don't use
+clips them. Position them with `window.struxPlaceFloating(anchor, floating,
+options)`, the one placement the menus, tooltips, popovers and the select
+share: on the placement's side, flipped to the side with room, height capped
+when asked, shifted to stay in the window. It's defined by
+`<x-strux::floating.script>`, which `layouts.app` loads and each of those
+scripts loads first; a new floating widget's script does the same. Its
+docblock lists the options and which widget uses which. Don't use
 Livewire's bundled `x-anchor`: its Floating UI treats `container-type` as a
 containing block (forms, card headers and field groups set it) and doesn't
 know the top layer, so it misplaces anything inside them.
