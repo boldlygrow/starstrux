@@ -55,6 +55,21 @@ final class TooltipToggle
     }
 
     /**
+     * Whether the HTML holds a tab. A tab list may own only tabs, so a tab's bubble stays out of the accessibility
+     * tree: the tab is named by its label already, and aria-describedby still reads a bubble that's hidden
+     */
+    public static function wrapsTab(string $html): bool
+    {
+        foreach (self::tags($html) as $tag) {
+            if (preg_match('~\srole\s*=\s*(["\'])tab\1~i', $tag['attributes'])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The HTML with `$attributes` (already escaped, `name="value"` pairs) added to its first focusable element when
      * that's a <button>, or null when it has none (the caller wraps the content in a button of its own)
      */

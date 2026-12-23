@@ -33,8 +33,10 @@
         the rows are a region named by it, animated open and shut in 200ms.
         A Livewire update keeps the state the user left it in.
 
-        In a minified rail the label and caret hide (`in-data-minified:`)
-        so only the items' icons remain.
+        In a minified rail the label hides, and a collapsible group's
+        toggle with it (`in-data-minified:hidden`), so only the items'
+        icons remain; a shut group stays shut until the sidebar is
+        expanded again.
 
     Examples
         <x-strux::sidebar.group label="Home">
@@ -67,9 +69,9 @@
     @if ($collapsible)
         <div x-data="struxCollapsible" data-open="{{ $open ? 'true' : 'false' }}">
             @if (filled($label))
-                <button id="{{ $groupId }}-toggle" class="eyebrow group/toggle hover:bg-sidebar-nav-hover focus:outline-hidden focus:bg-sidebar-nav-focus mb-2 flex w-full items-center gap-x-2 rounded-lg px-2.5 py-1 text-xs" type="button" x-on:click="toggle" x-bind:aria-expanded="open" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="{{ $contentId }}">
-                    <span class="in-data-minified:hidden flex-1 text-start">{{ $label }}</span>
-                    <x-icon class="group-aria-expanded/toggle:rotate-180 in-data-minified:hidden size-3 shrink-0 transition-transform duration-200" name="phosphor-caret-down" aria-hidden="true" />
+                <button id="{{ $groupId }}-toggle" class="eyebrow group/toggle in-data-minified:hidden hover:bg-sidebar-nav-hover focus:outline-hidden focus:bg-sidebar-nav-focus mb-2 flex w-full items-center gap-x-2 rounded-lg px-2.5 py-1 text-xs" type="button" x-on:click="toggle" x-bind:aria-expanded="open" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="{{ $contentId }}">
+                    <span class="flex-1 text-start">{{ $label }}</span>
+                    <x-icon class="group-aria-expanded/toggle:rotate-180 size-3 shrink-0 transition-transform duration-200" name="phosphor-caret-down" aria-hidden="true" />
                 </button>
             @endif
 

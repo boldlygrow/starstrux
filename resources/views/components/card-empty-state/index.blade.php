@@ -54,6 +54,7 @@
 --}}
 @aware(['level' => null])
 @props([
+    'level' => null,
     'icon' => 'phosphor-folder-open',
     'title' => null,
     'description' => null,

@@ -132,8 +132,9 @@ Write entries in a Starstrux checkout, never in a product's `vendor/` copy
   last run in the body) · flipped (its last run, "Last backup 2026-12-19
   02:04 UTC", as the description, the schedule in the body). The person
   chose flipped, and asked for it as a rule.
-- Status: promoted → design-language Opinions and `docs/components.md`
-  (Starstrux 0.2.1); `principles.md`, learned 1 (2026-12-19)
+- Status: promoted → design-language Opinions and the card docblocks
+  (`docs/components/card.mdx`, Starstrux 0.2.1); `principles.md`, learned 1
+  (2026-12-19)
 
 ### 2026-12-19 · SiloStack · /admin/workspaces/{workspace}/deployments (Deployments tab) · its design, rendered
 - Once two renders were side by side, the person replaced the text options

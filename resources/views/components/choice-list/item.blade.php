@@ -56,7 +56,12 @@
         // Checkbox bound to Livewire
         <x-strux::choice-list.item name="perm_export" label="Export Data" wire:model="permissions.export" />
 --}}
+@aware([
+    'columns' => [],
+])
+
 @props([
+    'columns' => null,
     'label' => null,
     'description' => null,
     'control' => 'checkbox',
@@ -65,9 +70,6 @@
     'checked' => false,
     'disabled' => false,
     'controls' => [],
-])
-@aware([
-    'columns' => [],
 ])
 
 @php

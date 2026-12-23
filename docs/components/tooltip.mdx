@@ -73,6 +73,8 @@ anything with a tabindex) gets `aria-describedby` pointing at the
 bubble (`role="tooltip"`), so a screen reader reads the tooltip after
 its name. An icon-only control whose `aria-label` is the tooltip's
 text is named by those words already and isn't described twice.
+Around a tab (`role="tab"`) the bubble is `aria-hidden`: a tab list
+may own only tabs, and the tab is named by its label.
 When nothing inside can take focus, the first disabled control is
 described instead, and hovering the wrapper still opens it. A
 disabled `<x-strux::button>` with a tooltip stays focusable

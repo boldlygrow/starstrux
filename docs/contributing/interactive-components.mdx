@@ -1,0 +1,235 @@
+---
+title: "Interactive components"
+description: "Build a menu, a dialog, a picker or any other widget the way Starstrux builds its own: a WAI-ARIA pattern, a small Alpine component under the strict CSP, and a browser test."
+icon: "pointer"
+---
+
+Starstrux uses no UI JavaScript library. Every menu, dialog, tab set, tooltip
+and picker is its own small Alpine component, registered under the strict
+Content Security Policy that apps built on Starstrux run
+([Livewire and CSP](/integrations/livewire-and-csp)). Build a new one the same
+way, so every widget behaves like the rest. Reach for one only when CSS and
+the browser's own elements (`<dialog>`, `<details>`, `popover`) don't do the
+job.
+
+<Note>
+  This page follows the `blade-components` skill's section "Interactive
+  components: building on Alpine", which is the source of truth for agents
+  (`.claude/skills/blade-components/SKILL.md`, or
+  `vendor/boldlygrow/starstrux/.claude/skills/blade-components/SKILL.md` in
+  a product). A change to the recipe changes both, in the same pull request.
+</Note>
+
+## Start from the closest one
+
+Copy from the widget nearest to yours. Each script registers its Alpine
+components with `Alpine.data()`.
+
+| Widget | Alpine component | Script | Pattern |
+|---|---|---|---|
+| Modal, drawer, docked panel | `struxDialog` | `overlay/script.blade.php` | Native `<dialog>` with `showModal()`; WAI-ARIA dialog |
+| Collapsible group, minify toggle | `struxCollapsible`, `struxMinify` | `overlay/script.blade.php` | Disclosure |
+| Menu | `struxDropdown` | `dropdown/script.blade.php` | WAI-ARIA menu button, in the top layer |
+| Tabs | `struxTabs` | `tabs/script.blade.php` | WAI-ARIA tabs |
+| Accordion, show more | `struxAccordion`, `struxDisclosure` | `disclosure/script.blade.php` | WAI-ARIA accordion and disclosure |
+| Dismiss | `struxDismiss` | `dismiss/script.blade.php` | Hide, then move focus somewhere sensible |
+| Repeater | `struxRepeater` | `form-repeater/script.blade.php` | `<template>` rows with unique names |
+| Tooltip, popover | `struxTooltip`, `struxPopover` | `tooltip/script.blade.php` | WAI-ARIA tooltip; disclosure on `popover="auto"` |
+| Select | `struxSelect` | `select/script.blade.php` | WAI-ARIA select-only and editable combobox |
+
+The scripts are under `resources/views/components/`. Each one's docblock,
+also on its page in the [component reference](/components/overview), says
+what it registers and which components use it.
+
+## The recipe
+
+<Steps>
+  <Step title="Find the pattern">
+    Read the [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/patterns/)
+    pattern for the widget (its roles, states and full keyboard map) before
+    writing markup. A widget without a pattern there is a disclosure or a
+    non-modal dialog.
+  </Step>
+  <Step title="Write the markup in Blade">
+    Put the roles, and the ARIA state the server knows
+    (`aria-expanded="false"`, `aria-selected="true"` on the open tab), in the
+    HTML, so the page is right before Alpine starts. Content that starts
+    hidden uses `x-cloak`, not `hidden`: a server-rendered `hidden` would be
+    copied over an open region by a Livewire morph.
+  </Step>
+  <Step title="Register the behaviour in its script">
+    `<name>/script.blade.php` is a `<script @cspNonce>` that defines the
+    component with `Alpine.data()`, guarded by a `window.__strux<Name>` flag.
+    It registers on `alpine:init`, or at once when Alpine is already running,
+    because `wire:navigate` doesn't fire `alpine:init` again. The component
+    includes its script with `@once <x-strux::<name>.script /> @endonce`, and
+    `layouts.app` includes it too, because a widget that first arrives in a
+    Livewire update doesn't run the scripts inside it.
+  </Step>
+  <Step title="Wire the markup to it, by name">
+    `x-data="struxThing"`, `x-on:click="thingToggle"`,
+    `x-bind:aria-expanded="thingExpanded"`. Alpine's CSP build parses
+    attributes, so they hold no arrow functions, template literals, object
+    literals or calls with arguments. The logic goes in the component.
+  </Step>
+  <Step title="Prefix every member with the widget's name">
+    `menuOpen`, `tabsSelect`, `selectChoose`. Alpine merges nested scopes, so
+    a plain `show` or `close` in a tooltip answers calls meant for the tabs
+    it sits in.
+  </Step>
+  <Step title="Style its state with ARIA and data attributes">
+    `aria-expanded:`, `group-aria-expanded:`, `aria-selected:`,
+    `data-[state=open]:`, and `open:` and `backdrop:` for a `<dialog>`. The
+    look comes from the `component-design` skill's recipe book. Motion is
+    120ms for small things and 200ms for panels, and off under
+    `prefers-reduced-motion`.
+  </Step>
+</Steps>
+
+For a widget called "thing", the two files look like this:
+
+<CodeGroup>
+```blade resources/views/components/thing/index.blade.php
+@props(['id', 'open' => false])
+
+<div x-data="struxThing" @if ($open) data-open @endif {{ $attributes }}>
+    <button type="button" aria-controls="{{ $id }}-panel" aria-expanded="{{ $open ? 'true' : 'false' }}"
+        x-on:click="thingToggle" x-bind:aria-expanded="thingExpanded">
+        {{ $trigger }}
+    </button>
+    <div id="{{ $id }}-panel" x-show="thingOpen" @unless ($open) x-cloak @endunless>
+        {{ $slot }}
+    </div>
+</div>
+@once
+    <x-strux::thing.script />
+@endonce
+```
+
+```blade resources/views/components/thing/script.blade.php
+<script @cspNonce>
+    (() => {
+        const register = () => {
+            if (window.__struxThing) {
+                return;
+            }
+            window.__struxThing = true;
+
+            window.Alpine.data('struxThing', () => ({
+                thingOpen: false,
+
+                init() {
+                    this.thingOpen = this.$el.hasAttribute('data-open');
+                },
+
+                thingExpanded() {
+                    return this.thingOpen ? 'true' : 'false';
+                },
+
+                thingToggle() {
+                    this.thingOpen = ! this.thingOpen;
+                },
+            }));
+        };
+
+        if (window.Alpine) {
+            register();
+        } else {
+            document.addEventListener('alpine:init', register);
+        }
+    })();
+</script>
+```
+</CodeGroup>
+
+Then add `<x-strux::thing.script />` to the scripts in
+`layouts/app/index.blade.php`, before `@livewireScripts`.
+
+## Things that float
+
+Menus, tooltips, popovers and select lists open in the browser's **top
+layer** (`popover="manual"`, or `popover="auto"` where the browser should
+close it on Escape and outside clicks), so no `overflow` or stacking context
+clips them. Position them with the small placement function the menu,
+tooltip and select scripts use: below or above the trigger, flipped to the
+side with room, shifted to stay in the window, its height capped.
+
+<Warning>
+  Don't use Livewire's bundled `x-anchor`. Its Floating UI treats
+  `container-type` as a containing block (forms, card headers and field
+  groups set it) and doesn't know the top layer, so it misplaces anything
+  inside them.
+</Warning>
+
+Escape closes the innermost thing only: call `preventDefault()` and
+`stopPropagation()`, so a menu's Escape doesn't also close the dialog it's
+in. When a floating thing closes with focus inside it, return focus to its
+trigger.
+
+## Livewire
+
+- **Morphs keep Alpine state**, so state bound with `x-bind` survives a
+  server update. Attributes a script sets directly don't: a `<dialog>` opened
+  with `showModal()` is `wire:ignore.self`, or a morph would drop its `open`.
+- **Ids are stable across renders**: from an `id` prop or a slug of a prop,
+  never `uniqid()`, or every update breaks `aria-controls` and
+  `aria-labelledby`.
+- **Form values live in real controls.** A custom control keeps a native
+  input or `<select>` with the value, so a plain form submits it and
+  `wire:model` works with no app JavaScript. When the person chooses, set its
+  value and dispatch `input` and `change` (and `blur`, for `.blur`). When
+  Livewire sets the value, the display follows: `struxSelect` intercepts the
+  value setters and resyncs after each commit.
+- **`wire:click` on an item still runs**: close the widget after the click,
+  never instead of it.
+
+## Test it
+
+- **PHP**, in `tests/Components/<Name>Test.php`: the structure the script
+  relies on (roles, ARIA, ids, the Alpine component's name). `composer test`
+  runs it.
+- **In a browser**, in `tests/Browser/`: a fixture in
+  `tests/Browser/fixtures/<name>.blade.php` and a spec,
+  `tests/Browser/<name>.spec.js`, that walks the pointer path and the full
+  keyboard map, Escape and focus return. It checks the page with
+  `expectAccessible()` in light and dark mode and `expectNoErrors()`, which
+  fails on any error or CSP refusal.
+- **By eye**, in both modes, next to its closest sibling, before review (the
+  `design-review` skill).
+
+```bash
+npm install
+npx playwright install chromium   # once
+npm run test:browser
+STRUX_BROWSER_FIXTURE=thing npm run browser:fixtures   # render one fixture
+```
+
+`CONTRIBUTING.md`'s
+[Browser Tests](https://github.com/boldlygrow/starstrux/blob/main/CONTRIBUTING.md#browser-tests)
+explains how the fixtures are rendered.
+
+## A widget Starstrux doesn't have
+
+Starstrux removed the widgets no product used: datepicker, number and PIN
+inputs, stepper, tree view, tag input and command palette. When a product
+needs one, try the browser first (`<input type="date">`, `type="number"`,
+`<details>`, `<dialog>`). If that isn't enough, build it with this recipe as
+a Starstrux component, with its spec and browser test, in its own pull
+request.
+
+<Visibility for="agents">
+  Read the `blade-components` skill's "Interactive components: building on
+  Alpine" before building one: it is the source of truth, and this page
+  follows it. When you change the recipe, change the skill and this page in
+  the same pull request. Then, in short: copy the closest widget in the table;
+  follow its WAI-ARIA pattern's full keyboard map; put the server-known ARIA
+  state in the Blade and `x-cloak` (never `hidden`) on content that starts
+  hidden; register one `Alpine.data()` component in a nonced, guarded script
+  that the component includes `@once` and `layouts.app` includes too; give
+  attributes names only (no arrow functions, template literals, object
+  literals or calls with arguments); prefix every member with the widget's
+  name; float in the top layer with the shared placement function, never
+  `x-anchor`; stop Escape at the innermost widget and return focus to the
+  trigger; keep ids stable and values in native controls; and add a PHP test
+  and a Playwright spec with `expectAccessible()` and `expectNoErrors()`.
+</Visibility>

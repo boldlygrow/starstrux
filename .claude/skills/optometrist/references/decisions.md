@@ -104,7 +104,8 @@ Each is in Starstrux now; the entries below say where it was chosen.
   0.2.1.
 - **Card header actions are icon buttons with tooltips; a status there is an
   icon button with `tone`, in a button group with a "…" menu** (SiloStack,
-  2026-12-19). design-language, Opinions; `docs/components.md`.
+  2026-12-19). design-language, Opinions; the card docblocks
+  (`docs/components/card.mdx`).
 - **A list's views are tabs, with counts** (SiloStack: Workspaces list and
   Subscriptions, 2026-12-18). design-language, Opinions.
 - **One Export menu per list** (SiloStack: Workspaces list, made a rule on
@@ -497,7 +498,7 @@ menu with its own `<x-list-tabs>` and `<x-export-menu>`.
 - Applies to: every card, the page header's "…", timeline items' menus,
   describe cards
 - Status: promoted → `<x-strux::card.menu>`, design-language Opinions,
-  `docs/components.md` (2026-12-19)
+  the card reference, `docs/components/card.mdx` (2026-12-19)
 
 ### 2026-12-19 · SiloStack · card headers (every card) · icon buttons or text
 - Options: the question rendered was the space above a text-button action
@@ -510,8 +511,8 @@ menu with its own `<x-list-tabs>` and `<x-export-menu>`.
   ("Connect Okta"). C, 12px, was applied for the wraps that remain (a long
   title, a phone), as the recommended option.
 - Applies to: every card header
-- Status: promoted → design-language Opinions and `docs/components.md`,
-  Starstrux 0.2.1 (2026-12-19)
+- Status: promoted → design-language Opinions and the card docblocks
+  (`docs/components/card.mdx`), Starstrux 0.2.1 (2026-12-19)
 
 ### 2026-12-19 · SiloStack · workspace overview's Health card · the header's action
 - Options, on the title's-line header: 1 the "Needs Attention" text badge ·

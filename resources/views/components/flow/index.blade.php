@@ -24,10 +24,11 @@
         graph          FlowGraph, or its toArray() shape                                 required
         label          string — names the diagram: its visible caption and the           required
                        image's accessible name. Say what it shows.
-        mode           'static' — the SVG and the List, no JavaScript                   'explore'
-                       'explore' — adds pan, zoom, selection and keyboard
-                       navigation on AlpineFlow; a Graph | List switch
-                       'edit' — explore, plus moving blocks between lanes
+        mode           'static' | 'explore' | 'edit' — static is the SVG and the List,   'explore'
+                       with no JavaScript; explore adds pan, zoom, selection and
+                       keyboard navigation on AlpineFlow, and a Graph | List
+                       switch; edit is explore plus moving blocks between lanes.
+                       Any other value is read as 'explore'
         wireEvents     array — allow-listed events → Livewire method names on the       []
                        enclosing component. Explore: 'node-activate' (Enter or a
                        click on a node without a link; the method gets the node's
@@ -38,9 +39,10 @@
                        and Remove, and <x-strux::flow.palette>.
         listActions    Closure(FlowNode): ?Htmlable — the page's own controls on each     null
                        List item (edit mode), such as a lane's menu
-        height         int — the drawing frame's height in pixels; the drawing            480
-                       scales down to fit, never up
-        id             string — names the diagram's DOM IDs                               auto (from the graph)
+        height         int — the drawing frame's height in pixels, at least 160;          480
+                       the drawing scales down to fit, never up
+        id             string — the prefix of the diagram's DOM IDs, normalized like      auto (from the graph)
+                       node IDs; by default `flow-` and the graph's hash
         headingLevel   int — the List view's section headings (h2–h6)                     3
         hideLabel      bool — keep the caption for screen readers only, when a card       false
                        title above already says the same
@@ -67,6 +69,9 @@
         Labels are plain text everywhere (escaped in the SVG and the List); a link is kept only when it's a path on
         this site or a same-origin URL. Styling is by class from components/flow.css, in the design tokens, so light
         and dark modes both work; the frame's computed height is the only inline style.
+        The [Diagrams](/patterns/diagrams) page (docs/patterns/diagrams.mdx) has the rest: every node and edge option,
+        the layout, edit mode with Livewire, the limits, setting AlpineFlow up in the app, the CSP rules and the
+        accessibility details.
 --}}
 @props([
     'graph',

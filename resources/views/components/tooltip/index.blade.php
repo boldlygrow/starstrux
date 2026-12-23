@@ -37,6 +37,8 @@
         bubble (`role="tooltip"`), so a screen reader reads the tooltip after
         its name. An icon-only control whose `aria-label` is the tooltip's
         text is named by those words already and isn't described twice.
+        Around a tab (`role="tab"`) the bubble is `aria-hidden`: a tab list
+        may own only tabs, and the tab is named by its label.
         When nothing inside can take focus, the first disabled control is
         described instead, and hovering the wrapper still opens it. A
         disabled <x-strux::button> with a tooltip stays focusable
@@ -73,6 +75,8 @@
         $slotHtml = (string) $slot;
         $tipId = \BoldlyGrow\Starstrux\View\Support\TooltipToggle::id('strux-tooltip', (string) $text, $slotHtml);
         $describedSlot = \BoldlyGrow\Starstrux\View\Support\TooltipToggle::describe($slotHtml, $tipId, (string) $text);
+        // A tab list may own only tabs: beside a tab the bubble is for the eye, the tab being named by its label
+        $bubbleHidden = \BoldlyGrow\Starstrux\View\Support\TooltipToggle::wrapsTab($slotHtml);
     }
 @endphp
 
@@ -99,6 +103,7 @@
         <span
             id="{{ $tipId }}"
             role="tooltip"
+            @if ($bubbleHidden) aria-hidden="true" @endif
             popover="manual"
             x-bind:style="tooltipStyle"
             class="fixed inset-auto m-0 w-max max-w-xs overflow-visible whitespace-normal break-words py-1 px-2 bg-tooltip border border-tooltip-line text-xs font-medium text-tooltip-foreground rounded-md shadow-sm opacity-0 open:opacity-100 starting:open:opacity-0 transition-[opacity,display,overlay] transition-discrete duration-120"

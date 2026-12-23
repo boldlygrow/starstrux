@@ -20,6 +20,7 @@
 --}}
 @aware(['level' => null])
 @props([
+    'level' => null,
     'title' => 'Hidden',
 ])
 

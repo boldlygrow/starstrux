@@ -29,6 +29,7 @@
 --}}
 @aware(['level' => null])
 @props([
+    'level' => null,
     'title',
     'count' => null,
     'initials' => null,

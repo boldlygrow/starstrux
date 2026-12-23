@@ -4,8 +4,8 @@ import { expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /**
- * Open a fixture in the given mode and wait for Alpine. Returns the page's errors (uncaught exceptions, console errors
- * and Content Security Policy refusals) so a spec can assert there were none.
+ * Open a fixture in the given mode and wait for Alpine and for the colours to settle. Returns the page's errors (uncaught
+ * exceptions, console errors and Content Security Policy refusals) so a spec can assert there were none.
  */
 export async function openFixture(page, name, { mode = 'light' } = {}) {
     const errors = [];
@@ -19,6 +19,10 @@ export async function openFixture(page, name, { mode = 'light' } = {}) {
     }
     await page.waitForFunction(() => window.Alpine !== undefined);
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
+    // Colours that ease into the mode (a row's 120ms colour transition) settle first, so axe reads the final ones
+    await page.evaluate(() => Promise.all(document.getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished.catch(() => null))));
 
     return errors;
 }

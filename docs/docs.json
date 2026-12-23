@@ -46,7 +46,8 @@
               "patterns/forms",
               "patterns/cards",
               "patterns/buttons",
-              "patterns/lists"
+              "patterns/lists",
+              "patterns/diagrams"
             ]
           },
           {
@@ -59,7 +60,7 @@
           },
           {
             "group": "Contributing",
-            "pages": ["contributing/index", "contributing/architecture"]
+            "pages": ["contributing/index", "contributing/architecture", "contributing/interactive-components"]
           }
         ]
       },

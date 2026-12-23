@@ -52,7 +52,9 @@ describe('sidebar drawer', function () {
         expect($html)->toContain('has-data-minified:w-16')
             ->toContain('x-data="struxMinify" x-bind:data-minified="minifiedState"')
             ->toMatch('/<button[^>]*x-on:click="toggle"[^>]*x-bind:aria-pressed="pressedState"[^>]*aria-label="Minify Navigation"/')
-            ->toContain('in-data-minified:hidden');
+            // Minified, the row keeps its name; without a header the rows start below the toggle
+            ->toMatch('/<span class="in-data-minified:sr-only[^"]*">Home<\/span>/')
+            ->toMatch('/<nav class="[^"]*\bpt-12"/');
     });
 
     it('collapses a sidebar group with struxCollapsible, its ids from the label', function () {

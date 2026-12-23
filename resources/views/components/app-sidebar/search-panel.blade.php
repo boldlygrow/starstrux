@@ -11,6 +11,7 @@
         hint          string — what the panel says before a search           'Search pages and records.'
         icons         array — the Phosphor icons results may name, rendered  []
                       once here so results can show them
+        id            string — the start of the field's and results' ids    the tabs' id
 
     Notes
         The endpoint takes `?q=` and returns JSON:
@@ -48,6 +49,7 @@
 ])
 
 @props([
+    'id' => null,
     'url',
     'placeholder' => 'Search',
     'label' => 'Search',

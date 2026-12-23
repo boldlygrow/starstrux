@@ -27,6 +27,8 @@
 ])
 
 @props([
+    'id' => null,
+    'cols' => null,
     'template' => false,
 ])
 

@@ -33,6 +33,7 @@
                 "components/checkbox",
                 "components/radio",
                 "components/switch",
+                "components/range-slider",
                 "components/card-radio",
                 "components/card-checkbox",
                 "components/choice-list",
@@ -59,7 +60,9 @@
                 "components/list-group",
                 "components/lists",
                 "components/descriptor-card",
-                "components/card-tabs"
+                "components/card-tabs",
+                "components/accordion",
+                "components/disclosure"
             ]
         },
         {
@@ -75,7 +78,8 @@
                 "components/popover",
                 "components/stat",
                 "components/stat-cluster",
-                "components/success-panel"
+                "components/success-panel",
+                "components/dismiss"
             ]
         },
         {
@@ -128,6 +132,7 @@
                 "components/layouts-guest",
                 "components/layouts-error",
                 "components/layouts-footer",
+                "components/theme",
                 "components/app-sidebar",
                 "components/page-header",
                 "components/page-body",
@@ -150,6 +155,7 @@
             "group": "Overlays",
             "pages": [
                 "components/modal",
+                "components/overlay",
                 "components/drawer-tools"
             ]
         },
@@ -186,13 +192,7 @@
         {
             "group": "Other",
             "pages": [
-                "components/accordion",
-                "components/disclosure",
-                "components/dismiss",
-                "components/floating",
-                "components/overlay",
-                "components/range-slider",
-                "components/theme"
+                "components/floating"
             ]
         }
     ]

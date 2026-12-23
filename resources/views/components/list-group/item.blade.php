@@ -41,16 +41,20 @@
             <x-strux::list-group.download href="/invoices/2026-04.pdf" />
         </x-strux::list-group.item>
 --}}
-@props([
-    'href' => null,
-    'icon' => null,
-    'badge' => null,
-    'count' => null,
-])
 @aware([
     'flush' => false,
     'gutters' => true,
     'horizontal' => false,
+])
+
+@props([
+    'flush' => null,
+    'gutters' => null,
+    'horizontal' => null,
+    'href' => null,
+    'icon' => null,
+    'badge' => null,
+    'count' => null,
 ])
 
 @php
