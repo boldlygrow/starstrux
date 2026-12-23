@@ -1,0 +1,19 @@
+/* The screenshots' stylesheet (bin/docs-screenshots.mjs builds it to tests/Browser/build/screenshots/app.css): what
+   an app's app.css loads, Filament's CSS first and then Starstrux's (docs/integrations/filament.mdx), with the
+   default theme under the accent tests/Browser/screenshots/config.php names. */
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@custom-variant dark (&:where(.dark, .dark *));
+
+@import '../../../vendor/filament/support/resources/css/index.css';
+@import '../../../vendor/filament/actions/resources/css/index.css';
+@import '../../../vendor/filament/forms/resources/css/index.css';
+@import '../../../vendor/filament/schemas/resources/css/index.css';
+@import '../../../vendor/filament/tables/resources/css/index.css';
+@import '../../../vendor/filament/notifications/resources/css/index.css';
+@import '../../../resources/css/index.css';
+@import '../../../resources/css/themes/starstrux.css';
+
+@source '../../../resources/views';
+@source '../build/screenshots/*.html';
+@source './';

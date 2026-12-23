@@ -378,6 +378,7 @@ Composed with subcomponents:
 - [ ] Tested in both light and dark mode at the consuming page; axe (WCAG 2.1 A/AA) clean in both.
 - [ ] `python3 <design-review's folder>/scripts/design-lint.py resources/views/components/<name>` — no errors, warnings justified. (The folder is `.claude/skills/design-review/` in Starstrux, and `vendor/boldlygrow/starstrux/.claude/skills/design-review/` in a product.)
 - [ ] Added a row to [[component-design]]'s catalog (`references/catalog.md`) and regenerated the component reference (`composer docs:components`) for a Starstrux component, or listed it in the product's own docs.
+- [ ] For a Starstrux component that's new or whose look changed: captured its documentation screenshots again (`npm run docs:screenshots -- <page>`, its page's name in `docs/components/`) and committed `docs/images/components/` with it.
 
 ## Build / verify after edits
 

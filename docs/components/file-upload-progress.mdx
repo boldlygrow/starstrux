@@ -7,6 +7,11 @@ description: "List of progress rows for syncing/uploading operations, as a multi
 
 `<x-strux::file-upload-progress>`
 
+<Frame caption="The first example below, rendered.">
+  <img className="block dark:hidden" src="/images/components/file-upload-progress-light.webp" alt="The File Upload Progress component in light mode" />
+  <img className="hidden dark:block" src="/images/components/file-upload-progress-dark.webp" alt="The File Upload Progress component in dark mode" />
+</Frame>
+
 Each child row is rendered via `<x-strux::file-upload-progress.item>` and shows a
 name, optional icon/avatar, optional secondary text, a progress bar, and a
 status (pending / uploading / done / error).

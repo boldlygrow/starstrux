@@ -7,6 +7,11 @@ description: "Stacked overlapping avatars with +N overflow."
 
 `<x-strux::avatar-group>`
 
+<Frame caption="The first example below, rendered.">
+  <img className="block dark:hidden" src="/images/components/avatar-group-light.webp" alt="The Avatar Group component in light mode" />
+  <img className="hidden dark:block" src="/images/components/avatar-group-dark.webp" alt="The Avatar Group component in dark mode" />
+</Frame>
+
 Renders up to `max` avatars overlapping with a ring matching the surrounding
 surface (so each cuts cleanly from its neighbor). Avatars beyond `max` are
 summarized as a "+N" chip in the same shape/size at the end.

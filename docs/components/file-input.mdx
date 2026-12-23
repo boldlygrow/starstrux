@@ -7,6 +7,11 @@ description: "A styled <input type=\"file\">."
 
 `<x-strux::file-input>`
 
+<Frame caption="The first example below, rendered.">
+  <img className="block dark:hidden" src="/images/components/file-input-light.webp" alt="The File Input component in light mode" />
+  <img className="hidden dark:block" src="/images/components/file-input-dark.webp" alt="The File Input component in dark mode" />
+</Frame>
+
 Renders an optional label, the file input itself, and optional helper text.
 The input id is derived from `name` so the label's `for` attribute lines up
 automatically. Pass any extra attributes (id, class, wire:model, x-on:\*,

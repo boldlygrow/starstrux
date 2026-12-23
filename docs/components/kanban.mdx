@@ -9,6 +9,11 @@ description: "A board of status columns holding cards: joiner and leaver runs, a
 
 A board of status columns holding cards: joiner and leaver runs, access requests, reviews, tickets. Cards move by drag and drop (Livewire's wire:sort, part of Livewire 4 and its strict-CSP build) or, from the keyboard, through a "Move to…" item in each card's menu. The board keeps no state: the Livewire component owns the columns, the cards, what is collapsed or hidden, and the polling.
 
+<Frame caption="The first example below, rendered.">
+  <img className="block dark:hidden" src="/images/components/kanban-light.webp" alt="The Kanban component in light mode" />
+  <img className="hidden dark:block" src="/images/components/kanban-dark.webp" alt="The Kanban component in dark mode" />
+</Frame>
+
 ## Props
 
 <ResponseField name="id" type="string" default="'kanban'">

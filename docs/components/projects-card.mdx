@@ -7,6 +7,11 @@ description: "A card listing projects: a title with a toolbar (search, actions),
 
 `<x-strux::projects-card>`
 
+<Frame caption="The first example below, rendered.">
+  <img className="block dark:hidden" src="/images/components/projects-card-light.webp" alt="The Projects Card component in light mode" />
+  <img className="hidden dark:block" src="/images/components/projects-card-dark.webp" alt="The Projects Card component in dark mode" />
+</Frame>
+
 Each `<x-strux::projects-card.tab name="X">` pairs with one
 `<x-strux::projects-card.panel name="X">`; the card's `id` is the prefix
 of their ids, as in `<x-strux::tabs>`.

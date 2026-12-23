@@ -109,3 +109,53 @@ it('keeps the product name and its IDs out of the reference', function () {
         expect($text)->not->toMatch('/silostack|sswks_/i', $file);
     }
 });
+
+/** @return array<string, array> tests/Browser/screenshots/config.php's components: page slug => its entry */
+function screenshotConfig(): array
+{
+    return (require docsRoot() . '/tests/Browser/screenshots/config.php')['components'];
+}
+
+it('shows a screenshot, light and dark, on every component page whose component draws something', function () {
+    $config = screenshotConfig();
+    $missing = [];
+    foreach (referencePages() as $file => $mdx) {
+        $slug = basename($file, '.mdx');
+        if ($slug === 'overview' || isset($config[$slug]['skip'])) {
+            continue;
+        }
+        foreach (['light', 'dark'] as $mode) {
+            $src = "/images/components/$slug-$mode.webp";
+            if (! str_contains($mdx, "src=\"$src\"") || ! is_file(docsRoot() . "/docs$src")) {
+                $missing[] = "$slug ($mode)";
+            }
+        }
+    }
+
+    expect($missing)->toBe([], 'These component pages have no screenshot. Capture them with `npm run docs:screenshots -- <page>` '
+        . '(tests/Browser/screenshots/config.php says how), or, for a component that draws nothing, give the page a `skip` '
+        . 'with the reason there: ' . implode(', ', $missing));
+});
+
+it('skips a screenshot only for a page that has none, with the reason', function () {
+    $pages = array_map(fn ($file) => basename($file, '.mdx'), array_keys(referencePages()));
+    foreach (screenshotConfig() as $slug => $shot) {
+        expect(in_array($slug, $pages, true))->toBeTrue("tests/Browser/screenshots/config.php names components/$slug, which has no page");
+        if (array_key_exists('skip', $shot)) {
+            expect($shot['skip'])->toBeString()->not->toBeEmpty("components/$slug: say why it has no screenshot")
+                ->and(glob(docsRoot() . "/docs/images/components/$slug-*.webp"))->toBe([], "components/$slug skips its screenshot but has one");
+        }
+    }
+});
+
+it('keeps only the screenshots a component page shows', function () {
+    $pages = array_map(fn ($file) => basename($file, '.mdx'), array_keys(referencePages()));
+    $orphans = [];
+    foreach (glob(docsRoot() . '/docs/images/components/*') as $image) {
+        if (! preg_match('/^(.+)-(light|dark)\.webp$/', basename($image), $m) || ! in_array($m[1], $pages, true)) {
+            $orphans[] = basename($image);
+        }
+    }
+
+    expect($orphans)->toBe([], 'These files in docs/images/components/ belong to no component page: delete them.');
+});

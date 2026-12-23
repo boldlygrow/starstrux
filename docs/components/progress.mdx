@@ -7,6 +7,11 @@ description: "Progress indicator. Three shapes via variant: • steps — segmen
 
 `<x-strux::progress>`
 
+<Frame caption="The examples below, rendered.">
+  <img className="block dark:hidden" src="/images/components/progress-light.webp" alt="The Progress component in light mode" />
+  <img className="hidden dark:block" src="/images/components/progress-dark.webp" alt="The Progress component in dark mode" />
+</Frame>
+
 Design choice (Option A): one component with a `variant` prop. All shapes share
 the same `color` / `percentage` semantics and the same root attributes contract,
 so a single entry point keeps the call site readable. Subcomponents would split

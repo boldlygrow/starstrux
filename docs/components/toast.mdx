@@ -7,6 +7,11 @@ description: "The page's toast stack, for the result of an action the user just 
 
 `<x-strux::toast.container>`
 
+<Frame caption="Two toasts: a success and an info with a body.">
+  <img className="block dark:hidden" src="/images/components/toast-light.webp" alt="The Toast component in light mode" />
+  <img className="hidden dark:block" src="/images/components/toast-dark.webp" alt="The Toast component in dark mode" />
+</Frame>
+
 It looks the same as Filament's notifications (components/toast.css styles
 both). On a page where Filament runs, it hands each toast to Filament's
 notifications instead, so the page has a single stack.

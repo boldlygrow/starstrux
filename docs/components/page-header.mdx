@@ -9,6 +9,11 @@ description: "The page's header band: what the page is, what you can do on it, a
 
 The page's header band: what the page is, what you can do on it, and its views. It's the same 60px band as the section panel's header row and a Filament table's header, so their bottom lines meet. Put it first in the page, before its `<x-strux::page-body>`: in `<x-strux::layouts.app>` it then sits on the shell above the page's inset (see "In the shell" below). A Livewire page puts both in its root.
 
+<Frame caption="Record page with its trail, state, actions, a menu and tabs.">
+  <img className="block dark:hidden" src="/images/components/page-header-light.webp" alt="The Page Header component in light mode" />
+  <img className="hidden dark:block" src="/images/components/page-header-dark.webp" alt="The Page Header component in dark mode" />
+</Frame>
+
 The title is the page's breadcrumb in text-h1 (16px): its parents as text
 links, then the page in ink ("Okta / Groups / dept-eng"). A list page has a
 title, a one-line description and one primary action. A record page also

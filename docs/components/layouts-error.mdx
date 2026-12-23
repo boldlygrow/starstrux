@@ -7,6 +7,11 @@ description: "A whole page for an HTTP error: the status code, a title and a mes
 
 `<x-strux::layouts.error>`
 
+<Frame caption="The page for a status with none of its own: 402, Payment Required.">
+  <img className="block dark:hidden" src="/images/components/layouts-error-light.webp" alt="The Error Layout component in light mode" />
+  <img className="hidden dark:block" src="/images/components/layouts-error-dark.webp" alt="The Error Layout component in dark mode" />
+</Frame>
+
 It's a full HTML document, with its own `<html>`, `<head>` and `<body>`, so an error view renders it alone, with no
 other layout around it. The app's name, description, link-preview image and favicons come from
 config/starstrux.php (see BoldlyGrow\Starstrux\Identity), and dark mode follows the signed-in user's `ui_mode`,

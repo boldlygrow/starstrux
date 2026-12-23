@@ -7,6 +7,11 @@ description: "The app's wordmark, for sign-in pages, error pages and the narrow-
 
 `<x-strux::logo>`
 
+<Frame caption="The app's name, larger, and the app's own wordmark in the slot.">
+  <img className="block dark:hidden" src="/images/components/logo-light.webp" alt="The Logo component in light mode" />
+  <img className="hidden dark:block" src="/images/components/logo-dark.webp" alt="The Logo component in dark mode" />
+</Frame>
+
 ## Props
 
 <ResponseField name="height" type="string" default="'h-7'">

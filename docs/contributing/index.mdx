@@ -71,6 +71,13 @@ Vite serves the package's files.
     Render it in both modes beside its closest sibling, run axe on both,
     run the design lint on it, and add tests.
   </Step>
+  <Step title="Capture its screenshots">
+    `npm run docs:screenshots -- usage-card` renders its docblock's first
+    example in light and dark mode into `docs/images/components/`, and the
+    reference page shows them. Run it again whenever the component's look
+    changes. `tests/Browser/screenshots/config.php` sets a screenshot's
+    width, its examples and its pose, such as a menu open.
+  </Step>
 </Steps>
 
 ### Component CSS or a utility?

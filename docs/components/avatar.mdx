@@ -7,6 +7,11 @@ description: "User avatar with optional status indicator and overlay badge."
 
 `<x-strux::avatar>`
 
+<Frame caption="An image, initials, an online status, a busy dot and the generic person.">
+  <img className="block dark:hidden" src="/images/components/avatar-light.webp" alt="The Avatar component in light mode" />
+  <img className="hidden dark:block" src="/images/components/avatar-dark.webp" alt="The Avatar component in dark mode" />
+</Frame>
+
 Renders an `<img>` when `src` is set, otherwise an `icon` glyph or
 `initials` letters on a tinted block. A 6px square by default
 (rounded-md, design spec section 5.5); pass shape="circle" for the

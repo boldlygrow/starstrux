@@ -7,6 +7,11 @@ description: "Switches the organization (workspace, project) the user is working
 
 `<x-strux::org-switcher>`
 
+<Frame caption="Foot of a sidebar.">
+  <img className="block dark:hidden" src="/images/components/org-switcher-light.webp" alt="The Org Switcher component in light mode" />
+  <img className="hidden dark:block" src="/images/components/org-switcher-dark.webp" alt="The Org Switcher component in dark mode" />
+</Frame>
+
 Built on `<x-strux::dropdown>`, with its own trigger. The trigger shows the
 current organization's logo, name and a meta line; the menu lists
 `<x-strux::org-switcher.item>` rows, the current one checked, then the

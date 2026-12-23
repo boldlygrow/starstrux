@@ -9,6 +9,11 @@ description: "Everything under a page's header band: the page gutter (16px on ev
 
 Everything under a page's header band: the page gutter (16px on every side) and the default gap-4 between sections. In `<x-strux::layouts.app>`, from `md` up, it fills the rest of the window under the shell's page header and scrolls on its own. It draws no surface of its own: the cards in it sit on the shell, each with its own edge, so there is one surface, not a card on a panel. A Filament table in it is a card of its own, toolbar and all. A `flush` body is the exception: it is the white surface itself, edge to edge under the page header, meeting the header's line and the nav panel's edge, and its table is square inside it. Put the page header first in the page, then this; a Livewire page puts both in its component's root.
 
+<Frame caption="A record page: under its header, the page body holds its cards.">
+  <img className="block dark:hidden" src="/images/components/page-body-light.webp" alt="The Page Body component in light mode" />
+  <img className="hidden dark:block" src="/images/components/page-body-dark.webp" alt="The Page Body component in dark mode" />
+</Frame>
+
 Every page starts at the top, 16px under the header. A light page,
 with only a little on it (a confirmation, one card of settings, a short
 form), passes `narrow` for a 42rem column in the middle of the width,

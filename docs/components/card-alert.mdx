@@ -7,6 +7,11 @@ description: "Card-styled alert (soft or outlined) per severity."
 
 `<x-strux::card-alert>`
 
+<Frame caption="The first example below, rendered.">
+  <img className="block dark:hidden" src="/images/components/card-alert-light.webp" alt="The Card Alert component in light mode" />
+  <img className="hidden dark:block" src="/images/components/card-alert-dark.webp" alt="The Card Alert component in dark mode" />
+</Frame>
+
 Visual recipes live in resources/css/components/card-alerts.css; the
 wrapper emits `.card-alert .card-alert-{variant}-{severity}` class names
 so the color-mix tints can adapt to dark mode without `dark:` doublets.

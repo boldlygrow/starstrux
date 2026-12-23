@@ -9,6 +9,11 @@ description: "One numbered step of a guided setup page (connect an identity prov
 
 One numbered step of a guided setup page (connect an identity provider, grant scopes): the number in a circle (a check once done) joined to the next step by a line, then the title, an optional description and the step's content. Stack them in order; mark the last. For a workflow's run status use `<x-strux::progress-timeline>` instead.
 
+<Frame caption="The first example below, rendered.">
+  <img className="block dark:hidden" src="/images/components/setup-step-light.webp" alt="The Setup Step component in light mode" />
+  <img className="hidden dark:block" src="/images/components/setup-step-dark.webp" alt="The Setup Step component in dark mode" />
+</Frame>
+
 ## Props
 
 <ResponseField name="n" type="int|string" required>
