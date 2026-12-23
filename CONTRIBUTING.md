@@ -18,7 +18,7 @@ npm run test:browser
 
 `npm run test:browser` renders every fixture in `tests/Browser/fixtures/` through Testbench into a page with Starstrux's CSS, a strict Content Security Policy and Livewire's CSP build of Alpine (`tests/Browser/RenderFixturesTest.php`), builds the CSS with Tailwind, and runs the Playwright specs (`tests/Browser/*.spec.js`) against those pages. A spec opens its fixture with `openFixture()`, drives it with the keyboard and the pointer, and checks it with `expectAccessible()` in light and dark mode and `expectNoErrors()`, which fails on any error or policy refusal (`tests/Browser/support.js`). `STRUX_BROWSER_FIXTURE=<name> npm run browser:fixtures` renders one fixture.
 
-Building an interactive component (a menu, a dialog, a picker): Starstrux uses no UI JavaScript library, so follow the recipe in the `blade-components` skill, under "Interactive components: building on Alpine". It covers the WAI-ARIA pattern to follow, how to register the Alpine component under the strict CSP, the top layer for anything that floats, what survives a Livewire morph, and the browser test to write.
+Building an interactive component (a menu, a dialog, a picker): Starstrux uses no UI JavaScript library, so follow the recipe on the documentation's [Interactive components](docs/contributing/interactive-components.mdx) page. It follows the `blade-components` skill's "Interactive components: building on Alpine", which is the source of truth for agents, and covers the WAI-ARIA pattern to follow, how to register the Alpine component under the strict CSP, the top layer for anything that floats, what survives a Livewire morph, and the browser test to write.
 
 ## Documentation Screenshots
 
