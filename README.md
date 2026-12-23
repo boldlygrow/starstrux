@@ -88,11 +88,11 @@ holds its navigation). Start with:
 - [Quickstart](docs/quickstart.mdx) and [Installation](docs/installation.mdx): the setup, including the strict CSP
 - [Design principles](docs/design/principles.mdx), [Tokens](docs/design/tokens.mdx), [Writing](docs/design/writing.mdx) and [Accessibility](docs/design/accessibility.mdx)
 - [Accents](docs/theming/accents.mdx) and [Custom themes](docs/theming/custom-themes.mdx)
-- Page patterns: [the app shell](docs/patterns/app-shell.mdx), [the page header](docs/patterns/page-header.mdx), [forms](docs/patterns/forms.mdx), [cards](docs/patterns/cards.mdx), [buttons](docs/patterns/buttons.mdx) and [lists](docs/patterns/lists.mdx)
+- Page patterns: [the app shell](docs/patterns/app-shell.mdx), [the page header](docs/patterns/page-header.mdx), [forms](docs/patterns/forms.mdx), [cards](docs/patterns/cards.mdx), [buttons](docs/patterns/buttons.mdx), [lists](docs/patterns/lists.mdx) and [diagrams](docs/patterns/diagrams.mdx)
 - [Livewire and CSP](docs/integrations/livewire-and-csp.mdx) and [Filament tables](docs/integrations/filament.mdx)
 - [Build with AI agents](docs/ai/overview.mdx): the skills, the design lint and prompts
 - [Contributing](docs/contributing/index.mdx) and [Architecture](docs/contributing/architecture.mdx)
-- [Components](docs/components.md): the component guide, until the generated reference replaces it
+- [Components](docs/components/overview.mdx): the reference, generated from each component's docblock by `composer docs:components`
 
 Maintainers' records, unpublished: the [design spec](docs/internal/design-spec.md),
 the [2026-11 design brief](docs/internal/light-mode-brief.md) and the

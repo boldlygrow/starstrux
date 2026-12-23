@@ -1,7 +1,3 @@
 # Maintainers' records: the design spec, the 2026-11 design brief and the
 # accessibility audit. They stay in the repository, unpublished.
 internal/
-
-# The hand-written component guide, until its content lives in the
-# components' docblocks and the generated reference under components/.
-components.md

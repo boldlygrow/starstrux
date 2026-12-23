@@ -21,14 +21,21 @@
         sections    array — section title → list of ['key', 'label', 'icon',              []
                     'description', 'lane' (bool, default true: the item goes
                     in a lane), 'disabled' (string reason, shown instead)]
-        targets     array — lane ID → label, the Add To… choices                          []
-        add         string — the Livewire method: add(string $itemKey, ?string $laneId)   required
+        targets     array — lane ID → label, the Add To… choices. Pass the lanes'         []
+                    normalized IDs (FlowGraph::normalizeId()); others are
+                    dropped, and with none the menu shows "No Lanes Yet"
+        add         string — the Livewire method: add(string $itemKey, ?string $laneId).  required
+                    A plain method name, or no control renders. Add calls
+                    it with null for the lane
         label       string — names the palette for screen readers                         'Add to the Diagram'
 
     Notes
-        Dragging carries the item's key to the diagram, which works out the lane it was dropped on (or none) and calls
-        the same method; the diagram never adds anything on its own. A disabled item shows its reason and can't be
-        dragged or added ("Available With Access Control").
+        Dragging carries the item's key to the diagram, under the palette's own MIME type, so AlpineFlow's
+        drag-from-sidebar never adds a node itself. The diagram works out the lane it was dropped on (or none) and
+        calls its `node-add` method, so map `node-add` in the diagram's `wire-events` to the method `add` names. A
+        disabled item shows its reason and can't be dragged or added ("Available With Access Control"). Item keys are
+        cleaned to letters, digits, `_` and `-`. The items' Alpine component, `struxFlowPaletteItem`, is registered by
+        <x-strux::flow.script>.
 --}}
 @props([
     'sections' => [],

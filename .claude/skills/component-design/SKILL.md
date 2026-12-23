@@ -209,9 +209,11 @@ Decide these in the spec, not after review:
    (the folder is `.claude/skills/design-review/` in Starstrux, and
    `vendor/boldlygrow/starstrux/.claude/skills/design-review/` in a product).
 4. Write the docblock (props, slots, notes, two or three examples). For a
-   Starstrux component, add a row to the components index in
-   [[blade-components]], to `references/catalog.md` and to
-   `docs/components.md`, and add Core components to the design-system sheet.
+   Starstrux component, add a row to `references/catalog.md`, regenerate the
+   component reference from the docblocks (`composer docs:components`, which
+   writes `docs/components/`), capture its screenshots
+   (`npm run docs:screenshots -- <page>`), and add Core components to the
+   design-system sheet.
    For a product's component, add it to the product's own list (such as
    `docs/internal/components.md`).
 

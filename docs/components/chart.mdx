@@ -86,13 +86,15 @@ names the chart for live updates
 
 ## Notes
 
-Chart.js comes from the app, so pages without a chart don't load it:
-the app sets `window.struxChartJs` to a function that resolves the Chart
-class (see docs/components.md › Charts). Without it, the chart's frame
-stays empty and the data table is still read out.
 Chart.js draws on a canvas, injects no stylesheet and doesn't use eval,
 so it runs under the strict CSP. Colours are read from the tokens when
 it draws, and again when the theme switches.
+Series without a `color` take the palette in order: `chart-primary`,
+`chart-6`, `chart-5`, `chart-3`, `chart-7`, `chart-4`, `chart-9`.
+Those, the statuses and the neutrals `chart-8` and `chart-10` reach
+3:1 on the chart surface in both modes (WCAG 1.4.11). `chart-1` and
+`chart-2` are pale fills for tracks and backgrounds and don't, so
+never name them for a series.
 Status series use the status colours, and a chart's meaning has to
 survive without colour: name every series, and keep the legend on for
 more than one.
@@ -101,7 +103,29 @@ more than one.
 
 The chart sits in wire:ignore, so a re-render doesn't redraw it. Send
 new data instead:
-`$this->dispatch`('strux-chart-update', id: 'joiners', labels: [...], series: [...]);
+
+```php
+$this->dispatch('strux-chart-update', id: 'joiners', labels: [...], series: [...]);
+```
+
+## Registering Chart.js
+
+Chart.js (MIT) comes from the app, because the package can't import
+npm modules, and only pages that draw a chart load it. Install it:
+
+```bash
+npm install chart.js@4.6.1
+```
+
+Then give Starstrux a function that resolves the Chart class:
+
+```js
+// resources/js/app.js
+window.struxChartJs = () => import('chart.js/auto').then((module) => module.Chart);
+```
+
+Without it, the chart's frame stays empty, with a console warning,
+and the data table is still read out.
 
 ## chart.script
 
