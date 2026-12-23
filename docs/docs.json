@@ -60,7 +60,7 @@
           },
           {
             "group": "Contributing",
-            "pages": ["contributing/index", "contributing/architecture"]
+            "pages": ["contributing/index", "contributing/architecture", "contributing/interactive-components"]
           }
         ]
       },

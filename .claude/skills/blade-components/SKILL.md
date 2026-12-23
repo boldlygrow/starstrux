@@ -40,7 +40,10 @@ Check first that nothing in Starstrux's `resources/views/components/` (and, in a
 
 Starstrux's interactive components are its own Alpine components, registered
 under the strict CSP. Build a new one the same way, so every widget behaves
-like the rest. Copy from the closest existing one:
+like the rest. The documentation site's page for people,
+`docs/contributing/interactive-components.mdx`, follows this section:
+change the two together, in the same pull request. Copy from the closest
+existing one:
 
 | Widget | Alpine component | Script | Pattern |
 |---|---|---|---|
