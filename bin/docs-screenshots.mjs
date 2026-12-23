@@ -3,9 +3,8 @@
 // examples in its docblock, written to docs/images/components/<page>-light.webp and -dark.webp; then regenerates the
 // component reference, which shows them.
 //
-//   npm run docs:screenshots                    every component
-//   npm run docs:screenshots -- button card     only these pages (docs/components/<page>.mdx) or pages/ files
-//   npm run docs:screenshots -- --pages         the whole pages in tests/Browser/screenshots/pages/ too
+//   npm run docs:screenshots                    every component, and the docs home page's picture
+//   npm run docs:screenshots -- button card     only these pages (docs/components/<page>.mdx), or `home`
 //
 // 1. tests/Browser/RenderScreenshotsTest.php renders a page per screenshot into tests/Browser/build/screenshots/,
 //    as tests/Browser/screenshots/config.php says (which examples, how wide, in what pose), and a manifest.
@@ -35,7 +34,6 @@ const PADDING = 24;
 const COLUMN = 712;
 const MIN_HEIGHT = 160;
 const only = process.argv.slice(2).filter((arg) => !arg.startsWith('-'));
-const pages = process.argv.includes('--pages');
 
 function run(command, args, env = {}) {
     const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', env: { ...process.env, ...env } });
@@ -250,7 +248,8 @@ async function capture(browser, encoder, shot, mode) {
     }
 }
 
-// Light and dark in one picture, split on a diagonal: light to the left of it, dark to the right.
+// Light and dark in one picture, split on a diagonal: light to the left of it, dark to the right, written to the file
+// the shot's `split` names.
 async function split(encoder, shot) {
     const read = (mode) => readFileSync(join(root, `${shot.out}-${mode}.webp`)).toString('base64');
     const webp = await encoder.evaluate(async ({ light, dark, quality }) => {
@@ -276,7 +275,8 @@ async function split(encoder, shot) {
         context.drawImage(d, 0, 0);
         return canvas.toDataURL('image/webp', quality);
     }, { light: read('light'), dark: read('dark'), quality: QUALITY });
-    const file = join(root, `${shot.out}-split.webp`);
+    const file = join(root, shot.split);
+    mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, Buffer.from(webp.split(',')[1], 'base64'));
     return file;
 }
@@ -289,7 +289,6 @@ async function main() {
     run('vendor/bin/pest', ['tests/Browser/RenderScreenshotsTest.php'], {
         STRUX_SCREENSHOTS_BUILD: '1',
         STRUX_SCREENSHOTS_ONLY: only.join(','),
-        STRUX_SCREENSHOTS_PAGES: pages ? '1' : '',
     });
     run('node_modules/.bin/tailwindcss', ['-i', 'tests/Browser/screenshots/app.css', '-o', 'tests/Browser/build/screenshots/app.css']);
 

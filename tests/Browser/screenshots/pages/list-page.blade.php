@@ -1,5 +1,5 @@
 {{-- A list page in the app shell: Redshirt Systems' directory of users, its views as tabs with counts, and a Filament
-     table edge to edge. The docs' home page option B, and the App Layout's screenshot. --}}
+     table edge to edge. The App Layout's screenshot. --}}
 <x-strux::layouts.app title="Users">
     <x-slot:rail><x-nav.global /></x-slot:rail>
     <x-slot:nav><x-nav.directory /></x-slot:nav>

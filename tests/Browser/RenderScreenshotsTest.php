@@ -3,7 +3,7 @@
 /*
  * Renders the documentation's screenshots as pages, for bin/docs-screenshots.mjs to capture: one page per component
  * page in docs/components/, from the examples in the component's docblock (parsed by bin/docs-components, as the
- * reference is), and one per page in tests/Browser/screenshots/pages/. tests/Browser/screenshots/config.php says
+ * reference is), and one per whole page the config lists (the docs home page's picture). tests/Browser/screenshots/config.php says
  * which examples, at what width, in what pose, and which components draw nothing. It writes
  * tests/Browser/build/screenshots/<name>.html and manifest.json. It runs only when asked (`npm run docs:screenshots`
  * sets STRUX_SCREENSHOTS_BUILD); in `composer test` it's skipped.
@@ -146,10 +146,10 @@ it('renders the screenshot pages', function () {
         $render($slug, $shot, fn () => strux_screenshot_blade($reference, $page, $shot, $here), "docs/images/components/$slug");
     }
     foreach ($config['pages'] as $name => $shot) {
-        if (($only !== [] || ! getenv('STRUX_SCREENSHOTS_PAGES')) && ! in_array($name, $only, true)) {
+        if ($only !== [] && ! in_array($name, $only, true)) {
             continue;
         }
-        $render($name, $shot, fn () => (string) file_get_contents("$here/pages/$name.blade.php"), $shot['out']);
+        $render($name, $shot, fn () => (string) file_get_contents("$here/{$shot['file']}"), $shot['out']);
     }
 
     file_put_contents("$out/manifest.json", json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
@@ -209,7 +209,7 @@ function strux_screenshot(string $name, array $shot, string $blade, string $out,
         'full' => $full,
         'pose' => $shot['pose'] ?? [],
         'crop' => $shot['crop'] ?? null,
-        'split' => (bool) ($shot['split'] ?? false),
+        'split' => $shot['split'] ?? null,
     ];
 }
 

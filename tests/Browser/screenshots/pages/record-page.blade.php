@@ -1,5 +1,5 @@
 {{-- A record page in the app shell: one of Redshirt Systems' users, with the trail, ID, state and tabs in the header,
-     metric cards and a table card. The docs' home page option A (and C, in both modes). --}}
+     metric cards and a table card. The docs home page's picture, light and dark, and Page Body's screenshot. --}}
 <x-strux::layouts.app title="Dana Ruiz">
     <x-slot:rail><x-nav.global /></x-slot:rail>
     <x-slot:nav><x-nav.directory /></x-slot:nav>

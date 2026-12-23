@@ -26,8 +26,8 @@
  *   crop       a selector: crop to what it finds, not to everything the example draws (a dialog, not its trigger).
  *   caption    the caption under the screenshot. Default: the rendered examples' own captions, or the tag's name.
  *
- * `pages` are whole pages, not components: Blade files in pages/, captured the same way to `out`. `split` adds
- * <out>-split.webp, light and dark in one picture, split on a diagonal.
+ * `pages` are whole pages, not components, each a Blade `file` in this folder, captured the same way to `out` on
+ * every run. `split` names a file for light and dark in one picture, split on a diagonal.
  */
 
 return [
@@ -97,7 +97,7 @@ return [
         // Page-wide: the page's width, shown scaled down.
         // The header alone at 960, not the page's 1280: a strip that wide shrinks its text past reading in the column.
         'page-header' => ['examples' => [2], 'width' => 960],
-        'page-body' => ['file' => 'pages/home-record.blade.php', 'width' => 1280, 'full' => true, 'caption' => 'A record page: under its header, the page body holds its cards.'],
+        'page-body' => ['file' => 'pages/record-page.blade.php', 'width' => 1280, 'full' => true, 'caption' => 'A record page: under its header, the page body holds its cards.'],
         'kanban' => ['width' => 1280],
         'layouts-guest' => [
             'width' => 960,
@@ -120,7 +120,7 @@ return [
                 </x-strux::layouts.guest>
                 BLADE,
         ],
-        'layouts-app' => ['file' => 'pages/home-list.blade.php', 'width' => 1280, 'full' => true, 'caption' => 'The shell: the icon rail and section nav, then the page, here a list.'],
+        'layouts-app' => ['file' => 'pages/list-page.blade.php', 'width' => 1280, 'full' => true, 'caption' => 'The shell: the icon rail and section nav, then the page, here a list.'],
 
         // No examples in the docblock: the one in its notes, or the call an app makes.
         'chart' => [
@@ -201,10 +201,15 @@ return [
         ],
     ],
 
-    // The docs home page's options, for the maintainer to choose from (`npm run docs:screenshots -- --pages`). They stay
-    // in the build folder until one is chosen and docs/index.mdx shows it.
+    // Whole pages, not components: the docs home page's picture (docs/index.mdx), a record page in light and dark,
+    // split on a diagonal. Its two captures stay in the build folder; the split is the image the page shows.
     'pages' => [
-        'home-record' => ['width' => 1280, 'full' => true, 'split' => true, 'out' => 'tests/Browser/build/screenshots/home/record'],
-        'home-list' => ['width' => 1280, 'full' => true, 'out' => 'tests/Browser/build/screenshots/home/list'],
+        'home' => [
+            'file' => 'pages/record-page.blade.php',
+            'width' => 1280,
+            'full' => true,
+            'out' => 'tests/Browser/build/screenshots/home/record',
+            'split' => 'docs/images/home/record-split.webp',
+        ],
     ],
 ];
