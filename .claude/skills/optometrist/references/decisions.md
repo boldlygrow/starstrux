@@ -120,6 +120,32 @@ menu with its own `<x-list-tabs>` and `<x-export-menu>`.
 
 ## Choices
 
+### 2026-12-22 · the Starstrux docs site · every page · the page, the reading size, the top bar, the character
+- Asked: with the docs live on Mintlify, the maintainer said: "It's a not
+  boring on the theme and we could use more text paragraphs line height
+  and probably bump font size up 1-2px for readability. The top nav is the
+  most dead space. O also want the white background instead of gray." The
+  white page was decided; the rest went to sheets, each against today on
+  white
+- Options: reading, A 14px on 21px · B 15px on 26px · C 16px on 27px ·
+  D 16px on 29px (1.8). Top bar, A two rows of 56px and 48px · B two
+  rows of 52px and 40px · C one 60px row · D one row with the logomark
+  lockup, a version chip and an outline "Get Started". Character, A as is
+  · B accent icon tiles on cards and steps, a 2px tab underline · C B and
+  the home page's header as an accent-950 band · D B and the logomark as
+  the logo and favicon
+- Chose: the white page, its cards, code blocks and tables keeping their
+  border-base edge; reading D over the recommended C, with h3 raised to
+  18px so it doesn't tie the body, callouts at the body's size and cards'
+  text at 14px; top bar D with the chip, which a test holds to the newest
+  release; character C over the recommended D, the band as a docs-only
+  exception to "no accent-filled panels"
+- Lesson: on a reading site the person took the airiest leading and the
+  boldest accent on offer, where the recommendations leaned to the app's
+  density and restraint. The docs aren't the app: their front door may
+  carry the brand
+- Status: page-specific (the docs site); the band stays out of the app
+
 ### 2026-12-21 · a product · every page · the whole-app render and the surface scan
 - Asked: after a Starstrux upgrade, the person reviewed all 42 of the
   product's pages rendered, then the fixes mocked before and after. In

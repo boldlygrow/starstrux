@@ -48,7 +48,7 @@ Say which version you propose and why.
 ## 4. Write the entry
 
 - **For a pre-release, or between releases,** keep every entry under `## [Unreleased]`, unless `CONTRIBUTING.md` gives pre-releases headings of their own. Without its own heading, a pre-release's release notes are the whole Unreleased section.
-- **For a release,** rename `## [Unreleased]` to `## [<version>] - YYYY-MM-DD` with today's date, and add an empty `## [Unreleased]` heading above it for the next cycle.
+- **For a release,** rename `## [Unreleased]` to `## [<version>] - YYYY-MM-DD` with today's date, and add an empty `## [Unreleased]` heading above it for the next cycle. In Starstrux, also bump the version chip in `docs/docs.json` (its label and its release link) in the same change; `tests/DocsSiteTest.php` fails until you do.
 - Follow the **Format** rules in `CONTRIBUTING.md`, and use the entries that it names as examples.
 - Expand the changelog bullets into entries. The bullets are short on purpose, and an entry needs its headline, details, `**Why:**`, and `**How:**`. The `Technical:` and `Decisions:` parts of the same merge commit usually say why. Merge bullets from several pull requests into one entry when they describe one change.
 - Name what readers would search for: the commands, routes, settings, config keys, and environment variables of an app, or the components, props, tokens and files of a library.
