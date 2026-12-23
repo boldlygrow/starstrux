@@ -42,8 +42,8 @@ or its toArray() shape
 names the diagram: its visible caption and the image's accessible name. Say what it shows.
 </ResponseField>
 
-<ResponseField name="mode" type="'static'" default="'explore'">
-the SVG and the List, no JavaScript 'explore' — adds pan, zoom, selection and keyboard navigation on AlpineFlow; a Graph | List switch 'edit' — explore, plus moving blocks between lanes
+<ResponseField name="mode" type="'static' | 'explore' | 'edit'" default="'explore'">
+static is the SVG and the List, with no JavaScript; explore adds pan, zoom, selection and keyboard navigation on AlpineFlow, and a Graph | List switch; edit is explore plus moving blocks between lanes. Any other value is read as 'explore'
 </ResponseField>
 
 <ResponseField name="wire-events" type="array" default="[]">
@@ -59,11 +59,11 @@ Also `listActions` in PHP.
 </ResponseField>
 
 <ResponseField name="height" type="int" default="480">
-the drawing frame's height in pixels; the drawing scales down to fit, never up
+the drawing frame's height in pixels, at least 160; the drawing scales down to fit, never up
 </ResponseField>
 
 <ResponseField name="id" type="string" default="auto (from the graph)">
-names the diagram's DOM IDs
+the prefix of the diagram's DOM IDs, normalized like node IDs; by default `flow-` and the graph's hash
 </ResponseField>
 
 <ResponseField name="heading-level" type="int" default="3">
@@ -103,6 +103,9 @@ Draw" notice and the full List show instead. Collapse before that, with a `more`
 Labels are plain text everywhere (escaped in the SVG and the List); a link is kept only when it's a path on
 this site or a same-origin URL. Styling is by class from components/flow.css, in the design tokens, so light
 and dark modes both work; the frame's computed height is the only inline style.
+The [Diagrams](/patterns/diagrams) page (docs/patterns/diagrams.mdx) has the rest: every node and edge option,
+the layout, edit mode with Livewire, the limits, setting AlpineFlow up in the app, the CSP rules and the
+accessibility details.
 
 ## flow.canvas
 
@@ -141,7 +144,10 @@ list of ['style' => solid|dashed|dotted, 'label' => string, 'tone' => neutral|pr
 ### Notes
 
 Each entry draws a short sample of the line, in the edge's tone, then its label: the label is what carries the
-meaning, so colour and line style are never the only signal (WCAG 1.4.1). The samples are decorative.
+meaning, so colour and line style are never the only signal (WCAG 1.4.1). The samples are decorative; screen
+readers hear "Dashed line:" (and so on) before the label. An entry with no label is skipped.
+In `<x-strux::flow>`, the List repeats the meaning on every dashed or dotted connection ("Leads to: Any Rule (1
+Person, Draft)"), matching the legend by style and tone, then by style alone.
 
 ## flow.list
 
@@ -229,11 +235,11 @@ section title → list of ['key', 'label', 'icon', 'description', 'lane' (bool, 
 </ResponseField>
 
 <ResponseField name="targets" type="array" default="[]">
-lane ID → label, the Add To… choices
+lane ID → label, the Add To… choices. Pass the lanes' normalized IDs (FlowGraph::normalizeId()); others are dropped, and with none the menu shows "No Lanes Yet"
 </ResponseField>
 
 <ResponseField name="add" type="string" required>
-the Livewire method: add(string `$itemKey`, ?string `$laneId`)
+the Livewire method: add(string `$itemKey`, ?string `$laneId`). A plain method name, or no control renders. Add calls it with null for the lane
 </ResponseField>
 
 <ResponseField name="label" type="string" default="'Add to the Diagram'">
@@ -242,9 +248,12 @@ names the palette for screen readers
 
 ### Notes
 
-Dragging carries the item's key to the diagram, which works out the lane it was dropped on (or none) and calls
-the same method; the diagram never adds anything on its own. A disabled item shows its reason and can't be
-dragged or added ("Available With Access Control").
+Dragging carries the item's key to the diagram, under the palette's own MIME type, so AlpineFlow's
+drag-from-sidebar never adds a node itself. The diagram works out the lane it was dropped on (or none) and
+calls its `node-add` method, so map `node-add` in the diagram's `wire-events` to the method `add` names. A
+disabled item shows its reason and can't be dragged or added ("Available With Access Control"). Item keys are
+cleaned to letters, digits, `_` and `-`. The items' Alpine component, `struxFlowPaletteItem`, is registered by
+`<x-strux::flow.script>`.
 
 ## flow.script
 

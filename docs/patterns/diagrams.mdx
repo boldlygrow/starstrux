@@ -1,0 +1,439 @@
+---
+title: "Diagrams"
+description: "Show how records connect: a graph described in PHP, drawn as an SVG with a List view in words, then explored or edited on AlpineFlow."
+icon: "workflow"
+---
+
+`<x-strux::flow>` draws node-and-edge diagrams: conditions feeding rules, a
+group feeding apps, the path a person takes to an app through nested groups.
+The page describes the graph in PHP with `FlowGraph`. Starstrux lays it out
+in PHP and draws it as a static SVG, with a List view beside it that names
+every item and connection in words. In explore mode (the default),
+[AlpineFlow](https://artisanflow.dev/docs/alpineflow)
+(`@getartisanflow/alpineflow`, MIT) then takes over the drawing and adds pan,
+zoom, selection and keyboard navigation, under the strict CSP. If the engine
+never loads, the SVG stays.
+
+The component is domain-free. It knows variants, tones and line styles, never
+rules or groups: the page maps its records onto them. Its props and slots, the
+legend and the palette are in the [component reference](/components/flow).
+
+```blade resources/views/groups/access.blade.php
+@php
+    use BoldlyGrow\Starstrux\Flow\FlowGraph;
+
+    $graph = FlowGraph::make()
+        ->column('conditions', 'Conditions')
+        ->column('rules', 'Rules')
+        ->column('group', 'Group')
+        ->node('dept', 'Department is Engineering', ['variant' => 'chip', 'column' => 'conditions', 'icon' => 'phosphor-tag'])
+        ->node('jane', 'Jane Cooper', ['variant' => 'chip', 'column' => 'conditions', 'icon' => 'phosphor-user'])
+        ->node('any', 'Any Rule', ['variant' => 'junction', 'column' => 'rules'])
+        ->node('eng', 'eng-all', [
+            'column' => 'group',
+            'sublabel' => 'Okta Group',
+            'href' => route('okta.groups.show', $group),
+            'badges' => [['text' => 'Writes All', 'tone' => 'success']],
+            'meta' => 'Okta group eng-all, 213 people granted',
+        ])
+        ->edge('dept', 'any', ['label' => '212 People'])
+        ->edge('jane', 'any', ['label' => '1 Person', 'style' => 'dashed'])
+        ->edge('any', 'eng')
+        ->legend('solid', 'Granted by a rule')
+        ->legend('dashed', 'Draft');
+@endphp
+
+<x-strux::flow :graph="$graph" label="How Access to eng-all Is Decided" :height="420">
+    <x-slot:summary>Two conditions, 213 people granted, 1 of them by a draft.</x-slot:summary>
+    <x-slot:empty>No Rules Yet.</x-slot:empty>
+</x-strux::flow>
+```
+
+The root is a `<figure data-slot="flow">` with a `<figcaption>`, the summary,
+the legend (when the graph has legend entries), the drawing frame and the
+List. In explore and edit modes the figure carries a `wire:key` of its id and
+the graph's hash, so a graph that changes re-renders the whole diagram rather
+than patching it: a Livewire filter that changes the graph needs nothing
+extra. Every node activation also dispatches `strux-flow-node-activate`, with
+the diagram's and the node's ids (`flowId`, `nodeId`), for Alpine listeners.
+
+## Building a graph
+
+`BoldlyGrow\Starstrux\Flow\FlowGraph` describes a diagram independently of
+the engine that draws it. Start with `FlowGraph::make()` (left to right,
+`lr`) or `FlowGraph::make('tb')` (top to bottom), then chain:
+
+| Method | Adds |
+|---|---|
+| `column($key, $title)` | A named layer, drawn in the order added. A column with no nodes is dropped. Left-to-right diagrams draw the titles across the top |
+| `node($id, $label, $options)` | A node. `$label` is required plain text; the options are below |
+| `edge($source, $target, $options)` | A connection; the options are below |
+| `legend($style, $label, $tone = 'neutral')` | What a line style (and tone) means, in words |
+
+The graph also has `toArray()` and `FlowGraph::fromArray()`, for a graph kept
+in a Livewire property (`fromArray()` sanitizes exactly as the builder does),
+`hash()` (a stable 16-character hash), `validate()`, `assertWithinLimits()`,
+`findNode($id)` and `childrenOf($groupId)`.
+
+### Node options
+
+| Option | Type | Notes |
+|---|---|---|
+| `variant` | string | `card` (default), `chip`, `junction`, `group`, `more`; sizes below |
+| `sublabel` | string | A second line, on a `card` or a `group` |
+| `icon` | string | A Phosphor name (`phosphor-users-three`). Anything else is dropped |
+| `tone` | string | `neutral` (default), `primary`, `success`, `warning`, `danger`, `info`, `muted`. An unknown tone renders neutral |
+| `badges` | array | Strings, or `['text' => …, 'tone' => …]` |
+| `href` | string | A link on this site (see below). Enter or a click follows it |
+| `column` | string | A column key. When the graph has columns, it must be one of them |
+| `parent` | string | A `group` node's ID: the node sits inside that lane |
+| `meta` | string | The sentence the List and screen readers read: "Rule 2, Live, matches 212 people" |
+| `style` | string | `solid` (default), `dashed`, `dotted`: a draft lane, an unmanaged node |
+| `struck` | bool | Strikes the label through, such as a lane about to be removed |
+| `draggable`, `deletable` | bool | Edit mode only: the block can move between lanes, or be removed |
+
+### Edge options
+
+| Option | Notes |
+|---|---|
+| `id` | By default `e-` and the source and target IDs (`e-dept-any`); a second edge between the same two nodes gets `-2` |
+| `label` | Plain text, truncated at 260px in the drawing |
+| `style` | `solid` (default), `dashed`, `dotted` |
+| `tone` | One of the node tones |
+| `arrow` | `true` by default |
+
+### Variants and sizes
+
+| Variant | Size (px) | Use it for |
+|---|---|---|
+| `card` | 240 × 64 | A record: a group, an app, a ruleset |
+| `chip` | 200 × 36 | A small item, such as a condition |
+| `junction` | 28 × 28 | A join, such as "Any Rule"; the label sits under it |
+| `group` | Fits its children | A lane. Its children stack inside it, and groups nest one level only |
+| `more` | 160 × 36 | "And 240 More", linking to the full table |
+
+### Text and IDs
+
+Labels, sublabels, badges, `meta` and edge labels are plain text everywhere.
+Control characters are stripped, and the text is escaped wherever it's drawn,
+so `<img src=x onerror=…>` shows as text. Labels are truncated to fit their
+node, with an ellipsis; the full text is in the SVG's `<title>`, the List and
+the canvas tooltip.
+
+IDs are normalized wherever they're given (node, edge, parent and lane IDs):
+anything outside `[A-Za-z0-9_-]` becomes `-`, and an ID longer than 64
+characters keeps 55 and a hash of the whole, so two long IDs don't collide.
+Callers can use their own keys (`rule:01hq…`) and look nodes up by them with
+`findNode()`. `FlowGraph::normalizeId()` gives the normalized form.
+
+### Links stay on this site
+
+`href` is kept only when it's a path on this site (`/okta/groups/…`, `#…`,
+`?…`) or an absolute URL on the request's own origin (scheme, host and port),
+which is what `route()` builds. `javascript:`, `data:`, protocol-relative,
+foreign and credentialed URLs are dropped, as is anything with whitespace, a
+control character or a backslash. A dropped link leaves the node without one;
+nothing throws.
+
+### Refused graphs
+
+`InvalidFlowGraph` is thrown for a duplicate node ID (or a duplicate edge `id`
+the caller set), an edge to a node that isn't there, a parent that isn't a
+group, a group inside a group, an undeclared column, an empty label or ID,
+and an unknown variant, style, direction or option. An unknown option is
+refused rather than ignored, so a stray `labelHtml` or `class` fails loudly.
+
+### Layout
+
+`LayeredLayout::for($graph)` returns a `FlowLayout`, computed once in PHP and
+used by both the SVG and the canvas, so the two never disagree. It's
+deterministic: ties are broken by the caller's order, so the same graph
+always draws the same way. Cycles are broken, the reversed edges are listed
+in the layout's `reversed`, and their arrows still point at their target.
+Layers are 96px apart and nodes 16px (72px and 24px top to bottom). The
+component runs it for you.
+
+## Modes
+
+| Mode | Renders | JavaScript |
+|---|---|---|
+| `static` | The SVG and the List, both shown | None |
+| `explore` (default) | The SVG and the List, then the AlpineFlow canvas in place of the SVG; a **Graph** \| **List** switch; **Zoom In**, **Zoom Out** and **Fit View** | The engine, loaded lazily |
+| `edit` | Explore, plus dragging blocks between lanes, **Remove** on removable blocks, palette drops, and **Move To…** and **Remove** in the List | The engine, loaded lazily |
+
+- **Static** draws `<svg role="img">` and the List with no Alpine, so it works
+  on any page. Use it where the picture is secondary to the page.
+- **Explore** keeps the SVG until the canvas has drawn, then swaps it at the
+  same scale and place (fitted, centred, never enlarged), so nothing jumps.
+  Nodes are read-only: dragging, connecting, the arrow keys, Delete, copy,
+  cut, paste, undo and redo do nothing. Enter, Space or a click on a node
+  follows its link (with `Livewire.navigate` when it's there) or calls the
+  page's `node-activate` method. Edges aren't focusable, so Tab moves node to
+  node.
+- **Edit** is for builders, such as a page that edits an access rule: lanes
+  are `group` nodes and blocks are their children. See the next section.
+
+In both interactive modes the canvas sits in `wire:ignore`. The List stays
+outside it and re-renders with the component, so the text alternative always
+matches the graph. A graph with nothing to draw (empty, or too large) renders
+without the canvas, the switch or the script, whatever the mode.
+
+## Edit mode and Livewire
+
+The canvas never changes the graph on its own. Every move, removal and
+addition calls an allow-listed method on the enclosing Livewire component,
+which accepts it (it changes the graph, and the figure, keyed by the graph's
+hash, re-renders) or refuses it (it leaves the graph alone).
+
+```blade
+<x-strux::flow :graph="$graph" mode="edit" label="Rules for eng-all" :wire-events="[
+    'node-activate' => 'openBlock',
+    'node-reparent' => 'moveBlock',
+    'node-delete' => 'removeBlock',
+    'node-add' => 'addBlock',
+]" />
+```
+
+| Event | Modes | Livewire method | Called by |
+|---|---|---|---|
+| `node-activate` | explore, edit | `(string $nodeId)` | Enter, Space or a click on a node without a link |
+| `node-reparent` | edit | `(string $nodeId, ?string $fromGroupId, ?string $toGroupId)` | Dragging a `draggable` block onto another lane; the List's **Move To…** |
+| `node-delete` | edit | `(string $nodeId)` | Delete or Backspace on a focused `deletable` block; its **Remove** control; the List's **Remove** |
+| `node-add` | edit | `(string $itemKey, ?string $groupId)` | A palette item dropped on the diagram (the palette's **Add To…** and **Add** call its `add` method directly) |
+
+The source of truth is `FlowPresenter::WIRE_EVENTS` and
+`FlowPresenter::EDIT_SIGNATURES`. An event outside the mode's list, or a
+method name that isn't a plain identifier (`[A-Za-z_][A-Za-z0-9_]*`, at most
+64 characters), is dropped. Node and lane IDs arrive normalized.
+
+```php app/Livewire/RuleBuilder.php
+use BoldlyGrow\Starstrux\Flow\InteractsWithFlow;
+use Livewire\Component;
+
+class RuleBuilder extends Component
+{
+    use InteractsWithFlow;
+
+    public function moveBlock(string $nodeId, ?string $fromGroupId, ?string $toGroupId): void
+    {
+        // The arguments come from the browser: check the block and the lane exist and that
+        // this user may make the change. Change the graph to accept the move; to refuse it,
+        // leave the graph as it is (the canvas has already snapped back).
+    }
+}
+```
+
+- **Dragging.** AlpineFlow only reparents top-level nodes, so the diagram
+  hit-tests the drop against the lanes itself and calls `node-reparent`. It
+  then snaps the canvas back to the graph it was rendered with, until the
+  page answers, so a refused move never sticks. A drop outside every lane, or
+  back on the block's own lane, calls nothing.
+- **Removing.** A `deletable` block gets a **Remove** icon button, named for
+  the block ("Remove Department is Engineering"); clicking it never also
+  activates the block. AlpineFlow's own delete shortcut stays off.
+- **The List is the keyboard path.** Every `draggable` block has **Move To…**
+  (the other lanes) and every `deletable` one **Remove**, as `wire:click`
+  calls to the same methods. `list-actions` adds the page's own controls to
+  each item, such as a lane's menu:
+  `:list-actions="fn ($node) => $node->variant === 'group' ? view('rules.lane-menu', ['lane' => $node]) : null"`.
+- **The palette** (`<x-strux::flow.palette>`) offers blocks to add. Map
+  `node-add` to the same method its `add` names.
+- **No free-form edges.** Connecting stays off: edit mode changes structure
+  (blocks in lanes), never wires.
+
+`BoldlyGrow\Starstrux\Flow\InteractsWithFlow` is a trait for the Livewire
+component that hosts the diagram. Its protected methods send the events
+AlpineFlow's canvas listens for when it finds `$wire`:
+
+| Method | Dispatches | Use it to |
+|---|---|---|
+| `flowReplace(FlowGraph $graph, string $mode = 'edit', array $wireEvents = [])` | `flow:fromObject` | Replace the canvas's nodes and edges without a re-render, laid out afresh and sanitized as the first render was |
+| `flowFocus(string $nodeId)` | `flow:focusNode` | Pan and zoom to a node, such as a block just added |
+| `flowFitView()` | `flow:fitView` | Fit the whole diagram in its frame |
+
+A graph that changes shape doesn't need them, because the figure re-renders
+whole. The events reach every canvas in the component, so keep one diagram
+per component.
+
+## Limits
+
+A diagram draws at most 300 nodes and 600 edges. To change the limits, set
+`ui.flow.max_nodes` and `ui.flow.max_edges` in any config file; Starstrux
+publishes no `config/ui.php`, and the defaults apply without one. Above
+either limit the diagram isn't drawn: a **Too Large to Draw** notice gives the
+counts and the limits, and the full List shows below it. Collapse before
+that, for example with a `more` node reading "And 240 More" that links to the
+full table. Calling `LayeredLayout::for()` yourself throws `FlowGraphTooLarge`
+instead (with `nodes`, `edges`, `maxNodes` and `maxEdges`). The test suite
+holds a 300-node layout under 250ms.
+
+## Set AlpineFlow up in the app
+
+The package can't import npm modules, so the app provides the engine, as it
+does [Chart.js](/components/chart). The starter `package.json` doesn't
+install it: an app that draws diagrams adds it.
+
+<Steps>
+  <Step title="Install it, at an exact version">
+    The alphas have changed their API between releases, so pin the version.
+
+    ```bash
+    npm install --save-exact @getartisanflow/alpineflow@0.2.4-alpha
+    ```
+  </Step>
+  <Step title="Register it lazily">
+    Only pages with an explore or edit diagram download it.
+
+    ```js resources/js/app.js
+    window.struxAlpineFlow = () => import('@getartisanflow/alpineflow');
+    ```
+  </Step>
+  <Step title="Import its structural CSS">
+    Before the design system's import.
+
+    ```css resources/css/app.css
+    @import '@getartisanflow/alpineflow/css';
+    ```
+  </Step>
+</Steps>
+
+- **Only the core and its structural CSS.** Never import
+  `@getartisanflow/alpineflow/theme` (or the Flux theme): `components/flow.css`
+  is the theme, mapping AlpineFlow's `--flow-*` variables onto the tokens.
+  Never import `/collab`, `/elk` or `/dagre`: the layout is computed in PHP,
+  and they pull in optional peers (`yjs`, `elkjs`).
+- **Lazily.** Vite splits the engine into its own chunk (about 125 kB gzip,
+  most of it d3 and html-to-image, which the component doesn't use).
+  `window.struxAlpineFlow` returns the module or a promise of it;
+  `<x-strux::flow.script>` awaits it, registers the plugin with
+  `Alpine.plugin()` once, and clones the canvas in. Don't register the plugin
+  yourself on `alpine:init`: the lazy path is what keeps the engine off pages
+  without a diagram.
+- **Without it,** diagrams stay static: the SVG and the List, after one
+  console warning (`[strux-flow] AlpineFlow isn't registered…`).
+- **Upgrades are their own pull request.** Read the upstream migration notes,
+  then rerun the CSP checks, the accessibility checks and the screenshots in
+  both modes.
+
+Diagrams are opt-in, page by page. An explore or edit `<x-strux::flow>`
+includes `<x-strux::flow.script>` itself, so nothing about diagrams loads on
+a page without one. A page whose diagram first arrives in a Livewire update
+(a tab, a filter, a modal) includes the script once in its first render,
+because an inline script inside morphed content doesn't run:
+
+```blade
+<x-strux::flow.script />
+```
+
+It registers once, however many times it's included (the `window.__struxFlow`
+guard).
+
+## CSP rules
+
+Diagrams run under the strict CSP on Livewire's CSP-safe Alpine
+(`csp_safe => true`): no `'unsafe-eval'`, no new directives and no CDN,
+because Vite bundles the engine and the app serves it from `'self'`. Every
+view in `components/flow/` follows these rules, and `tests/FlowTest.php`
+checks them. An app that draws diagrams should check a rendered page under
+its real CSP header too.
+
+- No `=>`, backtick, `...`, `JSON.`, `Object.` or dynamic bracket access
+  (`node[key]`) inside any `x-*`, `:*` or `@*` attribute. Logic lives in
+  registered JavaScript (`Alpine.data('struxFlow')`).
+- No inline `on*` handler, and no `x-html`.
+- Every inline `<script>` carries `@cspNonce`. The config is data, not
+  script: `<script type="application/json" data-flow-config>@json($config)</script>`,
+  and Blade's `@json` hex-escapes `<`, `>`, `&`, `'` and `"`.
+- The canvas's `x-data` is `flowCanvas($struxFlowConfig)`: a registered data
+  provider called with a magic's value, which the CSP parser can evaluate.
+  The magic returns a fresh copy of the parsed config, never the `<script>`
+  element (the CSP build refuses script elements in expressions).
+- Node templates use dot access only (`node.data.label`,
+  `badge in node.data.badges`).
+- The canvas config is built from scratch in `FlowPresenter::canvasConfig()`,
+  never passed through from the caller, so `labelHtml`, inline styles and
+  caller classes can't reach the canvas. Labels reach it through `x-text`
+  only.
+- The canvas template is marked `data-flow-template`, not
+  `data-flow-canvas`: AlpineFlow's own `$flow` magic looks up the closest
+  `[data-flow-canvas]`.
+
+AlpineFlow sets element styles through the CSSOM, which `style-src` doesn't
+govern, so the canvas raises no style violations either.
+
+<Warning>
+  Don't use WireFlow's Blade components (`getartisanflow/wireflow`). They
+  write `x-data="flowCanvas(JSON.parse('…'))"`, `Object.assign(…)` and arrow
+  functions into attributes, which the CSP-safe build can't run ("Undefined
+  variable: JSON", "Undefined variable: Object"), and they're styled for Flux
+  UI. There's no need for the Composer package either: `InteractsWithFlow`
+  does what its `WithWireFlow` trait does.
+</Warning>
+
+Check a page with a new diagram in a production build (`npm run build`) with
+the app's real CSP header, and look for CSP violations in the console. An app
+that turns the header off under `npm run dev` won't see them there.
+
+## Accessibility
+
+Diagrams meet WCAG 2.2 AA, like every component.
+
+- **The List view is the text alternative** (WCAG 1.1.1 and 1.3.1), in every
+  mode. It has one section per column, under a heading (`heading-level`), and
+  nodes without a column go under "Other". Each node comes in reading order
+  with its link, sublabel, badges as text and `meta` sentence, then "Leads
+  to: …" and "Comes from: …" with each edge's label and, for dashed and
+  dotted lines, what the legend says the style means. A group's children are
+  a nested list.
+- **The SVG is `role="img"`**, named by the caption and described by the
+  summary and a line pointing at the List ("Switch to the List view to read
+  every item and connection."). Every node and edge has a `<title>` with its
+  full text.
+- **The canvas** keeps AlpineFlow's `role="application"` and its label, plus
+  an `aria-describedby` line: "Tab moves between items. Enter opens one.
+  Escape leaves the diagram." Each node is named by its label, sublabel,
+  badges and `meta`. AlpineFlow's `aria-selected` is removed from nodes and
+  edges, because a node's `role="group"` and an edge's role-less `<g>` don't
+  allow it; selection shows as the focus ring, and AlpineFlow's live region
+  announces it.
+- **Keyboard.** Tab and Shift+Tab move between nodes in layout order, Enter
+  (or Space) opens one, and Escape returns focus to the frame. The arrow keys
+  never move a node, in either mode. The zoom controls are named buttons,
+  **Zoom In**, **Zoom Out** and **Fit View**, in a `role="toolbar"` named
+  "Diagram Controls". The **Graph** \| **List** switch is a button group with
+  `aria-pressed`.
+- **The List by default under 1024px** (WCAG 1.4.10). Below that width, which
+  includes high browser zoom, the List shows first. The viewer's choice is
+  remembered for the browser session (`sessionStorage`; a private window
+  doesn't remember it). Until Alpine starts, and with JavaScript off, both
+  views show.
+- **Never colour alone** (WCAG 1.4.1). Give every tone a word (a badge) or a
+  line style as well, and name each line style the graph uses with
+  `legend()`: the legend shows it in words, and the List repeats it on every
+  connection.
+- **Contrast.** Text reaches 4.5:1, and lines, arrows and node edges 3:1
+  against the canvas, in both modes: tone lines use the 600 steps in light
+  and the 400 steps in dark, tone text the 700 and 300 steps (warning text is
+  one step darker, 800, in light). Focus is the design system's 2px accent
+  outline on every node and control, at 3:1 against the canvas. axe reports
+  no contrast or ARIA findings on the SVG, the List or the canvas, in light
+  or dark.
+- **Reduced motion.** Nothing animates by default. AlpineFlow's own
+  `prefers-reduced-motion` check stays on, and the viewport transition is off
+  under the media query.
+- **Edit mode** gives every pointer action a keyboard path that calls the
+  same method (WCAG 2.1.1): Delete or the block's **Remove** to remove it,
+  the List's **Move To…** to move it, and the palette's **Add To…** (or
+  **Add**) to add one. The Remove control is a 24 × 24px target.
+
+<Visibility for="agents">
+  The component's props, slots and notes are in the docblocks of
+  `resources/views/components/flow/` (the reference at `/components/flow` is
+  generated from them), and the graph's API is `src/Flow/`: `FlowGraph`,
+  `FlowNode`, `FlowEdge`, `LayeredLayout`, `FlowPresenter` and the
+  `InteractsWithFlow` trait. When this page and the code disagree, trust the
+  code. Never write a diagram as an image or a hand-drawn SVG: build a
+  `FlowGraph`, give every node a `meta` sentence and every line style a
+  `legend()` entry, and in edit mode check in each Livewire method that the
+  user may make the change before changing the graph.
+</Visibility>

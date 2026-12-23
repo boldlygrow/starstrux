@@ -14,7 +14,10 @@
 
     Notes
         Each entry draws a short sample of the line, in the edge's tone, then its label: the label is what carries the
-        meaning, so colour and line style are never the only signal (WCAG 1.4.1). The samples are decorative.
+        meaning, so colour and line style are never the only signal (WCAG 1.4.1). The samples are decorative; screen
+        readers hear "Dashed line:" (and so on) before the label. An entry with no label is skipped.
+        In <x-strux::flow>, the List repeats the meaning on every dashed or dotted connection ("Leads to: Any Rule (1
+        Person, Draft)"), matching the legend by style and tone, then by style alone.
 --}}
 @props([
     'entries' => [],

@@ -39,6 +39,7 @@ such as `docs/internal/components.md`, not here.
 | `input` (`type="number"` and `type="date"` for numbers and dates), `textarea`, `select` | Text, long text, choosing from a list, numbers, dates | Core |
 | `select-search`, `select-scroll`, `select-expect` | Long lists, scrolling to the selection, searching descriptions | Preliminary |
 | `checkbox`, `radio`, `switch` | Selection controls | Core |
+| `range-slider` | A number picked on a scale, with labelled stops: a native range input, no script | Preliminary |
 | `card-radio` | A choice among a few options that each need a description | Core |
 | `card-checkbox`, `choice-list`, `tri-toggle`, `file-input`, `searchbox` | Tiles, grouped toggles, three-state settings, files, a search field with results from the server | Preliminary |
 | `form-section` (`variant="divider"` stacks numbered sections in one card), `form-grid` (columns by the form's width; `form-grid.span`), `form-control-row`, `form-save-bar`, `form-repeater`, `form-media`, `form-image-picker`, `settings-block`, `settings-row`, `settings-panel` | Form and settings page scaffolds | Preliminary |
@@ -52,6 +53,8 @@ such as `docs/internal/components.md`, not here.
 | `list-group`, `lists` | Lists of links or rows, and checked feature lists | Core |
 | `descriptor-card` | Introducing a feature or next step | Core |
 | `card-tabs` | A card with tabs inside it | Preliminary |
+| `accordion` (`.item`) | Questions and answers (an FAQ): rows that open and close, one at a time unless `alwaysOpen` | Core |
+| `disclosure.script` | The Alpine components behind show and hide (`struxDisclosure`, `struxAccordion`): the accordion, show more, onboarding steps, the subnav toggle. The layout loads it | Core (internal) |
 
 ### Feedback and status
 
@@ -66,6 +69,7 @@ such as `docs/internal/components.md`, not here.
 | `tooltip`, `popover` | Short help on hover and focus; richer floating detail | Core (tooltip), Preliminary (popover) |
 | `stat`, `stat-cluster` | One number with a label; a cluster with one emphasised | Core |
 | `success-panel` | A centred confirmation after a flow completes | Preliminary |
+| `dismiss.script` | The Alpine component behind close buttons (`struxDismiss`): it hides a card-alert, a badge or the form save bar and moves focus on. The layout loads it | Core (internal) |
 
 ### Data display
 
@@ -107,6 +111,7 @@ such as `docs/internal/components.md`, not here.
 |---|---|---|
 | `layouts.app` | The authenticated shell: rail, section panel, the page's own page header on the shell, then its page-body as the inset (with `layouts.app.mobile-fallback` for small screens). A product wraps it once in its own `<x-layouts.app>`, which fills the rail and nav, and pages use that | Core |
 | `layouts.guest`, `layouts.error` | Signed-out pages; error pages (one view per status code) | Core |
+| `theme.style` | The publisher's and the organization's colours, as CSS variables over the theme (`config/starstrux.php`). The Starstrux layouts include it; another layout, such as a Filament panel's, includes it in its `<head>` | Core |
 | `app-sidebar` (`.rail`, `.panel`, `.group`, `.item`…) | The rail and section panel | Core |
 | `app-sidebar.tabs` (`.tab`, `.tab-panel`, `.search-panel`) | The section panel's strip of tabs under its header, swapping the panel: Navigate, Actions, Search, Docs, CLI, AI. `app-sidebar.quick-actions` and `.search` are older | Core |
 | `page-header.bookmark` | A page's bookmark toggle, in the page header's `trailing` slot | Core |
@@ -125,6 +130,7 @@ such as `docs/internal/components.md`, not here.
 | Component | Use it for | Level |
 |---|---|---|
 | `modal` | Confirmations and short focused forms | Core |
+| `overlay.script` | The dialog engine (`struxDialog`, `struxCollapsible`, `struxMinify`) behind the modal, the drawers and the profile pane, and the `data-strux-open` triggers. The layout loads it | Core (internal) |
 | `describe-sidebar` with `overlay` | A record opened from a list or board without leaving it | Core |
 | `RecordActions::preview()` (Filament) | A row's preview drawer from a Filament table: the record's details, with View {Record} and Copy Link beside its close button | Core |
 | `drawer-tools` | View {Record}, Copy Link and Download icon buttons beside a drawer's close button; the preview action adds it | Core |

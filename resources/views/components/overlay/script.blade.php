@@ -9,7 +9,7 @@
 
     struxDialog, on a native <dialog>
         Opening calls showModal(): the dialog goes to the top layer over a
-        ::backdrop, the rest of the page is inert (no pointer, no focus, no
+        `::backdrop`, the rest of the page is inert (no pointer, no focus, no
         screen reader), and the page stops scrolling (overlay.css).
         Focus moves to the dialog's [autofocus] element, or its first control,
         or the dialog itself.
