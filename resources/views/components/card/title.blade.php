@@ -33,6 +33,7 @@
 --}}
 @aware(['level' => null])
 @props([
+    'level' => null,
     'as' => null,
 ])
 

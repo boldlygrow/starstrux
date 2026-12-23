@@ -69,6 +69,11 @@
 --}}
 @aware(['id' => 'kanban', 'columns' => [], 'active' => null, 'lanes' => false, 'level' => null])
 @props([
+    'id' => null,
+    'columns' => null,
+    'active' => null,
+    'lanes' => null,
+    'level' => null,
     'key',
     'title',
     'count' => null,

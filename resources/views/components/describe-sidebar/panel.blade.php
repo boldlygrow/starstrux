@@ -8,6 +8,7 @@
 --}}
 @aware(['id'])
 @props([
+    'id' => null,
     'name',
     'active' => false,
 ])

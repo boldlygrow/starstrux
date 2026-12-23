@@ -46,14 +46,16 @@
             <x-strux::choice-list.item control="switch" name="release_notes" label="Release Notes" description="Sent at most once a month." />
         </x-strux::choice-list.group>
 --}}
+@aware([
+    'columns' => [],
+])
+
 @props([
+    'columns' => null,
     'heading' => null,
     'description' => null,
     'toggleAll' => false,
     'bodyClass' => null,
-])
-@aware([
-    'columns' => [],
 ])
 
 @php

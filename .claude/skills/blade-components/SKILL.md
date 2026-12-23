@@ -226,6 +226,19 @@ For elements whose visibility is toggled by Livewire (`wire:loading.inline-block
 
 Already covered in the docblock guidance above — but worth restating because the failure mode is loud (Blade tries to evaluate example code as live PHP) and the cause is non-obvious. Use `// note` inside example blocks, never `{{-- note --}}`.
 
+### List every `@aware` name in `@props` too
+
+`@props` unsets each variable named after an attribute it doesn't list. So a name the component reads with `@aware` but leaves out of `@props` breaks when someone passes it to the component itself: the page fails with `Undefined variable`, or a fallback such as `$id ?? 'tabs'` quietly drops the value, and the attribute lands on the root element as well. Put `@aware` first, then list the same names in `@props` with a `null` default (the real default stays in `@aware`). The value passed to the component then wins over the parent's and stays off the root. `ComponentsTest` checks every component for this.
+
+```blade
+@aware(['id' => 'nav'])
+
+@props([
+    'id' => null,
+    'url',
+])
+```
+
 ## Worked example: the card
 
 Starstrux's card lives in `resources/views/components/card/`. Nine files, one root + eight children. Its proportions follow shadcn/ui's Card (see [[shadcnblocks-port]]): the root owns vertical rhythm (`py-5 gap-5`, one step tighter than shadcn's `py-6 gap-6`), each section owns horizontal padding (`px-6`).
@@ -284,7 +297,7 @@ Simplified (the real file adds `size`, `as`, `section`, `glow`, `bg`):
 
 ```blade
 @aware(['level' => null])
-@props(['as' => null])
+@props(['level' => null, 'as' => null])
 
 @php($as = filled($as) ? $as : 'h' . ($level ?: 2))
 

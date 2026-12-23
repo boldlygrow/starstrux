@@ -21,6 +21,8 @@
 ])
 
 @props([
+    'id' => null,
+    'default' => null,
     'name',
 ])
 
