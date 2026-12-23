@@ -91,7 +91,7 @@ holds its navigation). Start with:
 - Page patterns: [the app shell](docs/patterns/app-shell.mdx), [the page header](docs/patterns/page-header.mdx), [forms](docs/patterns/forms.mdx), [cards](docs/patterns/cards.mdx), [buttons](docs/patterns/buttons.mdx), [lists](docs/patterns/lists.mdx) and [diagrams](docs/patterns/diagrams.mdx)
 - [Livewire and CSP](docs/integrations/livewire-and-csp.mdx) and [Filament tables](docs/integrations/filament.mdx)
 - [Build with AI agents](docs/ai/overview.mdx): the skills, the design lint and prompts
-- [Contributing](docs/contributing/index.mdx) and [Architecture](docs/contributing/architecture.mdx)
+- [Contributing](docs/contributing/index.mdx), [Architecture](docs/contributing/architecture.mdx) and [Building interactive components](docs/contributing/interactive-components.mdx)
 - [Components](docs/components/overview.mdx): the reference, generated from each component's docblock by `composer docs:components`
 
 Maintainers' records, unpublished: the [design spec](docs/internal/design-spec.md),
