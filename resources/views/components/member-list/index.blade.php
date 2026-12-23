@@ -30,11 +30,11 @@
         inside the scrolling body.
 
     Examples
-        <x-strux::member-list title="Northwind">
-            <x-strux::member-list.item name="Dana Whitfield" email="dana@northwind.example" avatar="/img/people/dana.jpg" meta="(you)">
+        <x-strux::member-list title="Redshirt Systems">
+            <x-strux::member-list.item name="Dana Ruiz" email="dana.ruiz@redshirt.example" avatar="/img/people/dana.jpg" meta="(you)">
                 <x-strux::member-list.role-select name="roles[dana]" value="Admin" />
             </x-strux::member-list.item>
-            <x-strux::member-list.item name="Ravi Menon" email="ravi@northwind.example">
+            <x-strux::member-list.item name="Ravi Menon" email="ravi.menon@redshirt.example">
                 <x-strux::member-list.role-select name="roles[ravi]" value="Can view" />
             </x-strux::member-list.item>
         </x-strux::member-list>

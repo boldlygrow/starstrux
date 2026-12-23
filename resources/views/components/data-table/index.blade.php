@@ -51,7 +51,7 @@
         $attributes merge onto the root: the card, or the bare wrapper.
 
     Examples
-        <x-strux::data-table caption="Customer feedback">
+        <x-strux::data-table caption="Customer Feedback">
             <x-slot:toolbar>
                 <x-strux::data-table.toolbar>
                     <x-strux::data-table.search name="q" placeholder="Search feedback" wire:model.live.debounce.300ms="search" />

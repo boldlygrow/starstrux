@@ -42,12 +42,12 @@ the tab strip's accessible name (aria-label works too)
     <x-slot:tabs>
         <x-strux::tabs.tab name="profile" active>Profile</x-strux::tabs.tab>
         <x-strux::tabs.tab name="security">Security</x-strux::tabs.tab>
-        <x-strux::tabs.tab name="api">API tokens</x-strux::tabs.tab>
+        <x-strux::tabs.tab name="api">API Tokens</x-strux::tabs.tab>
     </x-slot:tabs>
 
-    <x-strux::tabs.panel name="profile" active>Profile content</x-strux::tabs.panel>
-    <x-strux::tabs.panel name="security">Security content</x-strux::tabs.panel>
-    <x-strux::tabs.panel name="api">API token content</x-strux::tabs.panel>
+    <x-strux::tabs.panel name="profile" active>Name, email and time zone, as Okta has them.</x-strux::tabs.panel>
+    <x-strux::tabs.panel name="security">Two-factor sign-in and the devices you use.</x-strux::tabs.panel>
+    <x-strux::tabs.panel name="api">Tokens for the Redshirt API, and when each was last used.</x-strux::tabs.panel>
 </x-strux::tabs>
 ```
 
@@ -59,7 +59,7 @@ the tab strip's accessible name (aria-label works too)
         <x-strux::tabs.tab name="archived" icon="phosphor-archive">Archived</x-strux::tabs.tab>
     </x-slot:tabs>
 
-    <x-strux::tabs.panel name="all" active>...</x-strux::tabs.panel>
+    <x-strux::tabs.panel name="all" active>42 notifications from the last 30 days.</x-strux::tabs.panel>
     <x-strux::tabs.panel name="unread">...</x-strux::tabs.panel>
     <x-strux::tabs.panel name="archived">...</x-strux::tabs.panel>
 </x-strux::tabs>

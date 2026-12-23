@@ -85,11 +85,11 @@ input id (auto-generated from `$name` if omitted)
 ## Examples
 
 ```blade Bare input
-<x-strux::input name="email" type="email" placeholder="you@example.com" />
+<x-strux::input name="email" type="email" placeholder="e.g. dana@redshirt.example" />
 ```
 
 ```blade Floating label
-<x-strux::input name="full_name" label="Full name" />
+<x-strux::input name="full_name" label="Full Name" />
 ```
 
 ```blade Floating label + helper + Livewire
@@ -107,12 +107,12 @@ input id (auto-generated from `$name` if omitted)
 ```
 
 ```blade Leading icon + trailing icon
-<x-strux::input name="q" placeholder="Search" icon="phosphor-magnifying-glass" />
+<x-strux::input name="q" placeholder="e.g. Dana Ruiz" aria-label="Search users" icon="phosphor-magnifying-glass" />
 <x-strux::input name="amount" type="number" suffixIcon="phosphor-currency-dollar" />
 ```
 
 ```blade Prefix add-on (label degrades to static)
-<x-strux::input name="website" label="Website" prefix="https://" placeholder="example.com" />
+<x-strux::input name="website" label="Website" prefix="https://" placeholder="redshirt.example" />
 ```
 
 ```blade Stepper: readonly count between joined minus and plus buttons

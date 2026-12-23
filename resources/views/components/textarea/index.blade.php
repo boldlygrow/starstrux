@@ -33,7 +33,7 @@
         error message styled in destructive. Pass `name` to opt in.
 
     Examples
-        <x-strux::textarea name="comment" placeholder="Say hi..." />
+        <x-strux::textarea name="comment" placeholder="e.g. Rotated the Okta token after the audit." aria-label="Comment" />
 
         <x-strux::textarea
             name="bio"

@@ -26,7 +26,7 @@
         // Plain multi-select pill
         <x-strux::check-button :checked="$on" wire:click="toggle"
             class="border-line-2 hover:border-primary flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
-            Audience A
+            Engineering
         </x-strux::check-button>
 
         // Tri-state parent (suite header) with trailing helper text

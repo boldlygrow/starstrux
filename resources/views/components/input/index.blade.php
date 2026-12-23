@@ -70,10 +70,10 @@
 
     Examples
         // Bare input
-        <x-strux::input name="email" type="email" placeholder="you@example.com" />
+        <x-strux::input name="email" type="email" placeholder="e.g. dana@redshirt.example" />
 
         // Floating label
-        <x-strux::input name="full_name" label="Full name" />
+        <x-strux::input name="full_name" label="Full Name" />
 
         // Floating label + helper + Livewire
         <x-strux::input
@@ -88,11 +88,11 @@
         <x-strux::input name="api_key" label="API key" cornerHint="Optional" />
 
         // Leading icon + trailing icon
-        <x-strux::input name="q" placeholder="Search" icon="phosphor-magnifying-glass" />
+        <x-strux::input name="q" placeholder="e.g. Dana Ruiz" aria-label="Search users" icon="phosphor-magnifying-glass" />
         <x-strux::input name="amount" type="number" suffixIcon="phosphor-currency-dollar" />
 
         // Prefix add-on (label degrades to static)
-        <x-strux::input name="website" label="Website" prefix="https://" placeholder="example.com" />
+        <x-strux::input name="website" label="Website" prefix="https://" placeholder="redshirt.example" />
 
         // Stepper: readonly count between joined minus and plus buttons
         <x-strux::input value="1,000" readonly aria-label="Users" class="text-center">

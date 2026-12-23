@@ -31,11 +31,11 @@
 
     Examples
         // Bare slider
-        <x-strux::range-slider name="volume" label="Volume" />
+        <x-strux::range-slider name="seats" label="Seats" />
 
         // Stepped, labelled stops, Alpine-driven
         <x-strux::range-slider
-            label="Directory users"
+            label="Directory Users"
             :min="1000" :max="20000" :step="1000" :value="1000"
             :ticks="[1000 => '1k', 5000 => '5k', 10000 => '10k', 15000 => '15k', 20000 => '20k']"
             x-on:input="setUsers($el.value)"

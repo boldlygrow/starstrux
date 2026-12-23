@@ -16,7 +16,7 @@
 
     Examples
         <x-strux::stat-cluster>
-            <x-strux::stat-cluster.supporting value="6" label="In group" />
+            <x-strux::stat-cluster.supporting value="6" label="In Group" />
             <x-strux::stat-cluster.supporting value="5" label="Policy" />
             <x-strux::stat-cluster.primary value="82%" label="Match" :threshold="82" />
         </x-strux::stat-cluster>

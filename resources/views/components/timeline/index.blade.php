@@ -13,11 +13,11 @@
 
     Examples
         <x-strux::timeline>
-            <x-strux::timeline.item time="12:05PM" title='Created "Rotate the API Token" task'>
-                Find more detailed instructions here.
+            <x-strux::timeline.item time="12:05 UTC" title='Created "Rotate the API Token" task'>
+                Dana Ruiz assigned it to the platform team.
             </x-strux::timeline.item>
-            <x-strux::timeline.item time="12:05PM" title="Release v5.2.0 quick bug fix">
-                Patch shipped to production.
+            <x-strux::timeline.item time="11:40 UTC" title="Release 5.2.1 deployed">
+                Fixes the Slack invite retry. 38 tenants updated.
             </x-strux::timeline.item>
         </x-strux::timeline>
 

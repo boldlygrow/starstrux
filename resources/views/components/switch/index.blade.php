@@ -38,18 +38,18 @@
         <x-strux::switch name="notify_on_drift" />
 
         // With label
-        <x-strux::switch name="notify_on_drift" label="Notify me when drift is detected" />
+        <x-strux::switch name="notify_on_drift" label="Notify Me About Drift" />
 
         // With label and description
         <x-strux::switch
             name="auto_remediate"
-            label="Auto-remediate"
-            description="Apply suggested fixes automatically when safe."
+            label="Auto-Remediate"
+            description="Redshirt applies a suggested fix when it changes no one's access."
             checked
         />
 
         // Disabled
-        <x-strux::switch name="archive_alerts" label="Archive alerts" disabled />
+        <x-strux::switch name="archive_alerts" label="Archive Alerts" disabled />
 
         // Livewire two-way binding
         <x-strux::switch name="enabled" wire:model.live="form.enabled" label="Enabled" />

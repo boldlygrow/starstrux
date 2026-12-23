@@ -53,7 +53,7 @@
             >
                 <x-strux::field>
                     <x-strux::field.label for="textarea-invoice_details">Details</x-strux::field.label>
-                    <x-strux::textarea name="invoice_details" rows="3" placeholder="e.g. Acme Corp, 12 Harbour Street, Leeds, VAT GB123456789" />
+                    <x-strux::textarea name="invoice_details" rows="3" placeholder="e.g. Redshirt Systems Ltd, 12 Harbour Street, Leeds, VAT GB123456789" />
                 </x-strux::field>
 
                 <x-slot:actions>

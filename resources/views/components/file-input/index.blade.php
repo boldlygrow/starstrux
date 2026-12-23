@@ -32,7 +32,7 @@
         via $attributes — the wrapper doesn't impose a binding strategy.
 
     Examples
-        <x-strux::file-input name="avatar" label="Profile photo" accept="image/*" />
+        <x-strux::file-input name="avatar" label="Profile Photo" accept="image/*" />
 
         <x-strux::file-input
             name="attachments"
@@ -44,7 +44,7 @@
 
         <x-strux::file-input name="logo" label="Logo" wire:model="logo" />
 
-        <x-strux::file-input name="locked" label="Existing file" disabled />
+        <x-strux::file-input name="locked" label="Existing File" disabled />
 --}}
 @props([
     'name',

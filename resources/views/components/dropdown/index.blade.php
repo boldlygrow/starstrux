@@ -113,7 +113,7 @@
             <x-strux::dropdown.divider />
             <x-strux::dropdown.title>Workspace</x-strux::dropdown.title>
             <x-strux::dropdown.item href="/members">Members</x-strux::dropdown.item>
-            <x-strux::dropdown.item as="button" wire:click="leave">Leave workspace</x-strux::dropdown.item>
+            <x-strux::dropdown.item as="button" wire:click="leave">Leave Workspace</x-strux::dropdown.item>
         </x-strux::dropdown>
 
         // Leading icon before the trigger label

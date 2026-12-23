@@ -35,13 +35,13 @@ green part of the rail shows how far the run got.
 
 ```blade
 <x-strux::progress-timeline>
-    <x-strux::progress-timeline.step status="complete" title="Identity detected" label="Step 1" description="Okta directory sync · 09:02" />
-    <x-strux::progress-timeline.step status="current" title="Provision access" label="Step 3" description="2 of 5 apps done">
-        <x-strux::progress-timeline.substep status="complete" title="Google Workspace account" meta="09:03" />
-        <x-strux::progress-timeline.substep status="current" title="Slack workspace invite" meta="Retrying · attempt 4" />
-        <x-strux::progress-timeline.substep status="pending" title="GitHub organization invite" />
+    <x-strux::progress-timeline.step status="complete" title="Identity Detected" label="Step 1" description="Okta directory sync · 09:02" />
+    <x-strux::progress-timeline.step status="current" title="Provision Access" label="Step 3" description="2 of 5 apps done">
+        <x-strux::progress-timeline.substep status="complete" title="Google Workspace Account" meta="09:03" />
+        <x-strux::progress-timeline.substep status="current" title="Slack Workspace Invite" meta="Retrying · attempt 4" />
+        <x-strux::progress-timeline.substep status="pending" title="GitHub Organization Invite" />
     </x-strux::progress-timeline.step>
-    <x-strux::progress-timeline.step status="pending" title="Manager approval" label="Step 4" description="Dana Ruiz" />
+    <x-strux::progress-timeline.step status="pending" title="Manager Approval" label="Step 4" description="Dana Ruiz" />
 </x-strux::progress-timeline>
 ```
 

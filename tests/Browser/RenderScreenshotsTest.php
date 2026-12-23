@@ -284,7 +284,7 @@ function strux_screenshot_data(): array
         'projects' => [(object) ['id' => 1, 'name' => 'Okta Rollout'], (object) ['id' => 2, 'name' => 'Access Review Q1']],
         'results' => [(object) ['id' => 1, 'name' => 'Billing'], (object) ['id' => 2, 'name' => 'Billing Operations']],
         'record' => (object) ['summary' => 'Synced from Okta every 15 minutes. Last change by Dana Ruiz.'],
-        'columns' => [['key' => 'todo', 'title' => 'To Do', 'count' => 3], ['key' => 'doing', 'title' => 'In Progress', 'count' => 2], ['key' => 'done', 'title' => 'Done', 'count' => 4]],
+        'columns' => [['key' => 'todo', 'title' => 'To Do', 'count' => 2], ['key' => 'doing', 'title' => 'In Progress', 'count' => 2], ['key' => 'done', 'title' => 'Done', 'count' => 1]],
         'exception' => null,
         'page' => 3,
         'pages' => 10,

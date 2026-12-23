@@ -50,12 +50,12 @@
     Examples
         <x-strux::popover>
             <x-slot:trigger>
-                <button type="button" class="...">Help</button>
+                <x-strux::button variant="secondary-outline" size="sm" prefix-icon="phosphor-clock" text="Sync Schedule" />
             </x-slot:trigger>
 
-            <x-strux::popover.title>Overview</x-strux::popover.title>
+            <x-strux::popover.title>Sync Schedule</x-strux::popover.title>
             <x-strux::popover.body>
-                This is a popover body with supporting text.
+                Redshirt syncs Okta every 15 minutes. The next sync starts at 09:45 UTC.
             </x-strux::popover.body>
         </x-strux::popover>
 
@@ -65,20 +65,20 @@
             </x-slot:trigger>
 
             <x-strux::popover.body>
-                Hover-revealed rich content.
+                Changes in Okta reach Redshirt within 15 minutes.
             </x-strux::popover.body>
         </x-strux::popover>
 
         <x-strux::popover placement="bottom" id="user-popover">
             <x-slot:trigger>
-                <button type="button">Mark Welson</button>
+                <button type="button">Dana Ruiz</button>
             </x-slot:trigger>
 
-            <x-strux::popover.title>Assigned to</x-strux::popover.title>
+            <x-strux::popover.title>Assigned To</x-strux::popover.title>
             <x-strux::popover.body>
                 <dl>
-                    <dt class="font-bold text-foreground">Mark Welson</dt>
-                    <dd>Lead engineer</dd>
+                    <dt class="font-bold text-foreground">Dana Ruiz</dt>
+                    <dd>Staff Engineer, Platform</dd>
                 </dl>
             </x-strux::popover.body>
         </x-strux::popover>

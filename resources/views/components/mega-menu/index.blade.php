@@ -72,7 +72,7 @@
             </x-strux::mega-menu.column>
             <x-strux::mega-menu.column>
                 <x-strux::mega-menu.title>Govern</x-strux::mega-menu.title>
-                <x-strux::mega-menu.item href="/audit" icon="phosphor-shield-check">Audit log</x-strux::mega-menu.item>
+                <x-strux::mega-menu.item href="/audit" icon="phosphor-shield-check">Audit Log</x-strux::mega-menu.item>
             </x-strux::mega-menu.column>
         </x-strux::mega-menu>
 

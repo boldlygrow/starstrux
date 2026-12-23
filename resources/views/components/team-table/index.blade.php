@@ -49,7 +49,7 @@
                 name="platform"
                 href="/teams/platform"
                 icon="phosphor-hash"
-                :tags="['Infrastructure', 'On call']"
+                :tags="['Infrastructure', 'On Call']"
                 description="Runs the stations, databases and release pipeline every tenant depends on."
                 meta="Updated 2026-11-30"
                 :avatars="[

@@ -42,7 +42,7 @@
     Examples
         // Notification matrix
         <x-strux::choice-list
-            heading="Notify me about"
+            heading="Notify Me About"
             sticky
             offset="top-14"
             :columns="[

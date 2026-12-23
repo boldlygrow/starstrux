@@ -33,23 +33,23 @@
 
     Examples
         <x-strux::card-empty-state
-            title="No workspaces yet"
-            description="Create your first workspace to get started." />
+            title="No Workspaces Yet"
+            description="Workspaces appear here once a customer redeems a trial link." />
 
         <x-strux::card-empty-state
             icon="phosphor-users"
-            title="No members"
-            description="Invite teammates to collaborate.">
+            title="No Members Yet"
+            description="Invite the people who run Redshirt Systems, and they'll show here.">
             <x-slot:action>
-                <x-strux::button text="Invite member" prefixIcon="phosphor-plus" />
+                <x-strux::button text="Invite Member" prefixIcon="phosphor-plus" />
             </x-slot:action>
         </x-strux::card-empty-state>
 
         <x-strux::card>
             <x-strux::card-empty-state
                 icon="phosphor-database"
-                title="Nothing synced yet"
-                description="Connect a source to begin importing." />
+                title="Nothing Synced Yet"
+                description="Connect Okta or Workday, and its people appear after the first sync." />
         </x-strux::card>
 --}}
 @aware(['level' => null])

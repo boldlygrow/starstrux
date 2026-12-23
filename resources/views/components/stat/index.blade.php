@@ -24,9 +24,9 @@
         emphasis.
 
     Examples
-        <x-strux::stat value="9" label="Policies remaining" />
+        <x-strux::stat value="9" label="Policies Remaining" />
         <x-strux::stat value="82%" label="Match" tone="positive" size="lg" />
-        <x-strux::stat value="6" label="In group" size="sm" description="from IdP" />
+        <x-strux::stat value="6" label="In Group" size="sm" description="from Okta" />
 --}}
 @props([
     'value',

@@ -70,9 +70,9 @@ the trigger's id, which labels the menu
 
 ```blade Foot of a sidebar
 <x-strux::app-sidebar.footer>
-    <x-strux::org-switcher name="Northwind" meta="northwind.example" src="/img/orgs/northwind.svg">
-        <x-strux::org-switcher.item href="/orgs/northwind/switch" src="/img/orgs/northwind.svg" meta="northwind.example" selected>
-            Northwind
+    <x-strux::org-switcher name="Redshirt Systems" meta="redshirt.example" src="/img/orgs/redshirt.svg">
+        <x-strux::org-switcher.item href="/orgs/redshirt/switch" src="/img/orgs/redshirt.svg" meta="redshirt.example" selected>
+            Redshirt Systems
         </x-strux::org-switcher.item>
         <x-strux::org-switcher.item href="/orgs/globex/switch" initials="GX" meta="globex.example">
             Globex
@@ -81,7 +81,7 @@ the trigger's id, which labels the menu
             <x-strux::org-switcher.action href="/orgs/create" icon="phosphor-plus-circle">
                 New Organization
             </x-strux::org-switcher.action>
-            <x-strux::org-switcher.action wire:click="logout" meta="ops@northwind.example">
+            <x-strux::org-switcher.action wire:click="logout" meta="dana.ruiz@redshirt.example">
                 Sign Out
             </x-strux::org-switcher.action>
         </x-slot:footer>

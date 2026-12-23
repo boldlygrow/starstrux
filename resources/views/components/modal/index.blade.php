@@ -49,7 +49,7 @@
         <x-strux::modal id="confirm-delete" role="alertdialog">
             <x-strux::modal.header title="Delete Workspace?" />
             <x-strux::modal.body>
-                <p class="text-muted-foreground">This action cannot be undone.</p>
+                <p class="text-muted-foreground">Its 3 tenants and their databases are deleted with it. This can't be undone.</p>
             </x-strux::modal.body>
             <x-strux::modal.footer>
                 <x-strux::button data-strux-close text="Cancel" variant="secondary" />

@@ -53,7 +53,7 @@
         <x-strux::connection-card
             name="Anna Richter"
             initials="AR"
-            title="Northwind Labs"
+            title="Redshirt Systems"
             status="online"
             mutual="57 connections"
             connected

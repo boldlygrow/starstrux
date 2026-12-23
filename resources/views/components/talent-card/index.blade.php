@@ -60,7 +60,7 @@
             <x-strux::talent-card.body name="Priya Raman">
                 <x-strux::talent-card.details>
                     <x-strux::talent-card.detail label="Role" value="Site Reliability Engineer" />
-                    <x-strux::talent-card.detail label="Email" value="priya@example.com" />
+                    <x-strux::talent-card.detail label="Email" value="priya.raman@redshirt.example" />
                     <x-strux::talent-card.detail label="Time Zone" value="UTC+05:30" />
                 </x-strux::talent-card.details>
 

@@ -50,7 +50,7 @@
         @endphp
 
         <x-strux::card-tabs name="org-tabs" :tabs="$tabs" active="overview">
-            <x-strux::card-tabs.panel id="overview" active>Overview content…</x-strux::card-tabs.panel>
+            <x-strux::card-tabs.panel id="overview" active>Redshirt Systems has 12 members and 3 pending invites.</x-strux::card-tabs.panel>
             <x-strux::card-tabs.panel id="members">Members table…</x-strux::card-tabs.panel>
             <x-strux::card-tabs.panel id="settings">Settings form…</x-strux::card-tabs.panel>
         </x-strux::card-tabs>
@@ -59,8 +59,8 @@
             ['id' => 'logs', 'label' => 'Logs'],
             ['id' => 'errors', 'label' => 'Errors'],
         ]">
-            <x-strux::card-tabs.panel id="logs" active>…</x-strux::card-tabs.panel>
-            <x-strux::card-tabs.panel id="errors">…</x-strux::card-tabs.panel>
+            <x-strux::card-tabs.panel id="logs" active>Last sync 2026-12-19 09:24 UTC: 248 users, 36 groups, no changes.</x-strux::card-tabs.panel>
+            <x-strux::card-tabs.panel id="errors">No errors in the last 7 days.</x-strux::card-tabs.panel>
         </x-strux::card-tabs>
 --}}
 @props([
