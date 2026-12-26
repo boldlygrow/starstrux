@@ -223,8 +223,8 @@ The brand-theme skill's ramp generator builds a luminance-matched accent ramp fo
 
 | | |
 |---|---|
-| Sans | Inter, 400 to 700 with its optical-size axis: everything in the app (`--font-sans`) |
-| Headings | Geist, 600 to 700: page, card, table, dialog and drawer titles (`--font-heading`) |
+| Sans | Libre Franklin, 400 to 700: everything in the app (`--font-sans`) |
+| Headings | The same face at 600: page, card, table, dialog and drawer titles (`--font-heading`, which is `var(--font-sans)`) |
 | Mono | Red Hat Mono, 400 to 600: IDs, keys, scopes, dates |
 | Display | Red Hat Display, `--font-display`, marketing pages only |
 | Scale | `text-xs` 12px on 18px (labels, mono, field help), `text-sm` 13px on 20px (forms, tables, tabs, descriptions), `text-base` 14px on 21px (body, the page default); titles `text-h1` 16px, `text-title` 20px and `text-h2` 24px, each at 600 |
@@ -391,7 +391,7 @@ WCAG 2.2 AA is the default, not a mode.
 1. `composer require boldlygrow/starstrux`
 2. `php artisan vendor:publish --tag=strux-starter --force` writes `app.css`, `app.js`, `vite.config.js` and `package.json`.
 3. In `app.css`: `@import 'tailwindcss'`, `@plugin '@tailwindcss/forms'`, Preline's variants, `@import` of the package's `resources/css/index.css`, the theme file, then `@source` for the package's `resources/views` and `resources/css`.
-4. `config/google-fonts.php` loads Inter (400..700, with its optical-size axis), Geist (600..700) and Red Hat Mono (400..600).
+4. `config/google-fonts.php` loads Libre Franklin (400..700) and Red Hat Mono (400..600).
 5. The layout `<x-strux::layouts.app>` sets `class="dark"` on `<html>` from the user's mode.
 6. Alpine comes from Livewire 4; Preline JS is initialised and re-initialised on Livewire morph.
 
@@ -474,6 +474,6 @@ Settled at the fork, 2026-12-08.
 | Section 7.4 components | All kept |
 | Per-organization colours | From `config/starstrux.php`: the publisher's accent and logo colour, and each organization's override, printed as CSS variables per request. Accents come from a library of Tailwind hues that don't mean a status, or from a hex through a luminance-matched ramp generator |
 | Chevron triggers | Removed: the breadcrumb-arrow `chevron` triggers on `dropdown` and `mega-menu`, and their dark-mode fuchsia-to-sky edges. No product uses them |
-| Type | Inter for text and Geist for titles, on a 12, 13 and 14px scale, with no 300 weight, in every product (2026-12-16). It replaces Red Hat Text, which read narrow and thin beside other apps. Themes set colour only |
+| Type | Libre Franklin for text and titles, on a 12, 13 and 14px scale, with no 300 weight, in every product (2026-12-25). It replaces Inter with Geist titles (2026-12-16), chosen from renders of a product's busiest pages in both, so a page reads in one face; Inter had replaced Red Hat Text, which read narrow and thin beside other apps. Themes set colour only |
 | Page header | Titled by its breadcrumb, with the record's IDs as copyable code chips and its state as a badge, as ui-blade has it since 2026-12-12 (2026-12-16). It replaces the icon tile. It is still being refined; port ui-blade's refinements by hand (§12) |
 | Licence | Apache 2.0, copyright Boldly Grow Holdings LLC (`LICENSE`, `NOTICE`). The code forked from ui-blade keeps Provisionr LLC's MIT notice, and the notices for adapted third-party code (Preline UI, shadcn/ui, Filament) are in `THIRD-PARTY-NOTICES.md` |

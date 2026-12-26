@@ -42,7 +42,7 @@ component in Starstrux ([[component-design]]), never as a class on the page.
 | Heading level of card titles | `h2` from `page-body` | one level down (`level="3"`) when a card nests |
 | Number alignment | right in tables | tabular, right-aligned, decimals lined up |
 | Truncation | wrap | truncate with a tooltip, fixed column widths |
-| Fonts | Inter, Geist for titles, Red Hat Mono (Starstrux) | never: they are Starstrux's in every product, and a theme leaves them alone |
+| Fonts | Libre Franklin for text and titles, Red Hat Mono (Starstrux) | never: they are Starstrux's in every product, and a theme leaves them alone |
 
 ## Not lenses
 

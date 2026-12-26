@@ -152,7 +152,7 @@ Rules of assembly:
   (fill + text, text only), verbatim.
 - **Text is ink.** `text-foreground`, and `text-subtle` for supporting lines.
   Never `text-foreground/60`, `text-gray-*` or `font-light` (every weight is
-  400 or above; Inter loads from 400).
+  400 or above; Libre Franklin loads from 400).
 - **Edges** use the role tokens: `border-base` for edges, `border-subtle` (or
   `divide-subtle`) between rows, `border-control` for anything that must be
   found as a control (3:1). They are translucent and already right in both

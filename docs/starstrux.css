@@ -161,7 +161,7 @@ html.dark {
 }
 
 /* The page's title and headings follow Starstrux's title sizes, set in
-   Geist at 600 (docs.json fonts.heading), with no tracking of their own:
+   Libre Franklin at 600 (docs.json fonts.heading), with no tracking of their own:
    text-h2 (24px on 30px) for the page, text-title (20px on 24px) for
    sections, 18px on 28px (text-lg) under them, so an h3 doesn't tie the
    16px body, and the body's 16px below that. Starstrux's scale has no
