@@ -345,7 +345,7 @@ function strux_screenshot_users_table(): HtmlString
 function strux_screenshot_page(string $name, string $html, int $width, bool $full, string $layout): string
 {
     $head = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist:wght@600..700&family=Red+Hat+Mono:wght@400..600&display=block">'
+        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..700&family=Red+Hat+Mono:wght@400..600&display=block">'
         . '<link rel="stylesheet" href="app.css">'
         . '<style nonce="test-nonce">html:not(.dark) body[data-shot] { background: var(--bg-base); } html.dark body[data-shot] { background: var(--bg-subtle); }</style>'
         . Blade::render('<x-strux::theme.style />')

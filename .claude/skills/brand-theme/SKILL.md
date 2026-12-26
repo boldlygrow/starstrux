@@ -28,7 +28,7 @@ product. Paths to this skill's own files are relative to its folder:
 | The accent ramp (the `accent-*` values) | Status colours and their meanings (emerald/green, amber/yellow, red/rose, sky) |
 | The neutral ramp (`ink-*`), which also gives the dark-mode surfaces | Every role token's job and contrast target (`text-subtle` 8:1, `border-control` 3:1) |
 | `--color-brand` (the logo colour) | Geometry: radius, spacing, density |
-| Logo, logomark, favicons, product name | Typefaces (Inter, Geist, Red Hat Mono), the type scale and weights |
+| Logo, logomark, favicons, product name | Typefaces (Libre Franklin, Red Hat Mono), the type scale and weights |
 | | Button hierarchy and recipe structure, the icon set, WCAG 2.1 AA |
 
 If a brand needs different *behaviour* (a new variant, a new layout), that's a
@@ -163,7 +163,7 @@ targets. The design lint checks them with `--decorative <prefix>`
 | Logo and logomark | `config/starstrux.php` (`logo.light`, `logo.dark`, `logomark.light`, `logomark.dark`), or a slot on `<x-strux::logo>` / `<x-strux::logomark>`, or the product's own logo components. Starstrux ships no artwork; without any, they show the app's name and its initial |
 | App shell | `<x-strux::layouts.app>` takes the app's rail and section nav as its `rail` and `nav` slots, and reads a user's `ui_mode` for dark mode. The product's own layout component fills them |
 | Name, meta, favicons | `config/starstrux.php` (`name`, `description`, `og_image`) for the layouts' titles and meta tags; favicons at `/favicon.png`, `/favicon.svg` and `/apple-touch-icon.png` in the app's `public/` |
-| Fonts | Not part of a theme. Every product uses Inter, Geist and Red Hat Mono (`theme-tokens.css`), loaded with `@googlefonts` from `config/google-fonts.php`, so a page reads the same in each of them |
+| Fonts | Not part of a theme. Every product uses Libre Franklin and Red Hat Mono (`theme-tokens.css`), loaded with `@googlefonts` from `config/google-fonts.php`, so a page reads the same in each of them |
 
 ### 5. Ship it as one file in the product's repo
 

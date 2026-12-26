@@ -181,12 +181,12 @@ That keeps every tinted label at 4.5:1 or better. The exact strings are in
 
 ## Type in practice
 
-Inter for the app's text. Geist for titles: page, card, table, dialog and
-drawer titles and bare `<h1>`/`<h2>` get it through the title sizes
-(`--font-heading`), in ink, never the accent. Red Hat Mono for data. Red Hat
+Libre Franklin for the app's text and its titles: page, card, table, dialog
+and drawer titles and bare `<h1>`/`<h2>` get it at 600 through the title
+sizes (`--font-heading`), in ink, never the accent. Red Hat Mono for data. Red Hat
 Display exists as `--font-display` for marketing pages only. These are the
-faces in every product: it loads them in `config/google-fonts.php` (Inter and
-Geist as `default`, Red Hat Mono as `mono`), and its theme never changes them.
+faces in every product: it loads them in `config/google-fonts.php` (Libre
+Franklin as `default`, Red Hat Mono as `mono`), and its theme never changes them.
 
 | Role | Size and weight |
 |---|---|
@@ -459,7 +459,7 @@ writing it:
   mode, and brand themes reach them.
 - A brand changes **values, never roles**: accent ramp, neutrals and logo
   colour. Fonts, status colours, geometry, type scale and component
-  behaviour are the system's: every product sets type in Inter, Geist and
+  behaviour are the system's: every product sets type in Libre Franklin and
   Red Hat Mono (see [[brand-theme]]).
 - A product whose theme is generated changes the generator, never the CSS it
   writes. Nobody edits Starstrux's CSS under `vendor/`: a change to it goes

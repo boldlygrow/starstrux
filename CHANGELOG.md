@@ -4,6 +4,14 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+### Breaking
+
+- **Text and titles are set in Libre Franklin**
+  - `--font-sans` is Libre Franklin, in place of Inter, and `--font-heading` is `var(--font-sans)`, in place of Geist, so titles are Libre Franklin at 600. Red Hat Mono stays for code and IDs, and Red Hat Display for marketing pages. Every weight is still 400 or above.
+  - Libre Franklin sets a little narrower than Inter, so text in a table, a button or a tab can wrap at a different word.
+  - **Why:** one face for text and titles reads as one voice. Geist's wider, rounder titles stood apart from the text under them, and an app loads one family fewer.
+  - **How:** in `config/google-fonts.php`, set `default` to `https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..700&display=swap` (`docs/installation.mdx`, Fonts), and run `php artisan google-fonts:fetch` again wherever you prefetch fonts, such as a Docker build. Until you do, text and titles fall back to the system sans. Render your busiest pages before and after you update. To keep Geist titles, set `--font-heading` in your app's own `@theme` and load Geist beside Libre Franklin.
+
 ## [0.6.2] - 2026-12-23
 
 ### Added

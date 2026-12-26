@@ -1,13 +1,13 @@
 ---
 name: redesign-page
-description: Bring an existing page, Livewire view or screen, in Starstrux or a product built on it, up to the 2026-11 design (role tokens, a 14px Inter body with Geist titles, 6/8px corners, x-strux::page-header titled by its breadcrumb with the record's IDs as code chips and its state as a badge, x-strux::page-body, list views as tabs, numbered form sections, Title Case, toasts). Use it whenever someone asks to redesign, refresh, modernise, restyle, clean up or "bring up to the new design" a page or view, asks why a page looks old next to the others, or asks to apply the new design language to a screen. Works page by page; pairs with blade-page-composition (how pages are built) and design-review (the check at the end).
+description: Bring an existing page, Livewire view or screen, in Starstrux or a product built on it, up to the 2026-11 design (role tokens, a 14px Libre Franklin body with titles in the same face, 6/8px corners, x-strux::page-header titled by its breadcrumb with the record's IDs as code chips and its state as a badge, x-strux::page-body, list views as tabs, numbered form sections, Title Case, toasts). Use it whenever someone asks to redesign, refresh, modernise, restyle, clean up or "bring up to the new design" a page or view, asks why a page looks old next to the others, or asks to apply the new design language to a screen. Works page by page; pairs with blade-page-composition (how pages are built) and design-review (the check at the end).
 ---
 
 # Redesign a page to the 2026-11 design
 
 The design system moved to a new look in November 2026: cool grey neutrals
 (the `ink` ramp) in both modes, a cool grey dark mode instead of navy, role
-tokens, a 14px body (Inter, with Geist titles, since 2026-12), corners capped at 8px, numbered form sections
+tokens, a 14px body (Libre Franklin, titles too, since 2026-12-25), corners capped at 8px, numbered form sections
 and a reworked page header, titled by its breadcrumb since 0.2.0. A product's
 theme may tint the ink (see [[brand-theme]]). Most of it arrives for free
 through the tokens. This skill covers the rest: the page-level patterns a
@@ -107,7 +107,7 @@ Work top to bottom. Each row is "if you see this, do that".
 | `spacecadet-*`, `slate-*`, `gray-*` used as a grey | The role token for the job: `text-subtle`, `border-base`, `bg-muted` (inside a component) |
 | `border-border dark:border-line-2` | `border-base` (inside a component) |
 | `text-[15px]`, `text-[13px]` or other pixel sizes | The scale: `text-xs` 12, `text-sm` 13, `text-base` 14 |
-| `font-light` | Drop it. Every weight is 400 or above (Inter loads from 400, so it renders at 400 anyway); secondary text steps back with `text-subtle` alone |
+| `font-light` | Drop it. Every weight is 400 or above (Libre Franklin loads from 400, so it renders at 400 anyway); secondary text steps back with `text-subtle` alone |
 | Type sized for the old scale (`text-base` meant as 16px, `text-sm` as 14px) | Look again: `text-base` is now 14px, the body, and `text-sm` 13px, for tables, forms and controls (`text-lg` is still 18px). A title gets its component (`<x-strux::card.title>`, the page header), not a bigger size |
 | `rounded-2xl`, `rounded-3xl`, pill-shaped containers | Nothing rounder than 8px (`rounded-xl` already is 8px) |
 | Buttons forced to a height (`[&_.btn]:h-9!`) | `size="sm"` |

@@ -13,11 +13,11 @@ How to read it:
   default text colour is `text-default`, because `text-base` is a font size
   (14px since Starstrux 0.2.0, the page's body).
 - **The table covers colours only.** Type has its own tokens in
-  `theme-tokens.css`: the faces (`--font-sans` Inter, `--font-heading` Geist,
+  `theme-tokens.css`: the faces (`--font-sans` Libre Franklin, `--font-heading` the same face,
   `--font-mono` Red Hat Mono, `--font-display` Red Hat Display) and the sizes
   (`text-xs` 12px, `text-sm` 13px, `text-base` 14px, `text-2xs` 12px for
   uppercase labels, `text-title` 20px, `text-h2` 24px and `text-h1` 16px, the
-  last three at 600 in Geist). [[design-language]] has which to use where.
+  last three at 600). [[design-language]] has which to use where.
 - **Older names** (`card`, `muted-foreground-1`, `line-2`...) still work. Most
   are aliases of a role token, shown as "→ `role` (value)". Swap them for the
   role name when you touch a component.

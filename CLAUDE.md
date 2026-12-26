@@ -42,7 +42,7 @@ every release; `tests/DocsSiteTest.php` fails until it names the newest one.
 
 The look changed in **2026-11**: cool grey neutrals (the `ink` ramp) in both
 modes, a cool grey dark mode instead of navy, role tokens, a 14px body
-(Inter, with Geist titles, since 2026-12), corners capped at 8px, numbered form sections and a reworked page header.
+(Libre Franklin, titles too, since 2026-12-25), corners capped at 8px, numbered form sections and a reworked page header.
 The decisions, with the screenshots and contrast numbers behind them, are in
 [`docs/internal/light-mode-brief.md`](docs/internal/light-mode-brief.md).
 
@@ -237,7 +237,7 @@ Regular weight by default; `-bold`, `-fill`, `-duotone` suffixes exist. Always `
 
 ## Fonts
 
-Inter (400–700) for the app's text, Geist (600–700) for titles, Red Hat Mono
+Libre Franklin (400–700) for the app's text and titles, Red Hat Mono
 (400–600) for data, Red Hat Display for marketing pages only. The consuming
 app loads them via `spatie/laravel-google-fonts` (the `@googlefonts` Blade
 directive); this package only names the families in `--font-sans`,
@@ -267,7 +267,7 @@ Consuming apps need:
 
 1. **CSS**: `@import 'tailwindcss'`, `@plugin '@tailwindcss/forms'`, then the package's `resources/css/index.css` (the published `resources/stubs/resources/css/app.css` is canonical)
 2. **Source scanning**: `@source` for the package's `resources/views` and `resources/css`
-3. **Fonts**: `config/google-fonts.php` loading Inter, Geist and Red Hat Mono
+3. **Fonts**: `config/google-fonts.php` loading Libre Franklin and Red Hat Mono
 4. **Layout**: `<x-strux::layouts.app>` (sets `class="dark"` from `ui_mode`), with the app's rail and section nav in its `rail` and `nav` slots, and its name, logo and links in `config/starstrux.php` (`--tag=strux-config`)
 5. **Alpine** via Livewire 4 (don't import Alpine separately); Starstrux registers its own components
 6. **Vite** for CSS processing

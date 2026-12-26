@@ -116,14 +116,14 @@ imported in place of `themes/starstrux.css`).
 
 ## Fonts
 
-Starstrux names four families; your app loads them with
+Starstrux names three families; your app loads them with
 [`spatie/laravel-google-fonts`](https://github.com/spatie/laravel-google-fonts),
 which serves them from your own domain:
 
 | Token | Family | Used for |
 |---|---|---|
-| `--font-sans` | Inter, 400 to 700 | All of the app's text |
-| `--font-heading` | Geist, 600 to 700 | Titles |
+| `--font-sans` | Libre Franklin, 400 to 700 | All of the app's text |
+| `--font-heading` | The same face as `--font-sans`, at 600 | Titles |
 | `--font-mono` | Red Hat Mono, 400 to 600 | IDs, keys and dates |
 | `--font-display` | Red Hat Display | Marketing pages only |
 
@@ -134,7 +134,7 @@ php artisan vendor:publish --provider="Spatie\GoogleFonts\GoogleFontsServiceProv
 
 ```php config/google-fonts.php
 'fonts' => [
-    'default' => 'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist:wght@600..700&display=swap',
+    'default' => 'https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..700&display=swap',
     'mono' => 'https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400..600&display=swap',
 ],
 ```
@@ -254,7 +254,7 @@ php artisan view:cache    # optional: compile the Blade templates
     which declares the `dark` variant.
   </Accordion>
   <Accordion title="Fonts don't load">
-    Check that `config/google-fonts.php` names Inter, Geist and Red Hat Mono,
+    Check that `config/google-fonts.php` names Libre Franklin and Red Hat Mono,
     and that your policy's `style-src` and `font-src` allow your own domain.
   </Accordion>
 </AccordionGroup>

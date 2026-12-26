@@ -10,7 +10,7 @@
    `text-2xl`. The components layer sits between base and utilities, which is
    exactly the precedence needed.
 
-   Scale: title 20px at 600 on a 24px line (text-title, in Geist), in every
+   Scale: title 20px at 600 on a 24px line (text-title, in --font-heading), in every
    card size; description 13px on a 20px line (text-sm), regular (400), in
    text-subtle, which is what makes it read as secondary.
    ========================================================================= */

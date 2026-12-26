@@ -124,7 +124,7 @@ those are tuned in Starstrux's `buttons.css`, so don't re-tint buttons.
   card: `text-base` (14px) for body copy, `text-sm` (13px) for tables, forms
   and controls, `text-xs` (12px) for captions. Weights 400, 500, 600: titles
   600, headings and labels 500, body and supporting text 400.
-- Inter for text and Geist for titles (they arrive through the components and
+- Libre Franklin for text and titles (they arrive through the components and
   title sizes). Type sized for the old scale, when `text-base` was 16px and
   `text-sm` 14px, is a Should fix.
 - Eyebrows via the utility, one per group.
