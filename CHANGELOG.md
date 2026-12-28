@@ -4,6 +4,8 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-28
+
 ### Breaking
 
 - **Text and titles are set in Libre Franklin**
@@ -637,7 +639,8 @@ The first release of Starstrux. Components use the `x-strux::` namespace, such a
   - Rows added to a `form-repeater` were invisible, because Preline's copy of the template row kept its `hidden` class. They show now.
   - `dropdown`, `subnav.dropdown` and `mega-menu` no longer need the app to define `App\View\Support\ActiveLabel`.
 
-[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.6.2...main
+[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.7.0...main
+[0.7.0]: https://github.com/boldlygrow/starstrux/compare/0.6.2...0.7.0
 [0.6.2]: https://github.com/boldlygrow/starstrux/compare/0.6.1...0.6.2
 [0.6.1]: https://github.com/boldlygrow/starstrux/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/boldlygrow/starstrux/compare/0.5.1...0.6.0
