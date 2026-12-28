@@ -154,7 +154,7 @@ function placeholder(path) {
             + `<circle cx="48" cy="38" r="18" fill="hsl(${hue} 30% 52%)"/><ellipse cx="48" cy="96" rx="34" ry="30" fill="hsl(${hue} 30% 52%)"/></svg>`;
     } else if (/\/(logos|orgs|banks)\/|logo|mark/.test(path)) {
         svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="hsl(${hue} 55% 42%)"/>`
-            + `<text x="32" y="43" text-anchor="middle" font-family="Inter, sans-serif" font-size="30" font-weight="700" fill="#fff">${name[0].toUpperCase()}</text></svg>`;
+            + `<text x="32" y="43" text-anchor="middle" font-family="Libre Franklin, sans-serif" font-size="30" font-weight="700" fill="#fff">${name[0].toUpperCase()}</text></svg>`;
     } else {
         svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">`
             + `<stop offset="0" stop-color="hsl(${hue} 45% 78%)"/><stop offset="1" stop-color="hsl(${(hue + 40) % 360} 45% 58%)"/></linearGradient></defs>`

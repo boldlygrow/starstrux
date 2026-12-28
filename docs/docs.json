@@ -13,8 +13,8 @@
     "color": { "light": "#FFFFFF", "dark": "#070709" }
   },
   "fonts": {
-    "heading": { "family": "Geist", "weight": 600 },
-    "body": { "family": "Inter" }
+    "heading": { "family": "Libre Franklin", "weight": 600 },
+    "body": { "family": "Libre Franklin" }
   },
   "logo": { "light": "/logo/light.png", "dark": "/logo/dark.png" },
   "favicon": "/favicon.png",

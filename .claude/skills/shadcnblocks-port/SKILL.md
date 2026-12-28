@@ -23,7 +23,7 @@ Port from the block's code as installed in a **throwaway React reference project
 
 - Its `components.json` uses the `new-york` (Vega) style and the `@shadcnblocks` registry (Bearer `SHADCNBLOCKS_API_KEY`). The app needs no `components.json` of its own; the reference project carries it.
 - `npx shadcn@latest add @shadcnblocks/<name>` installs the block **and** the base components it imports. Read both: much of a block's proportion lives in `components/ui/card.tsx`, `field.tsx`, etc., not in the block file.
-- Load Inter in the reference project, or the comparison in step 7 is meaningless.
+- Load Libre Franklin in the reference project, or the comparison in step 7 is meaningless.
 
 ## 2. Decide where it lands
 
@@ -39,7 +39,7 @@ Appearance utilities copied from a block (`bg-*`, `text-*` colours, `rounded-*`,
 
 | shadcn | Starstrux |
 |---|---|
-| `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` | `<x-strux::card>`, `.header`, `.title`, `.description`, `.action`, `.body`, `.footer` — `.header icon="phosphor-…-duotone"` adds the 48px accent (primary) tile. Titles are 20px / 600 in Geist and descriptions 13px / 400 in `text-subtle` by default (Starstrux's `components/card.css`); don't copy a block's title/description size classes unless the design calls for a different size |
+| `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter` | `<x-strux::card>`, `.header`, `.title`, `.description`, `.action`, `.body`, `.footer` — `.header icon="phosphor-…-duotone"` adds the 48px accent (primary) tile. Titles are 20px / 600 in Libre Franklin and descriptions 13px / 400 in `text-subtle` by default (Starstrux's `components/card.css`); don't copy a block's title/description size classes unless the design calls for a different size |
 | `FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldError`, `FieldSeparator` | `<x-strux::field.set>`, `.legend`, `.group`, `<x-strux::field>`, `.content`, `.label`, `.title`, `.description`, `.error`, `.separator` |
 | `Input` | `<x-strux::input>` **without** `label` (that enables the floating label). Label goes in `<x-strux::field.label for="input-{name}">` |
 | `Textarea` | `<x-strux::textarea>` without `label` |
@@ -113,7 +113,7 @@ Wrapper classes and caller classes are **appended, not merged** (no tailwind-mer
 Copy `gap-*`, `p*-*`, `m*-*`, `grid-cols-*`, `max-w-*`, `size-*`, `text-*` sizes and `leading-*` exactly. If something looks off, it is one of the known deltas below — don't compensate in the port:
 
 - `text-sm` is 13px and `text-base` 14px here (shadcn: 14px and 16px); `text-xs` is 12px, the same as shadcn.
-- The sans is Inter; if the reference project uses another font, text widths differ unless it loads Inter too.
+- The sans is Libre Franklin; if the reference project uses another font, text widths differ unless it loads Libre Franklin too.
 - `<x-strux::input>` is 42px tall (54px with floating label); shadcn's is 36px. Buttons are 38px (shadcn: 36px).
 - The radius scale is capped: `rounded-lg` is 6px and `rounded-xl` and up are 8px (shadcn: 10px / 14px). Don't add classes to round things further.
 - shadcn's `text-muted-foreground` is grey here too (`text-subtle`, 8.3:1), so ported secondary text can keep it.

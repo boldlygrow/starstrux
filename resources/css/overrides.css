@@ -50,7 +50,17 @@ input[type="search"]::-webkit-search-cancel-button {
        the same 400; headings 500, titles 600. Form controls
        inherit it (preflight sets font: inherit). h1 and h2 are titles, so
        their sizes carry 600 (theme-tokens.css); h3 to h6 are headings. */
-    body { font-size: var(--text-base); font-weight: 400; }
+    body { font-size: var(--text-base); font-weight: 400; letter-spacing: var(--tracking-text); }
+
+    /* Mono text keeps the face's own spacing, not the text's: Tailwind's
+       font-mono, Filament's mono columns and entries (fi-font-mono) and
+       code. A component that sets its own letter-spacing still wins. */
+    .font-mono,
+    .fi-font-mono,
+    code,
+    kbd,
+    samp,
+    pre { letter-spacing: normal; }
 
     h1 { @apply text-h1; font-family: var(--font-heading); }
     h2 { @apply text-h2; font-family: var(--font-heading); }

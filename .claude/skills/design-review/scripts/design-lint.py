@@ -69,7 +69,7 @@ RULES = [
     ('arbitrary-size', r'(?<![\w-])text-\[\d+(?:\.\d+)?(?:px|rem)\]', 'warn', 'warn',
      'Arbitrary font size. Use the scale (text-xs 12 / sm 13 / base 14, then text-title 20 and text-h2 24).'),
     ('light-weight', r'(?<![\w-])(?:[a-z-]+:)*font-(?:thin|extralight|light)\b', 'warn', 'warn',
-     'Weight under 400. Every weight is 400 or above (Inter loads from 400); text-subtle alone steps secondary text back.'),
+     'Weight under 400. Every weight is 400 or above (Libre Franklin loads from 400); text-subtle alone steps secondary text back.'),
     ('off-scale-radius', r'(?<![\w-])rounded-(?:2xl|3xl)\b', 'warn', 'warn',
      'Off-scale radius. Cards and modals are rounded-xl (8px); controls rounded-lg (6px); chips rounded-md. The scale caps 2xl/3xl at 8px anyway.'),
     ('gradient', r'(?<![\w-])bg-(?:linear|gradient|radial|conic)-', 'warn', 'warn',

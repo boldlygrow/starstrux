@@ -4,6 +4,15 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+### Breaking
+
+- **Text and titles are set in Libre Franklin**
+  - `--font-sans` is Libre Franklin, in place of Inter, and `--font-heading` is `var(--font-sans)`, in place of Geist, so titles are Libre Franklin at 600. Red Hat Mono stays for code and IDs, and Red Hat Display for marketing pages. Every weight is still 400 or above.
+  - Text takes 0.015rem more letter-spacing than the face's default, through a new `--tracking-text` token that `body` sets. Red Hat Mono keeps its own spacing: `font-mono`, Filament's `fi-font-mono` and `code`, `kbd`, `samp` and `pre` set `letter-spacing: normal`.
+  - With that spacing a sentence comes out about 1% wider than in Inter, so text in a table, a button or a tab can wrap at a different word.
+  - **Why:** one face for text and titles reads as one voice. Geist's wider, rounder titles stood apart from the text under them, and an app loads one family fewer.
+  - **How:** in `config/google-fonts.php`, set `default` to `https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..700&display=swap` (`docs/installation.mdx`, Fonts), and run `php artisan google-fonts:fetch` again wherever you prefetch fonts, such as a Docker build. Until you do, text and titles fall back to the system sans. Render your busiest pages before and after you update. To keep Geist titles, set `--font-heading` in your app's own `@theme` and load Geist beside Libre Franklin. If your app sets its own `--font-sans`, set `--tracking-text: normal` beside it, so your face keeps its own spacing.
+
 ## [0.6.2] - 2026-12-23
 
 ### Added
