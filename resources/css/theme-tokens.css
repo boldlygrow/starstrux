@@ -87,6 +87,11 @@
      own again with no change to the components. */
   --font-heading: var(--font-sans);
   --font-mono: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* Text's letter-spacing, which body takes (overrides.css). Libre
+     Franklin reads a little tight at 14px, so text gets 0.015rem more
+     than the face's default; mono text keeps its own. It goes with
+     --font-sans: an app that sets its own face sets this to normal. */
+  --tracking-text: 0.015rem;
   --font-display: "Red Hat Display", var(--font-sans);
   --font-serif: "IBM Plex Serif", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 

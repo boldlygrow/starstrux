@@ -14,7 +14,8 @@ How to read it:
   (14px since Starstrux 0.2.0, the page's body).
 - **The table covers colours only.** Type has its own tokens in
   `theme-tokens.css`: the faces (`--font-sans` Libre Franklin, `--font-heading` the same face,
-  `--font-mono` Red Hat Mono, `--font-display` Red Hat Display) and the sizes
+  `--font-mono` Red Hat Mono, `--font-display` Red Hat Display), text's
+  letter-spacing (`--tracking-text`, 0.015rem, on `body`) and the sizes
   (`text-xs` 12px, `text-sm` 13px, `text-base` 14px, `text-2xs` 12px for
   uppercase labels, `text-title` 20px, `text-h2` 24px and `text-h1` 16px, the
   last three at 600). [[design-language]] has which to use where.

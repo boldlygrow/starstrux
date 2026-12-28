@@ -241,7 +241,8 @@ Libre Franklin (400–700) for the app's text and titles, Red Hat Mono
 (400–600) for data, Red Hat Display for marketing pages only. The consuming
 app loads them via `spatie/laravel-google-fonts` (the `@googlefonts` Blade
 directive); this package only names the families in `--font-sans`,
-`--font-heading`, `--font-mono` and `--font-display` ([`resources/css/theme-tokens.css`](resources/css/theme-tokens.css)).
+`--font-heading`, `--font-mono` and `--font-display`, and text's letter-spacing in
+`--tracking-text` ([`resources/css/theme-tokens.css`](resources/css/theme-tokens.css)).
 
 ## WCAG Requirements
 

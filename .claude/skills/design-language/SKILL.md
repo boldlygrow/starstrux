@@ -187,6 +187,8 @@ sizes (`--font-heading`), in ink, never the accent. Red Hat Mono for data. Red H
 Display exists as `--font-display` for marketing pages only. These are the
 faces in every product: it loads them in `config/google-fonts.php` (Libre
 Franklin as `default`, Red Hat Mono as `mono`), and its theme never changes them.
+Text takes 0.015rem more letter-spacing than the face's default
+(`--tracking-text`, on `body`), and mono text keeps its own.
 
 | Role | Size and weight |
 |---|---|

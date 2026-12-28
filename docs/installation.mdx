@@ -141,6 +141,11 @@ php artisan vendor:publish --provider="Spatie\GoogleFonts\GoogleFontsServiceProv
 
 The Starstrux layouts print both stylesheets with `@googlefonts`.
 
+Text takes `--tracking-text`, 0.015rem more letter-spacing than Libre
+Franklin's default, and Red Hat Mono keeps its own. If your app sets its own
+`--font-sans`, set `--tracking-text: normal` in the same `@theme` block, so
+your face keeps its own spacing.
+
 ## Alpine, Livewire and the Content Security Policy
 
 Starstrux apps run under a strict Content Security Policy, with no
