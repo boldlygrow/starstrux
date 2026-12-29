@@ -38,7 +38,8 @@ Blade components used as `<x-strux::name>` (sub-components with a dot:
   `<x-strux::code-chip>`s in `ids` and its state as `status` and
   `status-label`. A list's views are `page-header.tab`s with counts,
   starting with "All".
-- Filled buttons only submit a form or confirm a dialog. Two buttons side by
+- Filled buttons only submit a form or confirm a dialog or an inline
+  confirmation (its container marked `data-strux-confirm`). Two buttons side by
   side are the same size; related ones join in `<x-strux::button-group>`, one
   style per group.
 - A form's Cancel and Save go in the page header (`form`, `submit-text`,

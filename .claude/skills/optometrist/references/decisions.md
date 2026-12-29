@@ -80,7 +80,8 @@ Each is in Starstrux now; the entries below say where it was chosen.
 - **Filled buttons only submit a form or confirm a dialog; the page header
   shows its main action joined to a "…" with the rest** (SiloStack,
   2026-12-19). `page-header`, the lint's `filled-button`; design-language,
-  Opinions.
+  Opinions. An Approve that approves a record is such a submit, filled
+  `success` (a product, 2026-12-29).
 - **The page header sits on the shell, its lines continuing the nav
   panel's, with a 44px bar under the title on every page** (tabs, or a
   record's IDs and state), and each section's nav panel has one row of the
@@ -120,6 +121,19 @@ skills (2026-12-19). SiloStack builds the tabs and the page-header Export
 menu with its own `<x-list-tabs>` and `<x-export-menu>`.
 
 ## Choices
+
+### 2026-12-29 · a product · an invoice and a month end · Approve's fill
+- Asked: under "filled buttons only submit", a product's Approve buttons,
+  the actions that approve an invoice and a month end, had gone to
+  outline. Shown them rendered, the maintainer asked: "Can we use the
+  solid gradient success button like we do with other forms?"
+- Chose: Approve is the filled `success` button, as a form's submit is.
+  It is the submit of its own small form, the record's approval
+  (`type="submit"`, or in a `<form>`), one per form, so the rule holds
+- Applies to: an action that approves a record, in every product; not a
+  page's main action that only opens a form, which stays outline
+- Status: promoted → design-language Opinions ("Filled buttons only
+  submit"), `docs/patterns/buttons.mdx` (2026-12-29)
 
 ### 2026-12-22 · the Starstrux docs site · every page · the accent
 - Asked: once the theme was live, the maintainer asked: "Can we switch the

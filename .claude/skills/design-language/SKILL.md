@@ -287,7 +287,9 @@ disagree.
   with its sync time (`meta`; other dates go in its cards), and shows its IDs
   as copyable code chips, then its state (`status` + `statusLabel`) and other
   badges, at the right end of the tabs row (the whole bar when there are no
-  tabs).
+  tabs). On a narrow title row (under 36rem) the header does with less by
+  itself: the title is the page's name alone, the line under it its nearest
+  parent, and the main action its icon, its words in a tooltip.
 - **The page header sits on the shell, and almost every page has its bar.** In the
   shell its 60px title row starts at the window's top edge, level with the
   rail's logomark row, and
@@ -389,7 +391,11 @@ disagree.
 - **Filled buttons only submit.** A filled button (primary, or danger,
   success, warning, tertiary) is a form's submit button (Save Changes,
   Create Workspace at the end of its form) or a dialog's confirm (Delete
-  Workspace), one per form. Everything else is `secondary-outline` (the
+  Workspace), one per form, or the confirm of an inline confirmation, a
+  `card-alert` that asks in place ("Send INV-0042?"), its container
+  marked `data-strux-confirm` ([[design-review]]). An Approve that
+  approves a record (an invoice, a month end) is the submit of its own
+  small form: filled `success`, `type="submit"`. Everything else is `secondary-outline` (the
   white raised `secondary` beside a submit in a form footer): a page's main
   action, though it opens a form ("New Workspace"), an empty state's call to
   action, a card's actions. The design lint's `filled-button` check finds

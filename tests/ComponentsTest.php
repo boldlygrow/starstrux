@@ -89,7 +89,7 @@ describe('page-header', function () {
 
         expect($html)
             ->toContain('data-slot="page-header"')
-            ->toMatch('/<h1[^>]*>\s*<span>Directory Users<\/span>\s*<\/h1>/')
+            ->toMatch('/<h1[^>]*>\s*<span data-slot="crumb-trail"[^>]*>\s*<span data-slot="crumb-trail-title"[^>]*>Directory Users<\/span>\s*<\/span>\s*<\/h1>/')
             ->toContain('Everyone your sources know about.')
             ->toContain('Import Users')
             ->not->toContain('<nav')
@@ -496,7 +496,7 @@ describe('page-header status and meta', function () {
     it('ends the description with the sync time, and puts the IDs and state in the shell\'s bar', function () {
         $html = $this->render('<x-strux::page-header title="Nordhavn Shipping" :crumbs="[]" description="Nordhavn Shipping ApS" status="warning" status-label="Degraded"><x-slot:meta><span>Synced 07:42 UTC</span></x-slot:meta><x-slot:ids><x-strux::code-chip value="rswks_01" prefix="id" /></x-slot:ids></x-strux::page-header>');
 
-        expect($html)->toMatch('/<p class="truncate text-sm font-normal">\s*Nordhavn Shipping ApS\s*<span class="text-subtle" aria-hidden="true"> · <\/span><span class="[^"]*\bfont-mono\b[^"]*"><span>Synced 07:42 UTC<\/span><\/span>\s*<\/p>/')
+        expect($html)->toMatch('/<p class="truncate text-sm font-normal @max-xl\/page-header:hidden">\s*<span class="@max-xl\/page-header:hidden">Nordhavn Shipping ApS\s*<span class="text-subtle" aria-hidden="true"> · <\/span><span class="[^"]*\bfont-mono\b[^"]*"><span>Synced 07:42 UTC<\/span><\/span><\/span>\s*<\/p>/')
             // Each slot is printed once
             ->and(substr_count($html, 'Synced 07:42 UTC'))->toBe(1)
             ->and(substr_count($html, '>rswks_01</code>'))->toBe(1)
@@ -509,7 +509,7 @@ describe('page-header status and meta', function () {
     it('shows the sync time alone on the description\'s line when there is no description', function () {
         $html = $this->render('<x-strux::page-header title="Okta" :crumbs="[]"><x-slot:meta><span>Synced 07:42 UTC</span></x-slot:meta></x-strux::page-header>');
 
-        expect($html)->toMatch('/<p class="truncate text-sm font-normal">\s*<span class="[^"]*\bfont-mono\b/')
+        expect($html)->toMatch('/<p class="truncate text-sm font-normal[^"]*">\s*<span class="@max-xl\/page-header:hidden">\s*<span class="[^"]*\bfont-mono\b/')
             ->not->toContain('aria-hidden="true"> · </span>');
     });
 
@@ -541,8 +541,35 @@ describe('page-header status and meta', function () {
         $html = $this->render('<x-strux::page-header title="Nordhavn Shipping" :crumbs="[]"><x-slot:meta><span>Synced 07:42 UTC</span></x-slot:meta><x-slot:tabs><x-strux::page-header.tab href="/o" active>Overview</x-strux::page-header.tab></x-slot:tabs></x-strux::page-header>');
 
         expect($html)->toContain('<div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 max-md:flex-wrap shell:h-11">')
-            ->toMatch('/<\/h1>\s*<p[^>]*>\s*<span class="[^"]*"><span>Synced 07:42 UTC<\/span>/')
+            ->toMatch('/<\/h1>\s*<p[^>]*>\s*<span[^>]*>\s*<span class="[^"]*"><span>Synced 07:42 UTC<\/span>/')
             ->not->toContain('shell:block"></div>');
+    });
+
+    it('keeps the record\'s state whole in the tabs row: the tabs scroll and the IDs go before it is cut', function () {
+        $html = $this->render(<<<'BLADE'
+            <x-strux::page-header title="Platform Team" :crumbs="[]" status="success" status-label="Active">
+                <x-slot:ids><x-strux::code-chip value="rsteam_01jfz8q2w7xk4m9d3t6c5vbn0a" prefix="id" /></x-slot:ids>
+                <x-slot:badges><x-strux::badge rounded="md">Read Only</x-strux::badge></x-slot:badges>
+                <x-slot:trailing><x-strux::page-header.bookmark /></x-slot:trailing>
+                <x-slot:tabs><x-strux::page-header.tab href="/o" active>Overview</x-strux::page-header.tab></x-slot:tabs>
+            </x-strux::page-header>
+        BLADE);
+        preg_match('/<nav [^>]*>/', $html, $nav);
+        preg_match('/<\/nav>\s*<div class="([^"]*)">/', $html, $tail);
+
+        // The tabs can shrink, scrolling, so they never push the state out of the row
+        expect($nav[0])->toMatch('/class="[^"]*\bmin-w-0\b[^"]*\boverflow-x-auto\b/')->not->toContain('shrink-0');
+        // The tail isn't clipped, so it's never narrower than the state, badges and bookmark, which don't shrink
+        expect($tail[1] ?? '')->toMatch('/\bgrow\b/')->not->toContain('overflow-hidden')->not->toMatch('/\bmin-w-0\b/')
+            ->and($html)->toMatch('/<span[^>]*class="[^"]*\bshrink-0\b[^"]*"[^>]*>\s*<span>Active<\/span>/')
+            ->toContain('<div class="flex shrink-0 items-center gap-2">')
+            ->toContain('data-slot="page-header-trailing" class="flex shrink-0 items-center"');
+        // The IDs take only the room left (no width of their own), the first shortening; under 20rem only the first
+        // shows, and under 7rem none: an ID goes whole
+        expect($html)->toMatch('/<div class="@container\/ids flex w-0 min-w-0 grow justify-end max-md:justify-start">\s*<div class="[^"]*\boverflow-hidden\b[^"]*@max-xs\/ids:\[&>\*:not\(:first-child\)\]:hidden @max-\[7rem\]\/ids:hidden">.*?rsteam_01jfz8q2w7xk4m9d3t6c5vbn0a/s');
+        // Below md the row wraps: the IDs, state and badges take a row of their own, from its start
+        expect($html)->toContain('<div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 max-md:flex-wrap shell:h-11">')
+            ->and($tail[1] ?? '')->toContain('max-md:w-full max-md:justify-start');
     });
 
     afterEach(fn () => Breadcrumbs::using(null));
@@ -588,15 +615,91 @@ describe('page-header status and meta', function () {
 
         preg_match('/<h1[^>]*>.*?<\/h1>/s', $html, $h1);
         expect($h1[0])
-            ->toMatch('/<a href="\/okta"[^>]*>Okta<\/a>.*?<a href="\/okta\/groups"[^>]*>Groups<\/a>.*?<span>dept-eng<\/span>/s')
-            ->toContain('aria-hidden="true">/</span>');
+            ->toMatch('/<a href="\/okta"[^>]*>Okta<\/a>.*?<a href="\/okta\/groups"[^>]*>Groups<\/a>.*?<span data-slot="crumb-trail-title"[^>]*>dept-eng<\/span>/s')
+            ->toMatch('/aria-hidden="true"> <span[^>]*>\/<\/span> <\/span>/');
         expect($html)->not->toContain('Okta Group');
     });
 
     it('sets the whole breadcrumb title at text-h1, parents included', function () {
         $html = $this->render('<x-strux::page-header title="Nordhavn Shipping" :crumbs="[[\'label\' => \'Workspaces\', \'href\' => \'/workspaces\']]" />');
 
-        expect($html)->toMatch('/<h1 class="[^"]*\btext-h1\b[^"]*">\s*<a href="\/workspaces"/')->not->toMatch('/<h1 class="[^"]*\btext-sm\b/');
+        expect($html)->toMatch('/<h1 class="[^"]*\btext-h1\b[^"]*">\s*<span data-slot="crumb-trail"[^>]*>\s*<span data-slot="crumb-trail-parents"[^>]*>\s*<a href="\/workspaces"/')
+            ->not->toMatch('/<h1 class="[^"]*\btext-sm\b/');
+    });
+
+    it('keeps the page\'s own name whole: the parents are what shorten', function () {
+        $html = $this->render(<<<'BLADE'
+            <x-strux::page-header title="Platform Team" :crumbs="[['label' => 'Customers', 'href' => '/customers'], ['label' => 'Northwind Traders', 'href' => '/customers/northwind']]" />
+        BLADE);
+        $tag = function (string $pattern) use ($html): string {
+            preg_match($pattern, $html, $m);
+
+            return $m[0] ?? '';
+        };
+
+        // The title never shrinks: it keeps its width and truncates only when it alone is wider than the heading
+        $title = $tag('/<span data-slot="crumb-trail-title"[^>]*>/');
+        expect($title)->toMatch('/class="[^"]*\bshrink-0\b/')->toMatch('/class="[^"]*\bmax-w-full\b/')
+            ->not->toMatch('/class="[^"]*\bmin-w-0\b/');
+        // The parents shrink, each to an ellipsis no narrower than a 24px target, and clip from the start edge
+        expect($tag('/<span data-slot="crumb-trail-parents"[^>]*>/'))->toMatch('/class="[^"]*\bmin-w-0\b[^"]*\bjustify-end\b[^"]*\boverflow-hidden\b/')
+            ->and($tag('/<a href="\/customers"[^>]*>/'))->toMatch('/class="[^"]*\bmin-w-6 truncate\b/')
+            ->and($tag('/<a href="\/customers\/northwind"[^>]*>/'))->toMatch('/class="[^"]*\bmin-w-6 truncate\b/');
+    });
+
+    it('on a narrow title row, shows the page\'s own name alone, its nearest parent under it, and no description or times', function () {
+        $html = $this->render(<<<'BLADE'
+            <x-strux::page-header title="Platform Team" description="Northwind's engineering platform group" :crumbs="[['label' => 'Customers', 'href' => '/customers'], ['label' => 'Northwind Traders', 'href' => '/customers/northwind']]">
+                <x-slot:meta><span>Synced 2026-12-19 09:24 UTC</span></x-slot:meta>
+            </x-strux::page-header>
+        BLADE);
+        preg_match('/<p [^>]*>(.*?)<\/p>/s', $html, $line);
+
+        // The title row is the container; under 36rem its h1 hides every parent, at its own size (text-h1)
+        expect($html)->toMatch('/<div data-slot="page-header-title" class="@container\/page-header /')
+            ->toMatch('/<h1 class="[^"]*\btext-h1\b[^"]*@max-xl\/page-header:\[&_\[data-slot=crumb-trail-parents\]\]:hidden"/')
+            // The line under it: the nearest parent's link, shown only then, and the description and times hidden then
+            ->and($line[1] ?? '')->toMatch('/<span data-slot="page-header-parent" class="hidden @max-xl\/page-header:inline"><a href="\/customers\/northwind"[^>]*>Northwind Traders<\/a><\/span>/')
+            ->toMatch('/<span class="@max-xl\/page-header:hidden">Northwind&#039;s engineering platform group.*?Synced 2026-12-19 09:24 UTC/s')
+            ->not->toContain('href="/customers"');
+        // With no description, the line is there only for the parent; with no parent, it goes with the description
+        expect($this->render('<x-strux::page-header title="Platform Team" :crumbs="[[\'label\' => \'Customers\', \'href\' => \'/customers\']]" />'))
+            ->toMatch('/<p class="truncate text-sm font-normal hidden @max-xl\/page-header:block">/')
+            ->and($this->render('<x-strux::page-header title="Customers" description="Everyone who buys from Redshirt." :crumbs="[]" />'))
+            ->toMatch('/<p class="truncate text-sm font-normal @max-xl\/page-header:hidden">/')->not->toContain('page-header-parent');
+    });
+
+    it('on a narrow title row, shows the main action as its icon, named by its label, which is its tooltip', function () {
+        $html = $this->render(<<<'BLADE'
+            <x-strux::page-header title="Platform Team" :crumbs="[]">
+                <x-slot:primary><x-strux::button variant="secondary-outline" prefix-icon="phosphor-arrows-clockwise" text="Sync Now" /></x-slot:primary>
+                <x-slot:menu><x-strux::dropdown.item href="/r">Rename</x-strux::dropdown.item></x-slot:menu>
+            </x-strux::page-header>
+        BLADE);
+        preg_match('/<div\s+x-data="struxTooltip"[^>]*data-slot="page-header-action"[^>]*>\s*(<button[^>]*>)/s', $html, $action);
+
+        // The actions say how they narrow; the main action sits in a tooltip that carries its label, and is named by it,
+        // so the tooltip names it rather than describing it a second time
+        expect($html)->toMatch('/<div data-slot="page-header-actions"\s+data-narrow="icon"/')
+            ->toMatch('/data-slot="page-header-action"[^>]*>.*?<span[^>]*role="tooltip"[^>]*>Sync Now<\/span>/s')
+            ->and($action[1] ?? '')->toContain('aria-label="Sync Now"')->not->toContain('aria-describedby');
+    });
+
+    it('on a narrow title row, keeps the words of an action without an icon, or a form\'s Cancel and Save, a size down', function () {
+        $noIcon = $this->render('<x-strux::page-header title="Platform Team" :crumbs="[]"><x-slot:primary><x-strux::button variant="secondary-outline" text="Sync Now" /></x-slot:primary></x-strux::page-header>');
+        $form = $this->render('<x-strux::page-header title="New Team" :crumbs="[]" form="new-team" cancel-href="/teams" submit-text="Create Team" />');
+        $iconAndForm = $this->render('<x-strux::page-header title="Edit Team" :crumbs="[]" form="edit-team"><x-slot:primary><x-strux::button variant="secondary-outline" prefix-icon="phosphor-eye" text="Preview" /></x-slot:primary></x-strux::page-header>');
+
+        expect($noIcon)->toMatch('/data-narrow="small"/')->not->toContain('page-header-action"')
+            ->and($form)->toMatch('/data-narrow="small"/')->toContain('Cancel')->toContain('Create Team')
+            // Beside a form's Cancel and Save, even an action with an icon keeps its words
+            ->and($iconAndForm)->toMatch('/data-narrow="small"/')->not->toContain('data-slot="page-header-action"');
+        // The sizes are component CSS, since the buttons' are: a 38px square for the icon, 32px for the rest
+        $css = (string) file_get_contents(__DIR__ . '/../resources/css/components/page-header.css');
+        expect($css)->toContain('@container page-header (width < 36rem)')
+            ->toMatch('/\[data-narrow="icon"\] \[data-slot="page-header-action"\] \.btn \{[^}]*width: 38px;[^}]*font-size: 0;/s')
+            ->toMatch('/\[data-narrow="small"\] \.btn \{[^}]*height: 32px;/s')
+            ->toMatch('/@container page-header \(width >= 36rem\) \{\s*\[data-slot="page-header-action"\] > \[role="tooltip"\] \{\s*display: none;/');
     });
 
     it('keeps the IDs and state on one row under the title, so the state never wraps to a row of its own', function () {
@@ -769,6 +872,17 @@ describe('code-chip', function () {
             ->toContain('data-copy-text="okgrp_01abc"')
             ->toMatch('/<code[^>]*>okgrp_01abc<\/code>/')
             ->and($bare)->not->toContain('code-chip-prefix');
+    });
+
+    it('draws in role tokens, with nothing set for dark mode alone', function () {
+        // The chip's own markup, without its script
+        $html = strstr($this->render('<x-strux::code-chip value="okgrp_01abc" prefix="id" />'), '<script', true);
+
+        expect($html)->not->toContain('dark:')
+            ->not->toMatch('/\b(?:border-border|border-line-\d|bg-card|text-foreground)\b/')
+            ->toMatch('/<span\s+x-data="copyText"[^>]*class="[^"]*\bborder-base\b/')
+            ->toMatch('/data-slot="code-chip-prefix" class="[^"]*\bbg-base\b[^"]*\bborder-base\b/')
+            ->toMatch('/<code class="[^"]*\btext-default\b/');
     });
 
     it('uses only CSP-safe expressions in its Alpine attributes', function () {
@@ -965,7 +1079,7 @@ describe('type: titles 600, labels 500, body and supporting text 400', function 
 
     it('sets the page title at 600', function () {
         expect($this->render('<x-strux::page-header title="Directory Users" :crumbs="[]" />'))
-            ->toMatch('/<h1 class="[^"]*font-semibold[^"]*">\s*<span[^>]*>\s*Directory Users\s*<\/span>\s*<\/h1>/');
+            ->toMatch('/<h1 class="[^"]*font-semibold[^"]*">\s*<span[^>]*>\s*<span[^>]*>\s*Directory Users\s*<\/span>\s*<\/span>\s*<\/h1>/');
     });
 
     it('sets checkbox and radio labels at 500 in the text colour, with or without a description', function (string $blade) {

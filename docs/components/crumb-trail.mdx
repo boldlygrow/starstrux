@@ -12,7 +12,7 @@ description: "A page title written as its breadcrumb: the parents as text links 
   <img className="hidden dark:block" src="/images/components/crumb-trail-dark.webp" alt="The Crumb Trail component in dark mode" />
 </Frame>
 
-Inline content for a heading: `<x-strux::page-header>` puts it inside its
+The content of a heading: `<x-strux::page-header>` puts it inside its
 `<h1>`, and a list page's Filament table heading renders it the same way, so
 the trail reads as the page's title, links and all.
 
@@ -33,6 +33,17 @@ The page's own title.
     <x-strux::crumb-trail :crumbs="[['label' => 'Okta', 'href' => route('okta.overview')], ['label' => 'Groups', 'href' => route('okta.group.index')]]">dept-eng</x-strux::crumb-trail>
 </h1>
 ```
+
+## Notes
+
+The trail keeps to one line, and the page's own name stays whole:
+when room runs out the parents give way first. Each one shortens
+with an ellipsis, to no less than 24px so it stays a target, and
+when even that doesn't fit, the outermost go out of sight first.
+The title shortens only when it alone is wider than the heading.
+On a narrow page header the title row shows the page's own name
+alone, and the nearest parent moves to the line under it
+(`<x-strux::page-header>`).
 
 <Visibility for="agents">
 Source: `resources/views/components/crumb-trail/index.blade.php`. The docblock at the top of each file is the source of truth for its props, slots and examples, and this page is generated from them by `bin/docs-components`. When they disagree, trust the docblock, and the component's `@props` for the exact defaults.

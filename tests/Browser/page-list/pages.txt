@@ -1,0 +1,3 @@
+# The page list for page-list.spec.js: the dashboard as $CAPTURE_AS, then the sign-in page signed out
+dashboard|/dashboard.php|
+sign-in|/login.php|-

@@ -30,7 +30,9 @@ Signing in (only when --as or --as-selector is set)
   --as <text>           press the button or link there whose name contains this text, such as
                         a seeded person's name on a development sign-in    [$CAPTURE_AS]
   --as-selector <css>   press the element this selector finds instead    [$CAPTURE_AS_SELECTOR]
-                        Either flag replaces both variables; --as '' captures signed out.
+                        Either flag replaces both variables. --as=- captures signed out, whatever
+                        the variables hold (--as '' does too): no sign-in, and a new browser with
+                        no cookies, as every run has. A page list's "-" person passes it.
 
 What to capture
   --out <file.png>      the PNG to write (required)
@@ -54,6 +56,10 @@ and its Chromium in the product: npm install --save-dev playwright, then
 npx playwright install chromium-headless-shell.`;
 
 class Stop extends Error {}
+
+// Who a page list's person field, or --as, names to open a page signed out: a dash, which no one is
+// called, where an empty field means $CAPTURE_AS.
+const SIGNED_OUT = '-';
 
 function options() {
     let parsed;
@@ -88,15 +94,16 @@ function options() {
     }
 
     const env = process.env;
-    // A sign-in flag on the command line replaces both variables, so --as '' can sign nobody in.
+    // A sign-in flag on the command line replaces both variables, so --as=- (or --as '') signs nobody in.
     const flagged = v.as !== undefined || v['as-selector'] !== undefined;
+    const signedOut = (flagged ? v.as : env.CAPTURE_AS) === SIGNED_OUT;
     const o = {
         path: v.path,
         url: v.url,
         base: (v.base || env.CAPTURE_BASE || 'http://127.0.0.1:8000').replace(/\/+$/, ''),
         login: v.login || env.CAPTURE_LOGIN || '/login',
-        as: flagged ? v.as : env.CAPTURE_AS,
-        asSelector: flagged ? v['as-selector'] : env.CAPTURE_AS_SELECTOR,
+        as: signedOut ? '' : (flagged ? v.as : env.CAPTURE_AS),
+        asSelector: signedOut ? undefined : (flagged ? v['as-selector'] : env.CAPTURE_AS_SELECTOR),
         out: v.out,
         selector: v.selector,
         full: Boolean(v.full),

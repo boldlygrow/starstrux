@@ -60,7 +60,7 @@ see above
 </ResponseField>
 
 <ResponseField name="id" type="string" default="null">
-the button's id, which a `<label for>` names it by; defaults to "select-\{name\}", the same on every render. The native select's is "\{id\}-value".
+the id of the control a `<label for>` names and a person uses. By default that's the button (role="combobox"), and the hidden `<select>` holding the value is "\{id\}-value". With `native` it's the `<select>` itself, and nothing is "\{id\}-value". Either way it defaults to a slug of "select-\{name\}", the same on every render, and the helper text is "\{id\}-helper"
 </ResponseField>
 
 <ResponseField name="dropdown-max-height" type="string" default="'max-h-72'">
@@ -74,7 +74,7 @@ Also `dropdownMaxHeight` in PHP.
 </ResponseField>
 
 <ResponseField name="native" type="bool" default="false">
-the browser's own `<select>` in the same box: no icons, images, badges or search
+the browser's own `<select>` in the same box: no icons, images, badges or search. The `<select>` keeps `id` (see `id`)
 </ResponseField>
 
 <ResponseField name="hide-toggle-title" type="bool" default="false">

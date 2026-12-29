@@ -153,6 +153,25 @@ describe('select values', function () {
     });
 });
 
+describe('the id', function () {
+    it('names the control a person uses: the button, or with `native` the <select> itself, which keeps it', function () {
+        $custom = $this->render('<x-strux::select id="invoice-client" name="client" label="Client" helperText="Who pays." :options="[\'1\' => \'Acme\']" />');
+        $native = $this->render('<x-strux::select native id="invoice-client" name="client" label="Client" helperText="Who pays." :options="[\'1\' => \'Acme\']" />');
+
+        // By default the button is `id`, and the hidden <select> holding the value is `{id}-value`
+        expect(tagOf($custom, 'role="combobox"'))->toStartWith('<button')->toContain('id="invoice-client"')
+            ->and(tagOf($custom, 'x-ref="native"'))->toStartWith('<select')->toContain('id="invoice-client-value"')
+            ->and($custom)->toContain('for="invoice-client"')->toContain('id="invoice-client-helper"');
+        // With `native` the <select> is `id`, and nothing is `{id}-value`
+        expect(tagOf($native, 'name="client"'))->toStartWith('<select')->toContain('id="invoice-client"')
+            ->and($native)->not->toContain('invoice-client-value')
+            ->toContain('for="invoice-client"')->toContain('id="invoice-client-helper"');
+        // Without an id, both default to a slug of select-{name}
+        expect(tagOf($this->render('<x-strux::select native name="client" :options="[\'1\' => \'Acme\']" />'), 'name="client"'))->toContain('id="select-client"')
+            ->and(tagOf($this->render('<x-strux::select name="client" :options="[\'1\' => \'Acme\']" />'), 'role="combobox"'))->toContain('id="select-client"');
+    });
+});
+
 describe('native select', function () {
     it('renders the browser\'s own select, with its label and options', function () {
         $html = $this->render('<x-strux::select native name="client" label="Client" value="2" wire:model.live="client" :options="[\'1\' => \'Acme\', \'2\' => [\'label\' => \'Globex\']]" />');
