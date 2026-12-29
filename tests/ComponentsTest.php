@@ -540,7 +540,7 @@ describe('page-header status and meta', function () {
     it('makes the tabs row the 44px bar in the shell, with the sync time on the description\'s line', function () {
         $html = $this->render('<x-strux::page-header title="Nordhavn Shipping" :crumbs="[]"><x-slot:meta><span>Synced 07:42 UTC</span></x-slot:meta><x-slot:tabs><x-strux::page-header.tab href="/o" active>Overview</x-strux::page-header.tab></x-slot:tabs></x-strux::page-header>');
 
-        expect($html)->toContain('<div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 shell:h-11">')
+        expect($html)->toContain('<div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 max-md:flex-wrap shell:h-11">')
             ->toMatch('/<\/h1>\s*<p[^>]*>\s*<span class="[^"]*"><span>Synced 07:42 UTC<\/span>/')
             ->not->toContain('shell:block"></div>');
     });
@@ -1005,7 +1005,7 @@ describe('the shell', function () {
         $html = $this->render('<x-strux::layouts.app><x-slot:head></x-slot:head><x-slot:rail><x-strux::app-sidebar.rail><x-slot:header><a href="/">Home</a></x-slot:header></x-strux::app-sidebar.rail></x-slot:rail><x-slot:nav><x-strux::app-sidebar.panel /></x-slot:nav><div wire:id="abc"><x-strux::page-header title="Workspaces" :crumbs="[]" /><x-strux::page-body><p id="the-page">Page</p></x-strux::page-body></div></x-strux::layouts.app>');
 
         // No inset of the layout's own: the page's header, then its page-body, which is the inset from md up
-        expect($html)->toMatch('/<main\s+id="main"\s+tabindex="-1"\s+data-shell="page"\s+class="[^"]*\bmax-md:m-2\b[^"]*\bmd:overflow-hidden\b[^"]*"\s*>\s*<div wire:id="abc"><header data-slot="page-header" class="shrink-0 text-foreground">/')
+        expect($html)->toMatch('/<main\s+id="main"\s+tabindex="-1"\s+data-shell="page"\s+class="[^"]*\bmd:overflow-hidden\b[^"]*"\s*>\s*<div wire:id="abc"><header data-slot="page-header" class="shrink-0 text-foreground">/')
             ->toMatch('/<div data-slot="page-body" class="[^"]*\bshell-page:min-h-0 shell-page:flex-1 shell-page:overflow-y-auto"\s*>\s*<p id="the-page">/')
             ->not->toContain('data-shell-header')
             ->toMatch('/<aside aria-label="Primary" class="flex w-16 shrink-0 flex-col border-e border-base">/')
@@ -1024,7 +1024,7 @@ describe('the shell', function () {
         $html = $this->render('<x-strux::layouts.app><x-slot:head></x-slot:head><x-slot:rail><x-strux::app-sidebar.rail><x-slot:header><a href="/">Home</a></x-slot:header></x-strux::app-sidebar.rail></x-slot:rail><x-slot:header><x-strux::page-header title="Fleet" :crumbs="[]" /></x-slot:header><p>Page</p></x-strux::layouts.app>');
 
         // Laravel 13.49's @class writes & as &amp; in the attribute; the browser reads both the same
-        expect(html_entity_decode($html))->toContain('<div class="hidden md:contents [&_[data-rail-header]]:border-b [&_[data-rail-header]]:border-base">')
+        expect(html_entity_decode($html))->toContain('<div class="contents [&_[data-rail-header]]:border-b [&_[data-rail-header]]:border-base">')
             ->toMatch('/<div data-rail-header class="grid h-15 shrink-0 place-items-center"><a href="\/">/');
     });
 

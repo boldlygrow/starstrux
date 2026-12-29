@@ -18,21 +18,21 @@ description: "The signed-in shell: the app's icon rail, its section nav, then th
 the page title, before the app's name in `<title>`
 </ResponseField>
 
-<ResponseField name="responsive" type="bool" default="false">
-show the page below `md` too, with `topbar` above it, instead of the narrow-window fallback
+<ResponseField name="responsive" type="bool" default="true, unless `mobile` is filled">
+show the page on phones and in narrow windows, below `md`. False shows the narrow-window fallback there instead
 </ResponseField>
 
 ## Slots
 
 | Slot | What goes in it |
 | --- | --- |
-| `default` | the page: its `<x-strux::page-header>` first, then its `<x-strux::page-body>` (`flush` for a table edge to edge). From `md` up the header sits on the shell, its 60px title row continuing the nav panel header's line and its 44px bar (the tabs, or a record's IDs and state) the panel's bar, and the page-body fills the rest under it, scrolling on its own, its cards on the shell (`narrow` for a light page). A Livewire page puts both in its root, so its header's wire: actions and updates stay in the component. A page with no page-body keeps `<main>` as the inset, the header inside it. Below `md` both sit in the inset |
+| `default` | the page: its `<x-strux::page-header>` first, then its `<x-strux::page-body>` (`flush` for a table edge to edge). From `md` up the header sits on the shell, its 60px title row continuing the nav panel header's line and its 44px bar (the tabs, or a record's IDs and state) the panel's bar, and the page-body fills the rest under it, scrolling on its own, its cards on the shell (`narrow` for a light page). A Livewire page puts both in its root, so its header's wire: actions and updates stay in the component. A page with no page-body keeps `<main>` as the inset, the header inside it. Below `md` the page is edge to edge and the document scrolls |
 | `header` | older (0.2.4): the page header, for a controller page; the layout then draws the inset around the default slot. Not for a Livewire page: a slot renders outside the component, so its wire: actions and updates never reach the header |
 | `rail` | the 64px icon rail: an `<x-strux::app-sidebar.rail>` |
 | `nav` | the section's 260px nav panel: an `<x-strux::app-sidebar.panel>`. Leave it out for a page with no section nav. Docked from `lg`, a drawer below it; the rail's toggle hides, shows and opens it |
 | `head` | replaces the default `@vite(['resources/css/app.css', 'resources/js/app.js'])` in `<head>` |
-| `topbar` | with `responsive`: the bar above the page below `md`, where the rail and nav are hidden. Typically the logomark and a menu button that opens the app's nav in a drawer |
-| `mobile` | without `responsive`: replaces the narrow-window fallback |
+| `topbar` | replaces the top bar the layout draws below `md`, where the rail and nav are hidden: a menu button that opens them in a drawer, and the app's logo, linked home. A button of yours with `data-strux-nav-toggle` opens the same drawer |
+| `mobile` | what to show below `md` instead of the page |
 
 ## Examples
 
@@ -45,16 +45,15 @@ show the page below `md` too, with `topbar` above it, instead of the narrow-wind
 </x-strux::layouts.app>
 ```
 
-```blade Usable on phones: a top bar whose menu button opens the nav as a drawer
-<x-strux::layouts.app title="Directory Users" responsive>
+```blade A top bar of your own on phones, its button opening the same drawer
+<x-strux::layouts.app title="Directory Users">
     <x-slot:rail><x-nav.global /></x-slot:rail>
     <x-slot:nav><x-nav.directory /></x-slot:nav>
     <x-slot:topbar>
         <header class="flex h-14 items-center justify-between px-3">
             <a href="{{ url('/') }}"><x-strux::logomark /></a>
-            <x-strux::button variant="ghost" icon="phosphor-list" aria-label="Menu" aria-haspopup="dialog" aria-controls="mobile-nav" data-strux-open="mobile-nav" />
+            <x-strux::button variant="ghost" icon="phosphor-list" aria-label="Menu" aria-haspopup="dialog" data-strux-nav-toggle />
         </header>
-        <x-strux::sidebar id="mobile-nav" variant="drawer" ariaLabel="Menu">…</x-strux::sidebar>
     </x-slot:topbar>
     <x-strux::page-header title="Directory Users" />
 </x-strux::layouts.app>
@@ -71,10 +70,15 @@ favicon.svg and apple-touch-icon.png. Most apps wrap this in their own layout co
 fills `rail` and `nav` once, so pages pass only the title and slot.
 
 The page renders once, in the one `<main>`, at every width, so a
-Livewire component on it mounts once. Below `md` the layout either
-hides the page behind the narrow-window fallback (the default), or,
-with `responsive`, shows it full width under `topbar`, with the rail
-and nav hidden. Don't pass the page again in `mobile`.
+Livewire component on it mounts once, and so do the rail and nav:
+they sit in one `<dialog>`, docked or a drawer by the window's width.
+
+Phones: below `md` the page is full width under a top bar whose menu
+opens the rail and the nav panel together. The document scrolls, so
+Safari's toolbar gets out of the way. On a form page the header, with
+Save, stays in view instead of the top bar. Lay pages out so they fit
+(`grid sm:grid-cols-3`, not `grid grid-cols-3`); tables scroll
+sideways on their own.
 
 Tablets: `md` is 744px, so an iPad in portrait gets the shell, not
 the fallback. The nav panel is a drawer there, opened by the button
@@ -87,24 +91,21 @@ a short window (a tablet in landscape) the page header's title row
 scrolls away while its bar stays, except on a form page and over a
 flush list.
 
-With `responsive` the `mobile` slot isn't rendered: an app that kept
-a phone header or drawer there moves it into `topbar`. Make the top
-bar a `<header>` (a landmark), and open the nav in an
-`<x-strux::sidebar variant="drawer">`, which closes itself when the
-window widens past `md`.
+An app that kept a phone header or drawer in `mobile` drops the slot:
+the layout has both now.
 
 ## layouts.app.mobile-fallback
 
 `<x-strux::layouts.app.mobile-fallback>`
 
-What `<x-strux::layouts.app>` shows below `md` instead of the page: the app's logo, a line saying why the page isn't shown and, on a phone, a Go Back button.
+What `<x-strux::layouts.app>` shows below `md` instead of the page, with `:responsive="false"`: the app's logo, a line saying why the page isn't shown and, on a phone, a Go Back button.
 
 A part of the app layout. The layout renders it in place of the page below the `md` breakpoint, unless the
-layout has `responsive` or the page fills its `mobile` slot. Pages don't use it directly.
+page fills its `mobile` slot. Pages don't use it directly.
 
 ### Examples
 
-```blade What <x-strux::layouts.app> renders below md, with no mobile slot
+```blade What <x-strux::layouts.app :responsive="false"> renders below md
 <x-strux::layouts.app.mobile-fallback />
 ```
 
@@ -127,14 +128,15 @@ Shows and hides the app layout's nav panel (`<dialog data-shell-nav>`), for ever
 From `lg` the panel is docked, and hiding it sets `data-nav-collapsed` on
 `<html>` (components/shell.css), kept in localStorage under
 `strux-nav-collapsed`. Below `lg` it's a drawer, run by struxDialog
-(`<x-strux::overlay.script>`), and nothing is remembered. A window
+(`<x-strux::overlay.script>`), with the rail in it too below `md`, and
+nothing is remembered. A window
 `strux-show-nav` event shows it either way (⌘K, app-sidebar.script).
 
 ## layouts.app.nav-toggle
 
 `<x-strux::layouts.app.nav-toggle>`
 
-The button that shows and hides the section's nav panel. `<x-strux::app-sidebar.rail>` has one, under its logomark, on every page with a `nav`, so pages don't add it. An app with a rail of its own puts one in that rail (or in `topbar`, for a page that is `responsive`).
+The button that shows and hides the section's nav panel. `<x-strux::app-sidebar.rail>` has one, under its logomark, on every page with a `nav`, so pages don't add it. An app with a rail of its own puts one in that rail. On a phone it's in the drawer the top bar opens, and closes it.
 
 ### Examples
 

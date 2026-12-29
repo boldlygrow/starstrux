@@ -1,11 +1,13 @@
-// The app shell on tablets and desktops (<x-strux::layouts.app>): the nav panel docked, hidden and as a drawer, the header
+// The app shell on phones, tablets and desktops (<x-strux::layouts.app>): the nav panel docked, hidden and as a drawer, the header
 // in a short window, and compact density (theme-compact.css). Sizes are CSS pixels of page: an iPad mini is 744 or 756 wide.
 import { expect, test } from '@playwright/test';
 import { expectAccessible, expectNoErrors, focused, openFixture } from './support.js';
 
 const PORTRAIT = { width: 744, height: 1040 };
 const LANDSCAPE = { width: 1158, height: 660 };
-const touch = (viewport) => ({ viewport, hasTouch: true, isMobile: true });
+const PHONE = { width: 393, height: 660 };
+// `screen` is the whole device: its short side tells an iPhone from an iPad (theme-compact.css)
+const touch = (viewport, screen = { width: 744, height: 1133 }) => ({ viewport, screen, hasTouch: true, isMobile: true });
 
 const toggle = (page) => page.getByRole('button', { name: 'Navigation Panel' });
 const nav = (page) => page.locator('#strux-shell-nav');
@@ -31,7 +33,7 @@ test.describe('an iPad mini in portrait', () => {
         await toggle(page).tap();
         await expect(users(page)).toBeVisible();
         expect(await nav(page).evaluate((el) => el.matches(':modal'))).toBe(true);
-        await expect(page.locator('[data-strux-nav-toggle]')).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.locator('[data-shell-nav] [data-strux-nav-toggle]')).toHaveAttribute('aria-expanded', 'true');
 
         await page.keyboard.press('Escape');
         await expect(users(page)).toBeHidden();
@@ -110,6 +112,95 @@ test.describe('an iPad mini in landscape', () => {
     });
 });
 
+test.describe('an iPhone', () => {
+    test.use(touch(PHONE, { width: 393, height: 852 }));
+    const menu = (page) => page.getByRole('button', { name: 'Menu' });
+
+    test('shows the page under a top bar, which stays as the document scrolls', async ({ page }) => {
+        const errors = await openFixture(page, 'shell');
+        await expect(page.getByRole('heading', { level: 1, name: 'Dana Ruiz' })).toBeVisible();
+        await expect(page.getByText('Active', { exact: true })).toBeVisible();
+        expect((await main(page).boundingBox()).width).toBe(393);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await page.evaluate(() => window.scrollTo(0, 500));
+        expect(await page.evaluate(() => window.scrollY)).toBe(500);
+        await expect(menu(page)).toBeInViewport();
+        await expect(page.getByRole('heading', { level: 1 })).not.toBeInViewport();
+        expectNoErrors(errors);
+    });
+
+    test('opens the rail and the nav panel in one drawer; its button, the dimmed page and a link close it', async ({ page }) => {
+        const errors = await openFixture(page, 'shell');
+        const section = page.getByRole('link', { name: 'Directory', exact: true });
+        await expect(section).toBeHidden();
+        await menu(page).tap();
+        await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible();
+        await expect(section).toBeVisible();
+        await expect(users(page)).toBeVisible();
+
+        await toggle(page).tap();
+        await expect(users(page)).toBeHidden();
+        await expect(menu(page)).toBeFocused();
+        await expect(menu(page)).toHaveAttribute('aria-expanded', 'false');
+
+        await menu(page).tap();
+        await expect(users(page)).toBeVisible();
+        await page.touchscreen.tap(385, 400);
+        await expect(users(page)).toBeHidden();
+
+        await menu(page).tap();
+        await page.locator('#nav-groups').tap();
+        await expect(users(page)).toBeHidden();
+        expectNoErrors(errors);
+    });
+
+    test('a page with no nav panel still has the rail in its menu', async ({ page }) => {
+        await openFixture(page, 'shell-form');
+        await menu(page).tap();
+        await expect(page.getByRole('link', { name: 'Workspaces' })).toBeVisible();
+        await toggle(page).tap();
+        await expect(page.getByRole('link', { name: 'Workspaces' })).toBeHidden();
+    });
+
+    test('keeps a form\'s Save in view, and its fields at 16px so Safari doesn\'t zoom in', async ({ page }) => {
+        await openFixture(page, 'shell-form');
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await expect(page.getByRole('button', { name: 'Create Workspace' })).toBeInViewport({ ratio: 1 });
+        const sizes = await page.evaluate(() => [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea, select')]
+            .filter((el) => el.getClientRects().length > 0).map((el) => getComputedStyle(el).fontSize));
+        expect(sizes.length).toBeGreaterThan(0);
+        expect([...new Set(sizes)]).toEqual(['16px']);
+    });
+
+    test('tightens spacing but not text', async ({ page }) => {
+        await openFixture(page, 'shell');
+        expect(await spacing(page)).toBe('0.2rem');
+        expect(await page.evaluate(() => getComputedStyle(document.body).fontSize)).toBe('14px');
+    });
+
+    for (const mode of ['light', 'dark']) {
+        test(`is accessible in ${mode} mode, with the menu closed and open, and on a form`, async ({ page }) => {
+            await openFixture(page, 'shell', { mode });
+            await expectAccessible(page);
+            await menu(page).tap();
+            await page.waitForTimeout(300);
+            await expectAccessible(page);
+            await openFixture(page, 'shell-form', { mode });
+            await expectAccessible(page);
+        });
+    }
+});
+
+test.describe('an iPhone Duo, unfolded and turned sideways', () => {
+    test.use(touch({ width: 890, height: 520 }, { width: 626, height: 890 }));
+
+    test('gets the tablet\'s shell, with fields at 16px', async ({ page }) => {
+        await openFixture(page, 'shell-form');
+        await expect(page.getByRole('link', { name: 'Workspaces' })).toBeVisible();
+        expect(await page.locator('#details-name').evaluate((el) => getComputedStyle(el).fontSize)).toBe('16px');
+    });
+});
+
 test.describe('compact density', () => {
     test.use(touch(PORTRAIT));
 
@@ -123,6 +214,10 @@ test.describe('compact density', () => {
                 .filter(([, box]) => box.width > 0 && (box.width < 24 || box.height < 24))
                 .map(([html]) => html));
             expect(small).toEqual([]);
+            // An iPad doesn't zoom in on a field, so its fields keep the compact size
+            if (fixture === 'shell-form') {
+                expect(await page.locator('#details-name').evaluate((el) => getComputedStyle(el).fontSize)).toBe('12px');
+            }
         }
     });
 });
@@ -157,9 +252,22 @@ test.describe('a desktop', () => {
         expect(await main(page).evaluate((el) => getComputedStyle(el).overflowY)).toBe('hidden');
     });
 
+    test('docked navigation is a group to a screen reader, not a dialog', async ({ page }) => {
+        await openFixture(page, 'shell');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect(page.getByRole('group', { name: 'Navigation' })).toHaveCount(1);
+    });
+
+    test('zoomed to 200%, shows the page, not a message', async ({ page }) => {
+        await page.setViewportSize({ width: 640, height: 400 });
+        await openFixture(page, 'shell');
+        await expect(page.getByRole('heading', { level: 1, name: 'Dana Ruiz' })).toBeVisible();
+        expect(await spacing(page)).toBe('0.25rem');
+    });
+
     test('a page with no nav panel has no toggle', async ({ page }) => {
         await openFixture(page, 'shell-form');
-        await expect(page.locator('[data-strux-nav-toggle]')).toBeHidden();
+        await expect(page.locator('[data-shell-nav] [data-strux-nav-toggle]')).toBeHidden();
     });
 
     for (const mode of ['light', 'dark']) {

@@ -25,14 +25,89 @@
 }
 
 /* ----------------------------------------------------------------------- */
-/* The nav panel: docked from `lg`, a drawer below it                       */
+/* Navigation: docked, or a drawer                                          */
 /* ----------------------------------------------------------------------- */
-/* layouts.app puts the `nav` slot in a <dialog data-shell-nav> (once, so a   */
-/* Livewire component in it mounts once). Below `lg` it's a drawer; from `lg` */
-/* it's docked, laid out as if the dialog weren't there, unless the person    */
-/* has hidden it: layouts.app.nav-script keeps `data-nav-collapsed` on <html>. */
+/* layouts.app puts the rail and the nav panel in one <dialog                */
+/* data-shell-nav>, once, so a Livewire component in them mounts once. From  */
+/* `md` the closed dialog lays out as if it weren't there. With a toggle on  */
+/* the rail ([data-shell-has-nav]) the panel is left out below `lg` until    */
+/* the dialog opens, and from `lg` when the person has hidden it:            */
+/* layouts.app.nav-script keeps `data-nav-collapsed` on <html>.              */
+@media (width >= theme(--breakpoint-md)) {
+    [data-shell-nav] {
+        transition: none;
+
+        &:not([open]) {
+            display: contents;
+        }
+    }
+}
+
+@media (theme(--breakpoint-md) <= width < theme(--breakpoint-lg)) {
+    [data-shell-has-nav] [data-shell-nav]:not([open]) [data-shell-panel] {
+        display: none;
+    }
+
+    /* The open dialog leaves the row and takes the rail with it: hold its place */
+    [data-shell-has-nav]:has([data-shell-nav][open]) {
+        padding-inline-start: calc(var(--spacing) * 16);
+    }
+}
+
 @media (width >= theme(--breakpoint-lg)) {
-    [data-nav-collapsed] [data-shell-nav] {
+    [data-nav-collapsed] [data-shell-has-nav] [data-shell-panel] {
+        display: none;
+    }
+}
+
+/* ----------------------------------------------------------------------- */
+/* Phones: the document scrolls                                             */
+/* ----------------------------------------------------------------------- */
+@media (width < theme(--breakpoint-md)) {
+    /* An anchor or a focused control isn't left under the top bar */
+    :root:has([data-shell-topbar]) {
+        scroll-padding-top: calc(var(--spacing) * 16);
+    }
+
+    /* An older page with no page-body, and a page in the layout's `header`
+       slot, bring no surface of their own */
+    [data-shell="slot"],
+    [data-shell="page"]:not(:has([data-slot="page-body"])),
+    [data-shell="page"] [data-slot="page-body"][data-flush] {
+        background-color: var(--bg-base);
+    }
+
+    /* A flush list is white to the bottom of the screen */
+    [data-shell="page"] > [wire\:id] {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    [data-shell="page"] [data-slot="page-body"] {
+        flex: 1;
+    }
+
+    /* A form's Save stays in view: its header sticks in the top bar's place */
+    :root:has([data-slot="page-header-form"]) [data-shell-topbar] {
+        position: static;
+    }
+
+    [data-shell] [data-slot="page-header"]:has([data-slot="page-header-form"]) {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background-color: var(--bg-subtle);
+    }
+
+    /* One scroll, the page's: a table scrolls sideways only */
+    [data-shell] .fi-ta-content-ctn {
+        max-height: none;
+    }
+
+    /* The toolbar wraps here, so its bulk actions, with none to show, would
+       leave an empty row over the search */
+    [data-shell] .fi-ta-header-toolbar > :first-child:not(:has(*)) {
         display: none;
     }
 }

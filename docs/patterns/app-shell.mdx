@@ -15,7 +15,8 @@ Every page sits in the same frame, `<x-strux::layouts.app>`:
 
 From `md` up, two lines run across the screen: the title row continues the
 nav panel header's line, and the page header's bar continues the line under
-the panel's tabs. Below `md` the header sits inside the inset.
+the panel's tabs. Below `md` the page
+is one column under a top bar ([Phones](#phones)).
 
 ```mermaid
 flowchart LR
@@ -251,9 +252,30 @@ utilities follow. A size in pixels doesn't.
   whether the nav panel is showing, and window breakpoints can't see that.
 </Tip>
 
-## Phones and narrow windows
+## Phones
 
-Below `md` the layout shows a fallback that asks for a wider window. An iPad
-app window in Split View can be that narrow. Pass `responsive` to show the
-page instead, with a `topbar` slot above it (your logomark and a button that
-opens the nav in a drawer).
+Below `md` the page is full width, and nothing needs turning on:
+
+- **A top bar** holds a menu button and your logo. The menu opens the rail and
+  the section's nav panel together, in one drawer. The bar stays in view as
+  the page scrolls. Fill `topbar` to draw your own; a button in it with
+  `data-strux-nav-toggle` opens the same drawer.
+- **The page itself scrolls**, not a box inside it, so Safari's toolbar shrinks
+  as you read. A table scrolls sideways within the page.
+- **A form's header stays in view** in the top bar's place, so Save is always
+  in reach. Fields are 16px on an iPhone, because Safari zooms the page in on
+  anything smaller.
+- **Spacing is compact, as on a tablet, but text keeps its size.**
+
+An iPhone turned sideways, or an iPhone Duo unfolded and turned sideways, is
+wider than 744px and gets the tablet's layout.
+
+<Tip>
+  Start every grid at one column: `grid gap-4 sm:grid-cols-3`, not
+  `grid grid-cols-3`. Put a table's most important columns first, since the
+  rest are a swipe away.
+</Tip>
+
+A narrow or zoomed desktop window gets the same layout at its usual density. To
+keep a page off small screens, pass `:responsive="false"`, which shows a
+message instead, or fill the `mobile` slot with your own.

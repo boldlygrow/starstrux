@@ -110,7 +110,11 @@ The short version:
   drawer below `lg` and can be hidden from `lg`, by the rail's toggle; touch
   screens under 1280px are compact (`theme-compact.css`: 80% spacing, text a
   step smaller); a short touch window scrolls the title row away and keeps the
-  bar. Phones (below `md`) still get the fallback unless `responsive`.
+  bar.
+- **Phones** (below `md`): the page is full width under a top bar whose menu
+  opens the rail and nav panel in one drawer, and the document scrolls.
+  Spacing is compact, text isn't, fields are 16px. Grids start at one column
+  (`grid sm:grid-cols-3`).
 - **Forms**: a **wizard form** (several sections, such as New Workspace)
   is one card, `<x-strux::form-section variant="divider" number="1"
   id="hosting">` per section, with the sections as anchor tabs in the
@@ -125,7 +129,7 @@ The short version:
 | Ramps and tokens | `resources/css/theme-tokens.css` | `ink` (neutrals); type scale; the radius cap; fonts; `@theme inline` bridges |
 | Theme | `resources/css/themes/starstrux.css`, imported by the app after `index.css` | The `accent` ramp and `brand` (the logo colour). A product names one of the accents in config instead (`theme.accent`, [`docs/theming/accents.mdx`](docs/theming/accents.mdx)), or imports its own theme (the brand-theme skill) |
 | Role tokens per mode | `theme-light.css` (`:root`), `theme-dark.css` (`.dark`) | `--bg-*`, `--text-*`, `--border-*` values, plus the older tokens' per-mode values |
-| Compact density | `theme-compact.css` (touch, `md` to `xl`) | `--spacing`, the text sizes and the 24px target floor on tablets |
+| Compact density | `theme-compact.css` (touch, under `xl`) | `--spacing` and the 24px target floor on phones and tablets, the smaller text sizes on tablets, 16px fields on iPhones |
 | Aliases | `theme-aliases.css` (`:root, .dark`) | Older names (`card`, `foreground`, `muted-foreground-1`, `line-2`, `input-line`…) → role tokens |
 | Component CSS | `resources/css/components/*.css` | Gradients, glows, the Filament skin: what utilities can't express |
 | Utilities | Blade templates | Layout, spacing, and token colour utilities |

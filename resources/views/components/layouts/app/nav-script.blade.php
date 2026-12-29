@@ -7,7 +7,8 @@
     From `lg` the panel is docked, and hiding it sets `data-nav-collapsed` on
     <html> (components/shell.css), kept in localStorage under
     `strux-nav-collapsed`. Below `lg` it's a drawer, run by struxDialog
-    (<x-strux::overlay.script>), and nothing is remembered. A window
+    (<x-strux::overlay.script>), with the rail in it too below `md`, and
+    nothing is remembered. A window
     `strux-show-nav` event shows it either way (⌘K, app-sidebar.script).
 --}}
 <script @cspNonce>
@@ -33,7 +34,13 @@
         const sync = () => {
             root.toggleAttribute('data-nav-collapsed', collapsed);
             const nav = panel();
-            const showing = Boolean(nav) && (docked.matches ? ! collapsed : nav.open);
+            // A <dialog> is one to a screen reader even when it's docked and closed: only the open drawer should be
+            if (nav && nav.open) {
+                nav.removeAttribute('role');
+            } else if (nav) {
+                nav.setAttribute('role', 'group');
+            }
+            const showing = Boolean(nav) && (nav.open || (docked.matches && ! collapsed));
             document.querySelectorAll('[data-strux-nav-toggle]').forEach((button) => {
                 button.setAttribute('aria-expanded', showing ? 'true' : 'false');
             });
@@ -50,6 +57,10 @@
         const drawer = (name) => {
             const nav = panel();
             if (nav) {
+                if (name === 'strux-open-dialog') {
+                    // Before focus moves in, so it's announced as the dialog it's about to be
+                    nav.removeAttribute('role');
+                }
                 window.dispatchEvent(new CustomEvent(name, { detail: { id: nav.id } }));
             }
         };
@@ -68,7 +79,10 @@
             }
             const toggle = event.target.closest('[data-strux-nav-toggle]');
             if (toggle) {
-                if (docked.matches) {
+                const nav = panel();
+                if (nav && nav.open) {
+                    drawer('strux-close-dialog');
+                } else if (docked.matches) {
                     collapse(! collapsed);
                 } else {
                     // Safari doesn't focus a button on click, and the drawer hands focus back to what had it

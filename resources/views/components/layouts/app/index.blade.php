@@ -5,8 +5,9 @@
 
     Props
         title       string — the page title, before the app's name in <title>  ''
-        responsive  bool — show the page below `md` too, with `topbar`        false
-                    above it, instead of the narrow-window fallback
+        responsive  bool — show the page on phones and in narrow windows,    true, unless
+                    below `md`. False shows the narrow-window fallback       `mobile` is
+                    there instead                                            filled
 
     Slots
         default   the page: its <x-strux::page-header> first, then its
@@ -19,7 +20,8 @@
                   A Livewire page puts both in its root, so its header's
                   wire: actions and updates stay in the component. A page
                   with no page-body keeps <main> as the inset, the header
-                  inside it. Below `md` both sit in the inset
+                  inside it. Below `md` the page is edge to edge and the
+                  document scrolls
         header    older (0.2.4): the page header, for a controller page; the
                   layout then draws the inset around the default slot. Not
                   for a Livewire page: a slot renders outside the component,
@@ -31,10 +33,11 @@
                   opens it
         head      replaces the default @vite(['resources/css/app.css',
                   'resources/js/app.js']) in <head>
-        topbar    with `responsive`: the bar above the page below `md`, where
-                  the rail and nav are hidden. Typically the logomark and a
-                  menu button that opens the app's nav in a drawer
-        mobile    without `responsive`: replaces the narrow-window fallback
+        topbar    replaces the top bar the layout draws below `md`, where the
+                  rail and nav are hidden: a menu button that opens them in
+                  a drawer, and the app's logo, linked home. A button of
+                  yours with `data-strux-nav-toggle` opens the same drawer
+        mobile    what to show below `md` instead of the page
 
     Notes
         The app's name, description and link-preview image come from
@@ -46,10 +49,15 @@
         fills `rail` and `nav` once, so pages pass only the title and slot.
 
         The page renders once, in the one <main>, at every width, so a
-        Livewire component on it mounts once. Below `md` the layout either
-        hides the page behind the narrow-window fallback (the default), or,
-        with `responsive`, shows it full width under `topbar`, with the rail
-        and nav hidden. Don't pass the page again in `mobile`.
+        Livewire component on it mounts once, and so do the rail and nav:
+        they sit in one <dialog>, docked or a drawer by the window's width.
+
+        Phones: below `md` the page is full width under a top bar whose menu
+        opens the rail and the nav panel together. The document scrolls, so
+        Safari's toolbar gets out of the way. On a form page the header, with
+        Save, stays in view instead of the top bar. Lay pages out so they fit
+        (`grid sm:grid-cols-3`, not `grid grid-cols-3`); tables scroll
+        sideways on their own.
 
         Tablets: `md` is 744px, so an iPad in portrait gets the shell, not
         the fallback. The nav panel is a drawer there, opened by the button
@@ -62,11 +70,8 @@
         scrolls away while its bar stays, except on a form page and over a
         flush list.
 
-        With `responsive` the `mobile` slot isn't rendered: an app that kept
-        a phone header or drawer there moves it into `topbar`. Make the top
-        bar a <header> (a landmark), and open the nav in an
-        <x-strux::sidebar variant="drawer">, which closes itself when the
-        window widens past `md`.
+        An app that kept a phone header or drawer in `mobile` drops the slot:
+        the layout has both now.
 
     Example
         <x-strux::layouts.app title="Directory Users">
@@ -76,23 +81,22 @@
             <x-strux::page-body flush>{{ $this->table }}</x-strux::page-body>
         </x-strux::layouts.app>
 
-        // Usable on phones: a top bar whose menu button opens the nav as a drawer
-        <x-strux::layouts.app title="Directory Users" responsive>
+        // A top bar of your own on phones, its button opening the same drawer
+        <x-strux::layouts.app title="Directory Users">
             <x-slot:rail><x-nav.global /></x-slot:rail>
             <x-slot:nav><x-nav.directory /></x-slot:nav>
             <x-slot:topbar>
                 <header class="flex h-14 items-center justify-between px-3">
                     <a href="{{ url('/') }}"><x-strux::logomark /></a>
-                    <x-strux::button variant="ghost" icon="phosphor-list" aria-label="Menu" aria-haspopup="dialog" aria-controls="mobile-nav" data-strux-open="mobile-nav" />
+                    <x-strux::button variant="ghost" icon="phosphor-list" aria-label="Menu" aria-haspopup="dialog" data-strux-nav-toggle />
                 </header>
-                <x-strux::sidebar id="mobile-nav" variant="drawer" ariaLabel="Menu">…</x-strux::sidebar>
             </x-slot:topbar>
             <x-strux::page-header title="Directory Users" />
         </x-strux::layouts.app>
 --}}
 @props([
     'title' => '',
-    'responsive' => false,
+    'responsive' => null,
 ])
 
 @php
@@ -100,9 +104,12 @@
     $appDescription = \BoldlyGrow\Starstrux\Identity::description();
     $ogImage = \BoldlyGrow\Starstrux\Identity::image('og_image');
 
-    // The nav panel can be hidden, and is a drawer below `lg`, on a page with a button to bring it back: the one in
-    // <x-strux::app-sidebar.rail>, or one the app put in its own rail. A page without one keeps the panel docked.
-    $navToggles = isset($nav) && str_contains((isset($rail) ? (string) $rail : '') . (isset($topbar) ? (string) $topbar : ''), 'data-strux-nav-toggle');
+    // The page shows at every width, unless the app fills `mobile` or passes `:responsive="false"`
+    $responsive ??= ! isset($mobile);
+
+    // The nav panel can be hidden, and is a drawer below `lg`, on a page whose rail has a button to bring it back:
+    // <x-strux::app-sidebar.rail>'s own, or one the app put in its rail. Without one the panel stays docked from `md`.
+    $navToggles = isset($nav) && isset($rail) && str_contains((string) $rail, 'data-strux-nav-toggle');
 @endphp
 
 <!DOCTYPE html>
@@ -147,22 +154,23 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endisset
     <x-strux::theme.style />
-    @if ($navToggles)
+    @if (isset($rail) || isset($nav))
         {{-- In <head>, so a panel the person has hidden doesn't flash up first --}}
         <x-strux::layouts.app.nav-script />
     @endif
     @livewireStyles
 </head>
 
-<body class="bg-background-1 flex h-dvh w-full flex-col overflow-hidden">
+{{-- Below `md` the document scrolls, so Safari's toolbar shrinks as you read. From `md` the shell fills the window and the
+     page scrolls inside it. --}}
+<body class="bg-background-1 flex min-h-dvh w-full flex-col md:h-dvh md:overflow-hidden">
 
     {{-- The shell: the global icon rail on the left, then the content column
          with the section nav beside the page. A row (not a stacked column) so
          the rail runs the full height beside the content. It holds the one
-         <main>, so the page renders once at every width. Below `md` it's
-         hidden behind the fallback, unless the layout is `responsive`. --}}
+         <main>, so the page renders once at every width. --}}
     <div @class([
-        'flex flex-1 overflow-hidden' => $responsive,
+        'flex flex-1 md:overflow-hidden' => $responsive,
         'hidden md:flex md:flex-1 md:overflow-hidden' => ! $responsive,
     ]) @if ($navToggles) data-shell-has-nav @endif>
 
@@ -172,59 +180,62 @@
             Skip to main content
         </a>
 
-        {{-- Global Navigation Rail (level 1) — a plain static 64px column the
-             app passes in as the `rail` slot (logomark + destinations +
-             support/account menus). Static, NOT a drawer, so it can
-             never get stuck mid-collapse when the window is resized across a
-             breakpoint. The wrapper is `display: contents` from `md`, so the
-             rail lays out exactly as if it weren't there, and hidden below. --}}
-        @isset($rail)
-            {{-- With no nav panel beside it, the rail's logomark row draws the header's line too, so it runs
-                 across the screen --}}
-            <div @class(['hidden md:contents', '[&_[data-rail-header]]:border-b [&_[data-rail-header]]:border-base' => ! isset($nav)])>{{ $rail }}</div>
-        @endisset
-        {{-- End of Global Navigation Rail --}}
+        {{-- Navigation: the 64px icon rail (level 1), then the section's
+             260px panel (level 2), an <x-strux::app-sidebar.rail> and an
+             <x-strux::app-sidebar.panel> the app passes in. Rendered once, in
+             one <dialog> run by struxDialog (components/shell.css):
+               from `lg`      both docked, as if the dialog weren't there
+               `md` to `lg`   the rail docked; the rail's toggle opens the
+                              dialog, the panel beside the rail over the page
+               below `md`     both in the drawer, opened by the top bar
+             A rail with no toggle keeps the panel docked from `md`.
+             Docked, it's a group to a screen reader, not a dialog: the
+             nav-script takes the role off while the drawer is open. --}}
+        @if (isset($rail) || isset($nav))
+            <dialog
+                id="strux-shell-nav"
+                data-shell-nav
+                data-strux-dialog
+                data-close-at="{{ $navToggles ? '64rem' : '46.5rem' }}"
+                x-data="struxDialog"
+                x-on:close="closed"
+                x-on:keydown="keydown"
+                x-on:pointerdown="press"
+                x-on:click="release"
+                wire:ignore.self
+                tabindex="-1"
+                role="group"
+                aria-label="Navigation"
+                class="overlay-dialog overlay-drawer fixed inset-y-0 start-0 end-auto m-0 h-full max-h-none max-w-[90vw] bg-subtle p-0 text-default outline-hidden open:flex"
+            >
+                @isset($rail)
+                    {{-- With no nav panel beside it, the rail's logomark row draws the header's line too, so it runs
+                         across the screen --}}
+                    <div @class(['contents', '[&_[data-rail-header]]:border-b [&_[data-rail-header]]:border-base' => ! isset($nav)])>{{ $rail }}</div>
+                @endisset
+                @isset($nav)
+                    <div data-shell-panel class="contents">{{ $nav }}</div>
+                @endisset
+            </dialog>
+        @endif
+        {{-- End of Navigation --}}
 
         {{-- Content Column --}}
-        <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div class="flex min-w-0 flex-1 flex-col md:overflow-hidden">
 
-            {{-- Top Bar — `responsive` only: below `md`, in place of the rail
-                 and the section nav. --}}
+            {{-- Top Bar: below `md`, in place of the rail. It stays in view as
+                 the page scrolls, except on a form page, whose header (with
+                 Save) does instead. The app's `topbar` slot replaces it. --}}
             @if ($responsive && isset($topbar))
-                <div class="shrink-0 md:hidden">{{ $topbar }}</div>
+                <div data-shell-topbar class="sticky top-0 z-20 shrink-0 bg-subtle md:hidden">{{ $topbar }}</div>
+            @elseif ($responsive && (isset($rail) || isset($nav)))
+                <header data-shell-topbar class="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-base bg-subtle px-2 md:hidden">
+                    <x-strux::button variant="ghost" icon="phosphor-list" aria-label="Menu" aria-haspopup="dialog" aria-controls="strux-shell-nav" aria-expanded="false" data-strux-nav-toggle />
+                    <a href="{{ url('/') }}" class="flex min-w-0 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-control"><x-strux::logo height="h-6" /></a>
+                </header>
             @endif
 
-            {{-- Body Row — the level-2 namespace nav (aside) beside the page's
-                 main content. --}}
-            <div class="flex flex-1 overflow-hidden">
-
-                {{-- Section Navigation (level 2) — the section's own <aside>, an
-                     <x-strux::app-sidebar.panel>, passed in as the `nav` slot. A
-                     page without one renders main full-width. Rendered once, in
-                     a <dialog> run by struxDialog: docked from `lg`, where it
-                     lays out as if the dialog weren't there, and a drawer
-                     below, opened by the rail's toggle. Without a toggle it
-                     stays docked, and hidden below `md`, like the rail. --}}
-                @if ($navToggles)
-                    <dialog
-                        id="strux-shell-nav"
-                        data-shell-nav
-                        data-strux-dialog
-                        data-close-at="64rem"
-                        x-data="struxDialog"
-                        x-on:close="closed"
-                        x-on:keydown="keydown"
-                        x-on:pointerdown="press"
-                        x-on:click="release"
-                        wire:ignore.self
-                        tabindex="-1"
-                        aria-label="Navigation Panel"
-                        class="overlay-dialog overlay-drawer fixed inset-y-0 start-0 end-auto m-0 h-full max-h-none max-w-[85vw] bg-subtle p-0 text-default outline-hidden open:flex lg:contents lg:transition-none"
-                    >{{ $nav }}</dialog>
-                @elseif (isset($nav))
-                    <div class="hidden md:contents">{{ $nav }}</div>
-                @endif
-                {{-- End of Section Navigation --}}
+            <div class="flex flex-1 md:overflow-hidden">
 
                 {{-- The page. From `md` up its header sits on the shell, its 60px title row from the window's top edge, so its
                      line meets the nav panel header's, and its 44px bar meets the panel's bar. Under it the page-body
@@ -233,12 +244,12 @@
                      (`data-shell="page"`): its <x-strux::page-header> first, then its <x-strux::page-body>
                      (resources/css/components/shell.css), so a Livewire page keeps its header inside its component. The
                      `header` slot (0.2.4) still works for a controller page: the layout then draws an inset around the
-                     default slot. Below `md` <main> is the inset and holds both. --}}
+                     default slot. Below `md` the header and the body follow each other down the page, on the shell too. --}}
                 <main
                     id="main"
                     tabindex="-1"
                     data-shell="{{ isset($header) ? 'slot' : 'page' }}"
-                    class="flex min-w-0 flex-1 flex-col overflow-y-auto max-md:m-2 max-md:rounded-xl max-md:bg-base max-md:ring-1 max-md:ring-border md:overflow-hidden"
+                    class="flex min-w-0 flex-1 flex-col md:overflow-hidden"
                 >
                     @isset($header)
                         <div data-shell-header class="shrink-0">{{ $header }}</div>
@@ -251,7 +262,7 @@
                 </main>
 
             </div>
-            {{-- End of Body Row --}}
+
 
         </div>
         {{-- End of Content Column --}}
@@ -259,7 +270,7 @@
     </div>
     {{-- End of the shell --}}
 
-    {{-- Narrow-window fallback, below `md` when the layout isn't `responsive`:
+    {{-- Narrow-window fallback, below `md` with `:responsive="false"` or a `mobile` slot:
          the app's `mobile` slot, or a message that the page needs a wider
          window. Never the page itself, which is already in <main>. --}}
     @unless ($responsive)

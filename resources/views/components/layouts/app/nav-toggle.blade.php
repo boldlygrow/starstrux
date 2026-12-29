@@ -2,8 +2,8 @@
     <x-strux::layouts.app.nav-toggle> — The button that shows and hides the
     section's nav panel. <x-strux::app-sidebar.rail> has one, under its
     logomark, on every page with a `nav`, so pages don't add it. An app with
-    a rail of its own puts one in that rail (or in `topbar`, for a page that
-    is `responsive`).
+    a rail of its own puts one in that rail. On a phone it's in the drawer the
+    top bar opens, and closes it.
 
     Notes
         From `lg` up it hides and shows the docked panel, and the browser
