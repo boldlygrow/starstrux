@@ -26,7 +26,9 @@
                   so its wire: actions and updates never reach the header
         rail      the 64px icon rail: an <x-strux::app-sidebar.rail>
         nav       the section's 260px nav panel: an <x-strux::app-sidebar.panel>.
-                  Leave it out for a page with no section nav
+                  Leave it out for a page with no section nav. Docked from
+                  `lg`, a drawer below it; the rail's toggle hides, shows and
+                  opens it
         head      replaces the default @vite(['resources/css/app.css',
                   'resources/js/app.js']) in <head>
         topbar    with `responsive`: the bar above the page below `md`, where
@@ -48,6 +50,17 @@
         hides the page behind the narrow-window fallback (the default), or,
         with `responsive`, shows it full width under `topbar`, with the rail
         and nav hidden. Don't pass the page again in `mobile`.
+
+        Tablets: `md` is 744px, so an iPad in portrait gets the shell, not
+        the fallback. The nav panel is a drawer there, opened by the button
+        <x-strux::app-sidebar.rail> has under its logomark
+        (<x-strux::layouts.app.nav-toggle>); from `lg` that button hides the
+        docked panel and the browser remembers it. An app whose own rail has
+        no such button keeps the panel docked at every width. On a touch
+        screen under 1280px everything is tighter (theme-compact.css), and in
+        a short window (a tablet in landscape) the page header's title row
+        scrolls away while its bar stays, except on a form page and over a
+        flush list.
 
         With `responsive` the `mobile` slot isn't rendered: an app that kept
         a phone header or drawer there moves it into `topbar`. Make the top
@@ -86,6 +99,10 @@
     $appName = \BoldlyGrow\Starstrux\Identity::name();
     $appDescription = \BoldlyGrow\Starstrux\Identity::description();
     $ogImage = \BoldlyGrow\Starstrux\Identity::image('og_image');
+
+    // The nav panel can be hidden, and is a drawer below `lg`, on a page with a button to bring it back: the one in
+    // <x-strux::app-sidebar.rail>, or one the app put in its own rail. A page without one keeps the panel docked.
+    $navToggles = isset($nav) && str_contains((isset($rail) ? (string) $rail : '') . (isset($topbar) ? (string) $topbar : ''), 'data-strux-nav-toggle');
 @endphp
 
 <!DOCTYPE html>
@@ -130,10 +147,14 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endisset
     <x-strux::theme.style />
+    @if ($navToggles)
+        {{-- In <head>, so a panel the person has hidden doesn't flash up first --}}
+        <x-strux::layouts.app.nav-script />
+    @endif
     @livewireStyles
 </head>
 
-<body class="bg-background-1 flex h-screen w-full flex-col overflow-hidden">
+<body class="bg-background-1 flex h-dvh w-full flex-col overflow-hidden">
 
     {{-- The shell: the global icon rail on the left, then the content column
          with the section nav beside the page. A row (not a stacked column) so
@@ -143,7 +164,7 @@
     <div @class([
         'flex flex-1 overflow-hidden' => $responsive,
         'hidden md:flex md:flex-1 md:overflow-hidden' => ! $responsive,
-    ])>
+    ]) @if ($navToggles) data-shell-has-nav @endif>
 
         {{-- Skip to main content (WCAG 2.4.1 — Bypass Blocks). Visually hidden
              until focused; jumps focus past the nav rail to the page's <main>. --}}
@@ -179,11 +200,30 @@
 
                 {{-- Section Navigation (level 2) — the section's own <aside>, an
                      <x-strux::app-sidebar.panel>, passed in as the `nav` slot. A
-                     page without one renders main full-width. Hidden below
-                     `md`, like the rail. --}}
-                @isset($nav)
+                     page without one renders main full-width. Rendered once, in
+                     a <dialog> run by struxDialog: docked from `lg`, where it
+                     lays out as if the dialog weren't there, and a drawer
+                     below, opened by the rail's toggle. Without a toggle it
+                     stays docked, and hidden below `md`, like the rail. --}}
+                @if ($navToggles)
+                    <dialog
+                        id="strux-shell-nav"
+                        data-shell-nav
+                        data-strux-dialog
+                        data-close-at="64rem"
+                        x-data="struxDialog"
+                        x-on:close="closed"
+                        x-on:keydown="keydown"
+                        x-on:pointerdown="press"
+                        x-on:click="release"
+                        wire:ignore.self
+                        tabindex="-1"
+                        aria-label="Navigation Panel"
+                        class="overlay-dialog overlay-drawer fixed inset-y-0 start-0 end-auto m-0 h-full max-h-none max-w-[85vw] bg-subtle p-0 text-default outline-hidden open:flex lg:contents lg:transition-none"
+                    >{{ $nav }}</dialog>
+                @elseif (isset($nav))
                     <div class="hidden md:contents">{{ $nav }}</div>
-                @endisset
+                @endif
                 {{-- End of Section Navigation --}}
 
                 {{-- The page. From `md` up its header sits on the shell, its 60px title row from the window's top edge, so its

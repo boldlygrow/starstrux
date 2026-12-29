@@ -9,7 +9,7 @@ Every page sits in the same frame, `<x-strux::layouts.app>`:
 | Part | What it is | Component |
 |---|---|---|
 | Rail | 64px of icons: the app's sections, with the logomark on top and utility links at the foot | `<x-strux::app-sidebar.rail>` |
-| Nav panel | The current section's navigation, 260px wide: a header row, a strip of tabs, then the tab's contents | `<x-strux::app-sidebar.panel>` |
+| Nav panel | The current section's navigation, 260px wide: a header row, a strip of tabs, then the tab's contents. It can be hidden, and is a drawer on a tablet in portrait | `<x-strux::app-sidebar.panel>` |
 | Header band | The page's header, on the shell: a 60px title row and a 44px bar | `<x-strux::page-header>` |
 | Page body | The page's content, from the top, its cards on the shell, scrolling on its own; a flush list is one white surface | `<x-strux::page-body>` |
 
@@ -209,8 +209,51 @@ its `trailing` slot:
 </x-slot:trailing>
 ```
 
-## Narrow windows
+## Tablets
 
-Below `md` the layout shows a fallback that asks for a wider window. Pass
-`responsive` to show the page instead, with a `topbar` slot above it (your
-logomark and a button that opens the nav in a drawer).
+The shell runs from `md`, which is 744px in Starstrux: every iPad, full
+screen, in portrait and landscape. Pages need nothing extra.
+
+| | Portrait (744 to 1023px) | Landscape (1024px and up) |
+|---|---|---|
+| Rail | Always there | Always there |
+| Nav panel | A drawer over the page | Docked, and can be hidden |
+| Page header | Stays put | In a window under 800px tall, the title row scrolls away and the bar stays |
+| Density | Compact | Compact under 1280px |
+
+**The nav panel's toggle** is the first button on
+`<x-strux::app-sidebar.rail>`, on every page with a panel. From `lg` it hides
+and shows the panel, on desktops too, and the browser remembers the choice.
+Below `lg` it opens the panel as a drawer; Escape, a tap on the dimmed page or
+following a link closes it. ⌘K shows a hidden panel at its Search tab.
+
+If your app has a rail of its own, put the toggle in it. Without one the panel
+stays docked at every width:
+
+```blade
+<x-strux::layouts.app.nav-toggle />
+```
+
+**The page header** stays whole on a form page, whose Save is in its title
+row, and over a flush list, whose table scrolls under its own header.
+
+**Compact density** applies on touch screens from 744 to 1279px: spacing is
+80% of its usual size and text is one step smaller (body 13px, tables and
+forms 12px, labels 11px). Buttons keep their heights, and nothing you press
+is under 24px. It never applies to a mouse, because a zoomed desktop window
+is that narrow too and its text must stay as large as the person made it. It
+works by setting `--spacing` and the `--text-*` sizes, so your own Tailwind
+utilities follow. A size in pixels doesn't.
+
+<Tip>
+  Lay a page out with container queries (`@container`) or
+  `<x-strux::form-grid>`, not `md:` and `lg:`. The page's width depends on
+  whether the nav panel is showing, and window breakpoints can't see that.
+</Tip>
+
+## Phones and narrow windows
+
+Below `md` the layout shows a fallback that asks for a wider window. An iPad
+app window in Split View can be that narrow. Pass `responsive` to show the
+page instead, with a `topbar` slot above it (your logomark and a button that
+opens the nav in a drawer).

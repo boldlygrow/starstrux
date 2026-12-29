@@ -159,6 +159,14 @@ fills at 10 to 15% in light mode and 12 to 18% in dark, text at the 700 or
 
 Sizes are in rem, so the browser's font size and zoom scale them.
 
+On a touch screen from 744 to 1279px wide (tablets), `theme-compact.css` sets
+`--spacing` to 80% and each text size a step smaller: `text-xs` 11px,
+`text-sm` 12px, `text-base` 13px, `text-h1` 15px, `text-title` 17px, `text-h2`
+20px. Buttons keep their heights. See [Tablets](/patterns/app-shell#tablets).
+
+`md` is 744px, not Tailwind's 768px, so an iPad in portrait is on the shell's
+side of it. The other breakpoints are Tailwind's.
+
 <Visibility for="agents">
   The full token table, every value in both modes, is generated from the CSS
   into `vendor/boldlygrow/starstrux/.claude/skills/design-language/references/tokens.md`.

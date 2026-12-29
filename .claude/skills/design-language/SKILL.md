@@ -244,6 +244,11 @@ Corners stop at 8px. The radius scale itself is capped: `rounded-lg` is 6px,
 - Density: buttons 38px (small 32px, large 44px), fields about 42px, table
   rows 32px with 28px row icon buttons, chips 28px (`h-7`), count pills 20px
   (`h-5`). Pick from these heights; don't create a 34px control.
+- **Tablets are compact by token, not by page.** On a touch screen from 744
+  to 1279px, `theme-compact.css` sets `--spacing` to 80% and text a step
+  smaller, so a page reads as if zoomed out. Size with the scale (`p-4`,
+  `text-sm`), never in pixels, and a page gets it for free. Never key a
+  smaller size on width alone: a zoomed desktop window is narrow too.
 
 ## States: every interactive thing has all of them
 

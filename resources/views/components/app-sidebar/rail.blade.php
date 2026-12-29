@@ -2,7 +2,7 @@
     <x-strux::app-sidebar.rail> — The 64px icon rail, the shell's first level
     of navigation, and the `rail` slot of <x-strux::layouts.app>. Top to
     bottom: a 60px row for the logomark (level with the page header's band),
-    the destinations, which scroll when the window is short, and a footer
+    the nav panel's toggle, the destinations, which scroll when the window is short, and a footer
     pinned to the bottom for support, theme and account controls.
 
     Props
@@ -19,6 +19,9 @@
         window's top edge, like the panel and the page header. Beside a
         page with no nav panel, its logomark row draws the page header's
         line too (the layout adds it), so the line runs across the screen.
+
+        On a page with a nav panel, the first button under the logomark
+        shows and hides that panel (<x-strux::layouts.app.nav-toggle>).
 
     Examples
         <x-strux::app-sidebar.rail>
@@ -41,6 +44,11 @@
     @isset($header)
         <div data-rail-header class="grid h-15 shrink-0 place-items-center">{{ $header }}</div>
     @endisset
+
+    {{-- Shows and hides the section's nav panel, on a page that has one (the layout says so) --}}
+    <div class="hidden shrink-0 justify-center pt-3 in-data-shell-has-nav:flex">
+        <x-strux::layouts.app.nav-toggle />
+    </div>
 
     <nav aria-label="{{ $ariaLabel }}" class="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto p-3">
         {{ $slot }}

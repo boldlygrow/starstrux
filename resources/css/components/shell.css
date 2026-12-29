@@ -5,7 +5,7 @@
 /* its <x-strux::page-body> draws the inset under it and scrolls, so both   */
 /* stay inside the page: a Livewire page keeps its header in its component, */
 /* where wire: actions reach it and updates re-render it.                    */
-@media (width >= 48rem) {
+@media (width >= theme(--breakpoint-md)) {
     /* A Livewire page's root (it carries wire:id) lays out as if it weren't
        there, so its header and body are rows of <main>. */
     [data-shell="page"] > [wire\:id] {
@@ -21,5 +21,46 @@
         border-radius: var(--radius-xl);
         background-color: var(--bg-base);
         box-shadow: 0 0 0 1px var(--color-border);
+    }
+}
+
+/* ----------------------------------------------------------------------- */
+/* The nav panel: docked from `lg`, a drawer below it                       */
+/* ----------------------------------------------------------------------- */
+/* layouts.app puts the `nav` slot in a <dialog data-shell-nav> (once, so a   */
+/* Livewire component in it mounts once). Below `lg` it's a drawer; from `lg` */
+/* it's docked, laid out as if the dialog weren't there, unless the person    */
+/* has hidden it: layouts.app.nav-script keeps `data-nav-collapsed` on <html>. */
+@media (width >= theme(--breakpoint-lg)) {
+    [data-nav-collapsed] [data-shell-nav] {
+        display: none;
+    }
+}
+
+/* ----------------------------------------------------------------------- */
+/* Short touch windows: the title row scrolls away, the bar stays           */
+/* ----------------------------------------------------------------------- */
+/* A tablet in landscape has about 660px of page. There <main> scrolls, not */
+/* the page-body, and the page header sticks by its bar: the title row (15  */
+/* spacing units) goes with the content and the tabs stay in reach. Not on  */
+/* a form page, whose Save is in the title row, nor on a flush list, whose  */
+/* table scrolls under its own sticky header.                               */
+@media (pointer: coarse) and (width >= theme(--breakpoint-md)) and (height < 50rem) {
+    [data-shell="page"]:has([data-slot="page-body"]:not([data-flush])):not(:has([data-slot="page-header-form"])) {
+        overflow-y: auto;
+        /* A control the keyboard reaches isn't left under the bar */
+        scroll-padding-top: calc(var(--spacing) * 14);
+
+        & [data-slot="page-header"] {
+            position: sticky;
+            top: calc(var(--spacing) * -15);
+            z-index: 10;
+            background-color: var(--bg-subtle);
+        }
+
+        & [data-slot="page-body"] {
+            flex: 1 0 auto;
+            overflow-y: visible;
+        }
     }
 }

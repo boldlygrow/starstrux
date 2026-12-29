@@ -277,7 +277,7 @@
                 @if ($hasFormActions)
                     {{-- A form's Cancel (muted outline) and Save (filled: it submits), apart from the group: they do
                          different things. Save is rightmost and submits the form by id (`form`), from outside it. --}}
-                    <div data-button-size="md" class="flex shrink-0 items-center gap-2">
+                    <div data-slot="page-header-form" data-button-size="md" class="flex shrink-0 items-center gap-2">
                         @if (isset($formActions) && $formActions->isNotEmpty())
                             {{ $formActions }}
                         @else

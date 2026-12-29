@@ -45,7 +45,7 @@
 
     @if ($isMobileDevice)
         <p class="text-primary max-w-sm text-base">
-            This page isn&rsquo;t supported on mobile devices. Please visit it on a desktop computer.
+            This page needs a wider screen. Turn your device sideways, or open the page on a tablet or computer.
         </p>
         <x-strux::button as="a" :href="$backUrl" text="Go Back" variant="secondary" prefixIcon="phosphor-arrow-left" />
     @else
