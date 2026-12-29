@@ -1,0 +1,55 @@
+/* ----------------------------------------------------------------------- */
+/* Compact density: tablets                                                 */
+/* ----------------------------------------------------------------------- */
+/* On a touch screen from `md` to `xl` (every iPad but the 13-inch in        */
+/* landscape, and an unfolded iPhone Duo), pages read as if zoomed out to    */
+/* 80%: spacing is 80% of its size and text is one or two pixels smaller.    */
+/* Every gap, padding and box that Tailwind sizes from --spacing follows,    */
+/* the app's own included.                                                   */
+/*                                                                           */
+/* Buttons keep their heights (buttons.css sets them in pixels), and nothing */
+/* you press goes under 24px (WCAG 2.5.8), however small its box gets.       */
+/*                                                                           */
+/* Touch only, never by width alone: a desktop window at 125% to 200% zoom   */
+/* is this narrow too, and shrinking its text would undo the zoom the person */
+/* asked for (WCAG 1.4.4). Sizes are in rem, so Safari's text size setting   */
+/* and page zoom still work.                                                 */
+/* ----------------------------------------------------------------------- */
+@media (pointer: coarse) and (width >= theme(--breakpoint-md)) and (width < theme(--breakpoint-xl)) {
+    :root {
+        --spacing: 0.2rem;                    /* 3.2px, from 4px */
+
+        --text-2xs: 0.6875rem;                /* 11px, from 12px */
+        --text-xs: 0.6875rem;                 /* 11px, from 12px */
+        --text-xs--line-height: 1rem;
+        --text-sm: 0.75rem;                   /* 12px, from 13px */
+        --text-sm--line-height: 1.125rem;
+        --text-base: 0.8125rem;               /* 13px, from 14px */
+        --text-base--line-height: 1.1875rem;
+        --text-title: 1.0625rem;              /* 17px, from 20px */
+        --text-title--line-height: 1.3125rem;
+        --text-h1: 0.9375rem;                 /* 15px, from 16px */
+        --text-h1--line-height: 1.3125rem;
+        --text-h2: 1.25rem;                   /* 20px, from 24px */
+        --text-h2--line-height: 1.5625rem;
+    }
+
+    @layer base {
+        button,
+        summary,
+        select,
+        [role="button"],
+        [role="tab"],
+        [role="menuitem"] {
+            min-width: 1.5rem;
+            min-height: 1.5rem;
+        }
+
+        /* Checkboxes and radios keep their 16px; a switch keeps its own shape */
+        [type="checkbox"]:not([role="switch"], .sr-only),
+        [type="radio"]:not(.sr-only) {
+            min-width: 1rem;
+            min-height: 1rem;
+        }
+    }
+}

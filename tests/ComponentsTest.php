@@ -1040,8 +1040,8 @@ describe('the shell', function () {
     it('defines the shell variant for a header in the layout\'s header slot, from md up', function () {
         $css = (string) file_get_contents(__DIR__ . '/../resources/css/index.css');
 
-        expect($css)->toMatch('/@custom-variant shell \{\s*@media \(width >= 48rem\) \{\s*:where\(\[data-shell-header\], \[data-shell="page"\]:has\(\[data-slot="page-body"\]\)\) & \{\s*@slot;/')
-            ->toMatch('/@custom-variant shell-page \{\s*@media \(width >= 48rem\) \{\s*:where\(\[data-shell="page"\]\) & \{\s*@slot;/')
+        expect($css)->toMatch('/@custom-variant shell \{\s*@media \(width >= theme\(--breakpoint-md\)\) \{\s*:where\(\[data-shell-header\], \[data-shell="page"\]:has\(\[data-slot="page-body"\]\)\) & \{\s*@slot;/')
+            ->toMatch('/@custom-variant shell-page \{\s*@media \(width >= theme\(--breakpoint-md\)\) \{\s*:where\(\[data-shell="page"\]\) & \{\s*@slot;/')
             ->toContain("@import './components/shell.css';");
     });
 
@@ -1310,7 +1310,7 @@ describe('a form\'s Cancel and Save in the page header', function () {
         $html = $this->render('<x-strux::page-header title="New Workspace" :crumbs="[]" form="new-workspace" submit-text="Create Workspace" cancel-href="/workspaces" submit-target="save" />');
 
         expect($html)->not->toContain('role="group"')
-            ->toMatch('/<div data-button-size="md" class="flex shrink-0 items-center gap-2">\s*<a[^>]*href="\/workspaces"[^>]*class="[^"]*\bbtn-secondary\b[^"]*"[^>]*>.*?Cancel.*?<\/a>\s*<button\s+type="submit"\s+class="btn btn-primary" form="new-workspace" wire:target="save"/s');
+            ->toMatch('/<div data-slot="page-header-form" data-button-size="md" class="flex shrink-0 items-center gap-2">\s*<a[^>]*href="\/workspaces"[^>]*class="[^"]*\bbtn-secondary\b[^"]*"[^>]*>.*?Cancel.*?<\/a>\s*<button\s+type="submit"\s+class="btn btn-primary" form="new-workspace" wire:target="save"/s');
     });
 
     it('puts Save last, after the main action and the "…" group', function () {
@@ -1322,7 +1322,7 @@ describe('a form\'s Cancel and Save in the page header', function () {
 
     it('takes custom buttons in its formActions slot', function () {
         expect($this->render('<x-strux::page-header title="New Workspace" :crumbs="[]"><x-slot:formActions><button id="mine">Draft</button></x-slot:formActions></x-strux::page-header>'))
-            ->toMatch('/<div data-button-size="md" class="flex shrink-0 items-center gap-2">\s*<button id="mine">Draft<\/button>/');
+            ->toMatch('/<div data-slot="page-header-form" data-button-size="md" class="flex shrink-0 items-center gap-2">\s*<button id="mine">Draft<\/button>/');
     });
 });
 

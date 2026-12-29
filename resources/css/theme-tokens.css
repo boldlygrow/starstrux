@@ -14,6 +14,13 @@
 }
 
 @theme {
+  /* `md` is 744px, not Tailwind's 768px: the narrowest iPad, full screen in
+     portrait, is 744px wide (the 8.3-inch mini; the 8.5-inch one is 756px).
+     From here up the app layout draws the shell. Media queries in our CSS
+     read it with theme(--breakpoint-md). The other breakpoints are
+     Tailwind's: from `lg` (1024px) the nav panel is docked. */
+  --breakpoint-md: 46.5rem;
+
   /* Radius scale, capped at 8px (docs/internal/light-mode-brief.md, Shape). The scale
      itself is capped rather than every component's classes, so rounded-lg
      (controls) is 6px, rounded-xl and up (cards, panels, dialogs) are 8px,

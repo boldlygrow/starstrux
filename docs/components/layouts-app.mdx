@@ -29,7 +29,7 @@ show the page below `md` too, with `topbar` above it, instead of the narrow-wind
 | `default` | the page: its `<x-strux::page-header>` first, then its `<x-strux::page-body>` (`flush` for a table edge to edge). From `md` up the header sits on the shell, its 60px title row continuing the nav panel header's line and its 44px bar (the tabs, or a record's IDs and state) the panel's bar, and the page-body fills the rest under it, scrolling on its own, its cards on the shell (`narrow` for a light page). A Livewire page puts both in its root, so its header's wire: actions and updates stay in the component. A page with no page-body keeps `<main>` as the inset, the header inside it. Below `md` both sit in the inset |
 | `header` | older (0.2.4): the page header, for a controller page; the layout then draws the inset around the default slot. Not for a Livewire page: a slot renders outside the component, so its wire: actions and updates never reach the header |
 | `rail` | the 64px icon rail: an `<x-strux::app-sidebar.rail>` |
-| `nav` | the section's 260px nav panel: an `<x-strux::app-sidebar.panel>`. Leave it out for a page with no section nav |
+| `nav` | the section's 260px nav panel: an `<x-strux::app-sidebar.panel>`. Leave it out for a page with no section nav. Docked from `lg`, a drawer below it; the rail's toggle hides, shows and opens it |
 | `head` | replaces the default `@vite(['resources/css/app.css', 'resources/js/app.js'])` in `<head>` |
 | `topbar` | with `responsive`: the bar above the page below `md`, where the rail and nav are hidden. Typically the logomark and a menu button that opens the app's nav in a drawer |
 | `mobile` | without `responsive`: replaces the narrow-window fallback |
@@ -76,6 +76,17 @@ hides the page behind the narrow-window fallback (the default), or,
 with `responsive`, shows it full width under `topbar`, with the rail
 and nav hidden. Don't pass the page again in `mobile`.
 
+Tablets: `md` is 744px, so an iPad in portrait gets the shell, not
+the fallback. The nav panel is a drawer there, opened by the button
+`<x-strux::app-sidebar.rail>` has under its logomark
+(`<x-strux::layouts.app.nav-toggle>`); from `lg` that button hides the
+docked panel and the browser remembers it. An app whose own rail has
+no such button keeps the panel docked at every width. On a touch
+screen under 1280px everything is tighter (theme-compact.css), and in
+a short window (a tablet in landscape) the page header's title row
+scrolls away while its bar stays, except on a form page and over a
+flush list.
+
 With `responsive` the `mobile` slot isn't rendered: an app that kept
 a phone header or drawer there moves it into `topbar`. Make the top
 bar a `<header>` (a landmark), and open the nav in an
@@ -106,6 +117,42 @@ it asks the visitor to widen the window, with no button.
 Go Back is a plain link, not `history.back()`: the apps' CSP blocks inline handlers. It goes to the previous
 page when that's another page on this site, and to the home page otherwise (no referrer, the same page, or
 another site).
+
+## layouts.app.nav-script
+
+`<x-strux::layouts.app.nav-script>`
+
+Shows and hides the app layout's nav panel (`<dialog data-shell-nav>`), for every `data-strux-nav-toggle` button. The layout loads it in `<head>`, so a panel the person has hidden never flashes up while the page loads. Pages don't use it directly.
+
+From `lg` the panel is docked, and hiding it sets `data-nav-collapsed` on
+`<html>` (components/shell.css), kept in localStorage under
+`strux-nav-collapsed`. Below `lg` it's a drawer, run by struxDialog
+(`<x-strux::overlay.script>`), and nothing is remembered. A window
+`strux-show-nav` event shows it either way (⌘K, app-sidebar.script).
+
+## layouts.app.nav-toggle
+
+`<x-strux::layouts.app.nav-toggle>`
+
+The button that shows and hides the section's nav panel. `<x-strux::app-sidebar.rail>` has one, under its logomark, on every page with a `nav`, so pages don't add it. An app with a rail of its own puts one in that rail (or in `topbar`, for a page that is `responsive`).
+
+### Examples
+
+```blade
+<x-strux::layouts.app.nav-toggle />
+```
+
+### Notes
+
+From `lg` up it hides and shows the docked panel, and the browser
+remembers the choice for the next page. Below `lg` the panel is a
+drawer over the page, and it opens that: Escape, a tap on the dimmed
+page or following a link closes it. ⌘K and Ctrl+K show the panel too,
+when it has a Search tab.
+
+It's drawn only on a page with a nav panel. Its name stays the same
+and `aria-expanded` says whether the panel is showing. Any other
+button with `data-strux-nav-toggle` works the same way.
 
 <Visibility for="agents">
 Source: `resources/views/components/layouts/app/index.blade.php`, and each section's own file in `resources/views/components/layouts/app/`. The docblock at the top of each file is the source of truth for its props, slots and examples, and this page is generated from them by `bin/docs-components`. When they disagree, trust the docblock, and the component's `@props` for the exact defaults.

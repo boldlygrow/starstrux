@@ -134,7 +134,7 @@
             'bg-subtle border-e',
             'w-65 max-w-[85vw]',
         ];
-        $closeAt = '48rem';
+        $closeAt = '46.5rem';
     }
 @endphp
 

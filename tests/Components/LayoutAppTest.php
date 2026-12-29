@@ -53,6 +53,43 @@ describe('layouts.app', function () {
             ->toMatch('/<div class="hidden md:contents">\s*<aside id="the-nav">/');
     });
 
+    it('puts the nav panel in a dialog, once, when the rail has a toggle for it', function () {
+        $html = Blade::render(<<<'BLADE'
+            <x-strux::layouts.app title="Silos">
+                <x-slot:head></x-slot:head>
+                <x-slot:rail><x-strux::app-sidebar.rail /></x-slot:rail>
+                <x-slot:nav><aside id="the-nav"></aside></x-slot:nav>
+                <p>Silos</p>
+            </x-strux::layouts.app>
+        BLADE);
+
+        expect(substr_count($html, 'id="the-nav"'))->toBe(1)
+            ->and($html)->toMatch('/<dialog\s+id="strux-shell-nav"\s+data-shell-nav\s+data-strux-dialog\s+data-close-at="64rem"[^>]*\bopen:flex lg:contents\b[^>]*><aside id="the-nav">/')
+            ->toMatch('/<button[^>]*aria-label="Navigation Panel"[^>]*data-strux-nav-toggle[^>]*aria-controls="strux-shell-nav"/')
+            ->toContain('data-shell-has-nav')
+            // The script runs in <head>, before a hidden panel could show
+            ->and(strpos($html, '__struxShellNav'))->toBeLessThan(strpos($html, '</head>'));
+    });
+
+    it('keeps the panel docked, with no script, when nothing on the page could bring it back', function () {
+        expect(appLayout())->not->toContain('data-shell-nav')->not->toContain('__struxShellNav')->not->toContain('data-shell-has-nav');
+    });
+
+    it('draws the shell from 744px, an iPad mini in portrait', function () {
+        $css = (string) file_get_contents(__DIR__ . '/../../resources/css/theme-tokens.css');
+
+        expect($css)->toContain('--breakpoint-md: 46.5rem;');
+    });
+
+    it('is compact on touch screens only, never for a narrow or zoomed desktop window', function () {
+        $css = (string) file_get_contents(__DIR__ . '/../../resources/css/theme-compact.css');
+
+        preg_match_all('/@media[^{]*/', $css, $media);
+        expect($media[0])->toHaveCount(1)
+            ->and($media[0][0])->toContain('(pointer: coarse)')
+            ->and((string) file_get_contents(__DIR__ . '/../../resources/css/index.css'))->toContain("@import './theme-compact.css';");
+    });
+
     it('leaves out the top bar when the layout isn\'t responsive', function () {
         $html = appLayout('', '<x-slot:topbar><header id="the-topbar"></header></x-slot:topbar>');
 

@@ -55,6 +55,17 @@
 
             const showing = (el) => el.matches(':popover-open');
 
+            // A tap sends a hover first. Showing something for it would spend the tap in Safari on iPhone and iPad, which
+            // then holds the click back until a second one, so a finger never opens a tooltip or a hover popover. Nor does
+            // focus that a tap moved (into a drawer it opened), which Safari calls :focus-visible; a key press ends that.
+            let touching = false;
+            ['pointerover', 'pointerdown'].forEach((type) => document.addEventListener(type, (event) => {
+                touching = event.pointerType === 'touch';
+            }, { capture: true, passive: true }));
+            document.addEventListener('keydown', () => {
+                touching = false;
+            }, { capture: true, passive: true });
+
             // Every name these components expose starts with `tooltip` or `popover`: the trigger sits inside them,
             // and a parent component's method called from it (a tab's `select`) looks names up through this scope
             // first, so a plain `show` or `open` here would answer for the parent's. The rest lives in closures.
@@ -153,6 +164,9 @@
                         }
                     },
                     tooltipEnter() {
+                        if (touching) {
+                            return;
+                        }
                         hovered = true;
                         sync(0);
                     },
@@ -163,7 +177,7 @@
                     },
                     // Keyboard focus only: a click focuses the button too, and the tooltip shouldn't stay up after it
                     tooltipFocusIn(event) {
-                        if (! event.target.matches(':focus-visible')) {
+                        if (touching || ! event.target.matches(':focus-visible')) {
                             return;
                         }
                         focused = true;
@@ -270,7 +284,7 @@
                     },
                     // on="hover": the pointer opens it too, after the tooltip's delay, and leaving both closes it
                     popoverEnter() {
-                        if (root.dataset.on === 'hover') {
+                        if (root.dataset.on === 'hover' && ! touching) {
                             clearTimeout(timer);
                             timer = setTimeout(show, OPEN_DELAY);
                         }
