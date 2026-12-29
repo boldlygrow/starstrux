@@ -43,10 +43,11 @@ when even that doesn't fit, the outermost go out of sight first.
 The title shortens only when it alone is wider than the heading.
 
 In a heading that's a container named `crumb-trail`
-(`@container/crumb-trail`, as the page header's `<h1>` is), only the
-nearest parent shows while the heading is narrower than 24rem: on a
-phone, and beside the nav panel in a small window. It's the way
-back, one level up.
+(`@container/crumb-trail`, as the page header's `<h1>` is), while the
+heading is narrower than 24rem (on a phone, and beside the nav panel
+in a small window) only the nearest parent shows, as the way back
+one level up, and the whole trail steps down a size, to 14px
+(`text-base`) from the page header's 16px, its weights unchanged.
 
 <Visibility for="agents">
 Source: `resources/views/components/crumb-trail/index.blade.php`. The docblock at the top of each file is the source of truth for its props, slots and examples, and this page is generated from them by `bin/docs-components`. When they disagree, trust the docblock, and the component's `@props` for the exact defaults.

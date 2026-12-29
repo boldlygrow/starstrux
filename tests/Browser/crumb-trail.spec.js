@@ -13,6 +13,7 @@ const trail = (page, id) => page.evaluate((headerId) => {
     const right = h1.getBoundingClientRect().right;
 
     return {
+        size: getComputedStyle(title).fontSize,
         title: title.textContent.trim(),
         titleWhole: title.scrollWidth <= title.clientWidth && title.getBoundingClientRect().right <= right + 0.5,
         parents,
@@ -28,6 +29,8 @@ test.describe('crumb trail', () => {
             const three = await trail(page, 'trail-three');
             expect(three.titleWhole).toBe(true);
             expect(three.parents.map((p) => [p.label, p.shown])).toEqual([['Customers', false], ['Northwind Traders', true]]);
+            // and the whole trail a size down, 14px from 16px
+            expect(three.size).toBe('14px');
             expect((await trail(page, 'trail-two')).titleWhole).toBe(true);
             await expect(page.locator('#trail-three h1')).toHaveAccessibleName(/Northwind Traders\s*Platform Team/);
             await expectAccessible(page);
@@ -36,6 +39,7 @@ test.describe('crumb trail', () => {
             await page.setViewportSize({ width: 900, height: 800 });
             const wide = await trail(page, 'trail-three');
             expect(wide.titleWhole).toBe(true);
+            expect(wide.size).toBe('16px');
             expect(wide.parents.map((p) => [p.label, p.shown, p.cut])).toEqual([['Customers', true, false], ['Northwind Traders', true, false]]);
             await page.setViewportSize({ width: 600, height: 800 });
             const long = await trail(page, 'trail-long');

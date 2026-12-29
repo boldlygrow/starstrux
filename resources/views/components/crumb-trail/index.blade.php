@@ -22,10 +22,11 @@
         The title shortens only when it alone is wider than the heading.
 
         In a heading that's a container named `crumb-trail`
-        (`@container/crumb-trail`, as the page header's <h1> is), only the
-        nearest parent shows while the heading is narrower than 24rem: on a
-        phone, and beside the nav panel in a small window. It's the way
-        back, one level up.
+        (`@container/crumb-trail`, as the page header's <h1> is), while the
+        heading is narrower than 24rem (on a phone, and beside the nav panel
+        in a small window) only the nearest parent shows, as the way back
+        one level up, and the whole trail steps down a size, to 14px
+        (`text-base`) from the page header's 16px, its weights unchanged.
 
     Examples
         <h1 class="@container/crumb-trail text-h1 truncate">
@@ -41,8 +42,9 @@
     $nearest = array_key_last($crumbs);
 @endphp
 
-{{-- One row: the parents shrink, the outermost clipped first (from the start edge), while the title keeps its width --}}
-<span data-slot="crumb-trail" class="flex min-w-0 items-center">
+{{-- One row: the parents shrink, the outermost clipped first (from the start edge), while the title keeps its width.
+     A narrow heading sets the whole trail a size down. --}}
+<span data-slot="crumb-trail" class="flex min-w-0 items-center @max-sm/crumb-trail:text-base">
     @if ($crumbs !== [])
         <span data-slot="crumb-trail-parents" class="flex min-w-0 items-center justify-end overflow-hidden">
             @foreach ($crumbs as $i => $crumb)

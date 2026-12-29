@@ -633,8 +633,9 @@ describe('page-header status and meta', function () {
             return $m[0] ?? '';
         };
 
-        // The h1 is the container the trail measures
-        expect($tag('/<h1 [^>]*>/'))->toContain('@container/crumb-trail');
+        // The h1 is the container the trail measures; under 24rem the whole trail steps down to text-base (14px)
+        expect($tag('/<h1 [^>]*>/'))->toContain('@container/crumb-trail')->toMatch('/class="[^"]*\btext-h1\b/')
+            ->and($tag('/<span data-slot="crumb-trail"[^>]*>/'))->toContain('@max-sm/crumb-trail:text-base');
         // The title never shrinks: it keeps its width and truncates only when it alone is wider than the heading
         $title = $tag('/<span data-slot="crumb-trail-title"[^>]*>/');
         expect($title)->toMatch('/class="[^"]*\bshrink-0\b/')->toMatch('/class="[^"]*\bmax-w-full\b/')

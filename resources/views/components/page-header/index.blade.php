@@ -94,7 +94,8 @@
         page's own name stays whole while its parents give way: they
         shorten first, and while the title is narrower than 24rem (a phone,
         or beside the nav panel in a small window) only the nearest parent
-        shows, as the way back (<x-strux::crumb-trail>). Only a name wider
+        shows, as the way back, and the trail steps down to 14px
+        (<x-strux::crumb-trail>). The row stays 60px. Only a name wider
         than the whole row truncates. When the actions don't fit beside a
         title of 12rem (on a phone), they wrap to their own line under it.
 
@@ -212,7 +213,8 @@
                 <p class="eyebrow text-xs shell:hidden">{{ $eyebrow }}</p>
             @endif
 
-            {{-- A container, so the trail shows only the nearest parent while the heading is narrower than 24rem --}}
+            {{-- A container, so the trail shows only the nearest parent, a size down, while the heading is narrower
+                 than 24rem --}}
             <h1 class="font-heading @container/crumb-trail min-w-0 truncate text-h1 font-semibold">
                 <x-strux::crumb-trail :crumbs="$crumbs">{{ $title }}</x-strux::crumb-trail>
             </h1>
