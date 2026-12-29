@@ -47,7 +47,8 @@ It flags:
 - an `icon` on `<x-strux::page-header>`, which shows no icon tile since
   0.2.0;
 - a filled button that submits nothing (`filled-button`): not
-  `type="submit"`, not in a `<form>` or a modal;
+  `type="submit"`, not in a `<form>`, a modal or an inline confirmation
+  (an element marked `data-strux-confirm`, below);
 - a badge inside a card title (`card-title-badge`), and a card
   description of two sentences (`card-description`);
 - margins on components, `@foreach` over literal arrays, and hard-coded
@@ -151,9 +152,19 @@ says why. Tooltips open on keyboard focus too.
 **Hierarchy** (the squint test: blur your eyes)
 
 - One thing is loudest, and it's the main action or the main fact.
-- Filled buttons only submit a form or confirm a dialog (the lint's
-  `filled-button`); a page's main action and calls to action are
-  `secondary-outline`.
+- Filled buttons only submit a form or confirm a dialog or an inline
+  confirmation (the lint's `filled-button`); a page's main action and
+  calls to action are `secondary-outline`.
+- An **inline confirmation** asks its question in place instead of in a
+  dialog: a `<x-strux::card-alert>` titled with the question ("Send
+  INV-0042?"), the consequence in its body, then the confirm, filled and
+  named with the verb ("Send", `danger` for "Delete Entry"), and Cancel
+  (`secondary`), both `size="sm"`. Its container carries
+  `data-strux-confirm`, which tells the lint that the filled button
+  confirms something; nothing else marks the pattern reliably (the title
+  may be bound, Cancel translated). Put the marker on the alert or the
+  element around the buttons, never on a button: a filled button that
+  isn't a confirm still has to answer to the check.
 - Two buttons side by side are the same size; related ones (an action and
   its "…", choices of one thing, Previous / Next, related secondaries) are a
   `button-group`.

@@ -383,7 +383,9 @@ disagree.
 - **Filled buttons only submit.** A filled button (primary, or danger,
   success, warning, tertiary) is a form's submit button (Save Changes,
   Create Workspace at the end of its form) or a dialog's confirm (Delete
-  Workspace), one per form. Everything else is `secondary-outline` (the
+  Workspace), one per form, or the confirm of an inline confirmation, a
+  `card-alert` that asks in place ("Send INV-0042?"), its container
+  marked `data-strux-confirm` ([[design-review]]). Everything else is `secondary-outline` (the
   white raised `secondary` beside a submit in a form footer): a page's main
   action, though it opens a form ("New Workspace"), an empty state's call to
   action, a card's actions. The design lint's `filled-button` check finds

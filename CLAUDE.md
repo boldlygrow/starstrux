@@ -88,7 +88,8 @@ The short version:
 - **Buttons**: 38px default, 32px small; two side by side are the same size
   (the rows Starstrux draws hold it), and related ones join in a
   `<x-strux::button-group>`. Filled buttons only submit a form or confirm a
-  dialog; everything else, a page's main action included, is
+  dialog (or an inline confirmation, marked `data-strux-confirm`);
+  everything else, a page's main action included, is
   `secondary-outline`. The page header shows its main action joined to a
   "…" menu that holds the rest.
 - **Page header**: first in the page, then one `<x-strux::page-body>`; from

@@ -11,13 +11,14 @@ loud, so it's kept for one job.
 ## Filled buttons only submit
 
 A filled button (`primary`, `success`, `warning`, `danger`, `tertiary`)
-submits a form or confirms a dialog. Everything else, a page's main action
-included, is `secondary-outline`.
+submits a form, or confirms a dialog or an inline confirmation. Everything
+else, a page's main action included, is `secondary-outline`.
 
 <Columns cols={2}>
   <Card title="Filled" icon="circle-check">
     Save Changes and Create Workspace at the end of a form (in the page
-    header). Delete in a dialog that asks "Delete Workspace?".
+    header). Delete in a dialog that asks "Delete Workspace?", or in an
+    alert that asks it in place.
   </Card>
   <Card title="Outline" icon="circle">
     New Workspace, Sync Now, Open App, an empty state's call to action:
@@ -34,6 +35,23 @@ included, is `secondary-outline`.
 
 {{-- A dialog's confirm --}}
 <x-strux::button type="submit" variant="danger" text="Delete" />
+```
+
+### Inline confirmations
+
+A question asked in place, without a dialog, is an alert titled with the
+question, its consequence, then the confirm and Cancel. Mark its container
+`data-strux-confirm`: the design lint then knows the filled button in it
+confirms something, as it knows a dialog's does.
+
+```blade
+<x-strux::card-alert severity="info" icon="phosphor-paper-plane-tilt" title="Send INV-0042?" data-strux-confirm>
+    <p>Northwind Traders gets it by email, and it can't be edited after.</p>
+    <div class="flex gap-2">
+        <x-strux::button size="sm" text="Send" wire:click="send" />
+        <x-strux::button variant="secondary" size="sm" text="Cancel" wire:click="cancel" />
+    </div>
+</x-strux::card-alert>
 ```
 
 Soft buttons (`success-soft`, `warning-soft`, `danger-soft`, `info-soft`,

@@ -220,16 +220,47 @@ SUBMIT_TYPE = re.compile(r'''\stype\s*=\s*["']submit["']''')
 FILLED = {'primary', 'tertiary', 'success', 'warning', 'danger'}
 FORM_OPEN = re.compile(r'<form(?=[\s>])')
 MODAL_OPEN = re.compile(r'<x-strux::modal(?=[\s>])')
+OPEN_TAG = re.compile(r'<([a-zA-Z][\w:.-]*)(?=[\s/>])')
+# The marker on an inline confirmation's container: the question asked in place, not in a dialog
+CONFIRM_ATTR = re.compile(r'\sdata-strux-confirm(?=[\s=/>])')
+
+
+def confirmation_spans(text):
+    """Where each inline confirmation's content runs: from the end of the
+    opening tag of an element marked data-strux-confirm (a <x-strux::card-alert>
+    or a plain <div>) to its own closing tag, counting nested tags of the same
+    name. A self-closing tag holds nothing."""
+    spans = []
+    for m in OPEN_TAG.finditer(text):
+        end = tag_end(text, m.start())
+        if not CONFIRM_ATTR.search(text[m.start():end + 1]) or text[end - 1] == '/':
+            continue
+        same = re.compile(r'<(/?)' + re.escape(m.group(1)) + r'(?=[\s/>])')
+        depth, close = 1, len(text)
+        for t in same.finditer(text, end + 1):
+            if t.group(1):
+                depth -= 1
+                if depth == 0:
+                    close = t.start()
+                    break
+            elif text[tag_end(text, t.start()) - 1] != '/':
+                depth += 1
+        spans.append((end, close))
+    return spans
 
 
 def filled_button_findings(text):
     """A filled <x-strux::button> (no variant, or primary, tertiary, success,
     warning or danger) that doesn't submit a form. Filled buttons are for a
-    form's submit button and a dialog's confirm button; everything else,
-    a page's main action included, is secondary-outline. A button with
-    type="submit", one inside a <form> or an <x-strux::modal>, or one whose
-    variant is bound (`:variant`) passes."""
+    form's submit button and the confirm of a dialog or of an inline
+    confirmation; everything else, a page's main action included, is
+    secondary-outline. A button with type="submit", one inside a <form>, an
+    <x-strux::modal> or an element marked data-strux-confirm (an inline
+    confirmation: the question asked in place, such as a card-alert with
+    the confirm and Cancel), or one whose variant is bound (`:variant`)
+    passes."""
     found = []
+    confirmations = confirmation_spans(text)
     for m in BUTTON_TAG.finditer(text):
         tag = text[m.start():tag_end(text, m.start())]
         if BOUND_VARIANT.search(tag) or SUBMIT_TYPE.search(tag):
@@ -242,10 +273,13 @@ def filled_button_findings(text):
             continue
         if len(MODAL_OPEN.findall(before)) > before.count('</x-strux::modal>'):
             continue
+        if any(start < m.start() < end for start, end in confirmations):
+            continue
         found.append((text.count('\n', 0, m.start()) + 1, 'warn', 'filled-button',
                       (v.group(0).strip() if v else 'no variant (primary)')[:60],
                       'A filled button that submits nothing. Filled buttons only submit a form (type="submit") or confirm '
-                      'a dialog; a page\'s main action, a call to action and everything else is secondary-outline.'))
+                      'a dialog or an inline confirmation (data-strux-confirm on its container); a page\'s main action, '
+                      'a call to action and everything else is secondary-outline.'))
     return found
 
 
