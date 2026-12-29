@@ -45,8 +45,9 @@
         <div data-rail-header class="grid h-15 shrink-0 place-items-center">{{ $header }}</div>
     @endisset
 
-    {{-- Shows and hides the section's nav panel, on a page that has one (the layout says so) --}}
-    <div class="hidden shrink-0 justify-center pt-3 in-data-shell-has-nav:flex">
+    {{-- Shows and hides the section's nav panel, on a page that has one (the layout says so). In the drawer on a phone it
+         closes the drawer, on every page. --}}
+    <div class="hidden shrink-0 justify-center pt-3 in-data-shell-has-nav:flex max-md:in-data-shell-nav:flex">
         <x-strux::layouts.app.nav-toggle />
     </div>
 

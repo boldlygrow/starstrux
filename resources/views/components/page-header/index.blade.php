@@ -87,7 +87,9 @@
         A wizard form puts its sections in the bar as anchor tabs
         (`href="#hosting"`, to a form section's `id`), none marked active. The eyebrow and the
         `breadcrumb` slot aren't shown there: use `crumbs`. Below `md` the
-        header sits in the inset and lays out as described next.
+        header scrolls with the page (a form's stays, for its Save), the IDs
+        and state take a row under the tabs, and it lays out as described
+        next.
 
         The band keeps a 60px minimum and grows when it holds an eyebrow,
         description and meta together. The title doesn't wrap; long titles
@@ -295,13 +297,13 @@
     @if ($hasTabs)
         {{-- The tabs keep their full width; the facts, state and IDs give way, so they never push a tab out of view.
              The tabs only scroll when they alone are wider than the row. --}}
-        <div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 shell:h-11">
+        <div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 max-md:flex-wrap shell:h-11">
             <nav aria-label="{{ $tabsLabel }}" class="flex max-w-full min-w-0 shrink-0 gap-x-6 overflow-x-auto">
                 {{ $tabs }}
             </nav>
             @if ($hasTail)
                 {{-- The IDs, then the state and other badges last --}}
-                <div class="ms-auto flex min-w-0 shrink items-center justify-end gap-2 overflow-hidden py-1.5">
+                <div class="ms-auto flex min-w-0 shrink items-center justify-end gap-2 overflow-hidden py-1.5 max-md:w-full max-md:justify-start">
                     @if ($hasIds)
                         <div class="flex min-w-0 shrink items-center gap-2 *:shrink-0 [&>*:first-child]:shrink">{{ $ids }}</div>
                     @endif

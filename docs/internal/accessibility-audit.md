@@ -77,7 +77,7 @@ belongs to a page.
 | 18 | 1.4.3 Contrast (Minimum) | `x-strux::layouts.app` body | No text colour on `<body>`, so text without its own colour class renders the browser's black: 1.0:1 in dark mode (Google Workspace's connect steps, a ruleset's "Rules (1)" heading). The guest, plt, legal and error layouts use `text-fg-1`, which isn't a token. | Serious | Open: in the light-mode design update | Jeff's Starstrux design update |
 | 19 | 1.4.3, 1.3.1 (axe `color-contrast`, `landmark-unique`) | `x-strux::layouts.footer` (guest and legal pages) | Two `x-strux::breadcrumb`s both labelled "Breadcrumb", and footer text at 2.7:1 on `bg-slate-950/10` in light mode. | Serious | Open | Follow-up issue |
 | 20 | 1.3.1 (`page-has-heading-one`) | hq-app legal DPA page, guest sign-in page | No `h1`. | Moderate | Open (app content) | Follow-up issue |
-| 21 | 1.4.4 Resize Text, 1.4.10 Reflow | `x-strux::layouts.app` | Below 744 CSS px (768 until 2026-12-29) the page is replaced by the mobile fallback, which a 1440 px window reaches at 200% zoom. `responsive` pages show the page instead. | Serious | Open | prd/src/prv-prd-src-wks-app#95 (L1) |
+| 21 | 1.4.4 Resize Text, 1.4.10 Reflow | `x-strux::layouts.app` | Below 768 CSS px the page was replaced by the mobile fallback, which a 1440 px window reaches at 200% zoom. | Serious | Fixed: the page shows at every width | `feat(layout): support phones with one menu drawer` |
 | 22 | 2.3.3 Animation from Interactions (AAA, advisory) | `x-strux::modal` | The overlay fades in over 500 ms and ignores `prefers-reduced-motion`; charts already honour it. | Minor | Open | Follow-up |
 | 23 | 2.5.8 Target Size (Minimum) (axe `target-size`) | wks-app Ops Center cards | The "CLI and API" `<summary>` toggles were 16 px tall, with neighbours closer than 24 px. | Serious | Fixed in the app | wks-app MR |
 | 24 | 4.1.2 (`aria-allowed-attr`) | Change Mode (`card-radio`) | Reported on 26.12 screenshots; not reproduced on the 27.01 base. `card-radio` is a `<button aria-pressed>`, which is allowed. | Critical (26.12) | Not reproduced | |
@@ -106,8 +106,8 @@ public docs site that `/docs` redirects to.
 
 ## Still open
 
-- Rows 18 to 22 above. Row 18 belongs to the light-mode design update; the
-  rest are follow-up issues for the roadmap owner, and row 21 is L1.
+- Rows 18, 19, 20 and 22 above. Row 18 belongs to the light-mode design
+  update; the rest are follow-up issues for the roadmap owner.
 - **Screen readers.** A VoiceOver (macOS Safari) and NVDA (Firefox) pass over
   the same shared patterns: the rail and panels, a table with filters, a
   drawer, a dialog, a toast, a form with errors, a chart and the Tasks board.
