@@ -545,6 +545,29 @@ describe('page-header status and meta', function () {
             ->not->toContain('shell:block"></div>');
     });
 
+    it('keeps the record\'s state whole in the tabs row: the tabs scroll and the IDs go before it is cut', function () {
+        $html = $this->render(<<<'BLADE'
+            <x-strux::page-header title="Platform Team" :crumbs="[]" status="success" status-label="Active">
+                <x-slot:ids><x-strux::code-chip value="rsteam_01jfz8q2w7xk4m9d3t6c5vbn0a" prefix="id" /></x-slot:ids>
+                <x-slot:badges><x-strux::badge rounded="md">Read Only</x-strux::badge></x-slot:badges>
+                <x-slot:trailing><x-strux::page-header.bookmark /></x-slot:trailing>
+                <x-slot:tabs><x-strux::page-header.tab href="/o" active>Overview</x-strux::page-header.tab></x-slot:tabs>
+            </x-strux::page-header>
+        BLADE);
+        preg_match('/<nav [^>]*>/', $html, $nav);
+        preg_match('/<\/nav>\s*<div class="([^"]*)">/', $html, $tail);
+
+        // The tabs can shrink, scrolling, so they never push the state out of the row
+        expect($nav[0])->toMatch('/class="[^"]*\bmin-w-0\b[^"]*\boverflow-x-auto\b/')->not->toContain('shrink-0');
+        // The tail isn't clipped, so it's never narrower than the state, badges and bookmark, which don't shrink
+        expect($tail[1] ?? '')->toMatch('/\bgrow\b/')->not->toContain('overflow-hidden')->not->toMatch('/\bmin-w-0\b/')
+            ->and($html)->toMatch('/<span[^>]*class="[^"]*\bshrink-0\b[^"]*"[^>]*>\s*<span>Active<\/span>/')
+            ->toContain('<div class="flex shrink-0 items-center gap-2">')
+            ->toContain('data-slot="page-header-trailing" class="flex shrink-0 items-center"');
+        // The IDs take only the room left (no width of their own), shortening there, and go whole under 7rem
+        expect($html)->toMatch('/<div class="@container\/ids flex w-0 min-w-0 grow justify-end">\s*<div class="[^"]*\boverflow-hidden\b[^"]*@max-\[7rem\]\/ids:hidden">.*?rsteam_01jfz8q2w7xk4m9d3t6c5vbn0a/s');
+    });
+
     afterEach(fn () => Breadcrumbs::using(null));
 
     it('shows a record\'s state as a badge after its IDs and times, with no icon tile', function () {

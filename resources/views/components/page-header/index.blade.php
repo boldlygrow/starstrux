@@ -105,6 +105,10 @@
         title, the row breaks only when even the shortened chip doesn't fit
         (a narrow window), and on a phone it wraps as it comes. The sync
         time, at the end of the description, truncates with it.
+        In the tabs row the state, badges and bookmark always show whole:
+        the state is a word. The tabs keep their width while those fit
+        beside them, and scroll when they don't; the IDs take the room
+        left, the first one shortening, and go whole under 7rem.
         Tabs are links between pages (or Livewire views), each with its own
         URL, not panels in the page: pass `active` on the current one, and add
         `wire:navigate` if the app uses it. For panels inside one page, use
@@ -298,17 +302,24 @@
     </div>
 
     @if ($hasTabs)
-        {{-- The tabs keep their full width; the facts, state and IDs give way, so they never push a tab out of view.
-             The tabs only scroll when they alone are wider than the row. --}}
+        {{-- The tabs keep their full width while the state, badges and bookmark fit beside them; the IDs only take
+             the room left over. When even the state wouldn't fit, the tabs scroll: the state is a word, and stays
+             whole. --}}
         <div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 shell:h-11">
-            <nav aria-label="{{ $tabsLabel }}" class="flex max-w-full min-w-0 shrink-0 gap-x-6 overflow-x-auto">
+            <nav aria-label="{{ $tabsLabel }}" class="flex min-w-0 gap-x-6 overflow-x-auto">
                 {{ $tabs }}
             </nav>
             @if ($hasTail)
-                {{-- The IDs, then the state and other badges last --}}
-                <div class="ms-auto flex min-w-0 shrink items-center justify-end gap-2 overflow-hidden py-1.5">
+                {{-- The IDs, then the state and other badges last. Not clipped itself, so it's never narrower than
+                     the state, badges and bookmark; the tabs give way instead. --}}
+                <div class="flex grow items-center justify-end gap-2 py-1.5">
                     @if ($hasIds)
-                        <div class="flex min-w-0 shrink items-center gap-2 *:shrink-0 [&>*:first-child]:shrink">{{ $ids }}</div>
+                        {{-- The room the rest leaves (w-0 grow: no width of its own), a container, so the IDs sit at
+                             its end, the first one shortening, and go whole, rather than as a sliver, when it's
+                             under 7rem. --}}
+                        <div class="@container/ids flex w-0 min-w-0 grow justify-end">
+                            <div class="flex min-w-0 items-center gap-2 overflow-hidden *:shrink-0 [&>*:first-child]:shrink @max-[7rem]/ids:hidden">{{ $ids }}</div>
+                        </div>
                     @endif
                     @if ($hasStatus)
                         <x-strux::badge rounded="md" :tone="$status" class="shrink-0">{{ $statusLabel }}</x-strux::badge>
