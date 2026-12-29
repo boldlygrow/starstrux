@@ -78,7 +78,8 @@ describe('app-sidebar.rail', function () {
     it('renders no header or footer row without the slots', function () {
         $html = $this->render('<x-strux::app-sidebar.rail />');
 
-        expect($html)->not->toContain('h-15')->and(substr_count($html, '<div'))->toBe(0);
+        expect($html)->not->toContain('data-rail-header')
+            ->toMatch('/<\/nav>\s*<\/aside>/');
     });
 });
 
@@ -327,7 +328,7 @@ describe('app-sidebar.tabs', function () {
     it('has a recipe of its own: equal cells, dividers, a tint on hover, a tint and underline when selected', function () {
         $css = (string) file_get_contents(__DIR__ . '/../../resources/css/components/nav-tabs.css');
 
-        expect($css)->toMatch('/\.nav-tabs \{[^}]*height: 2\.75rem;[^}]*border-bottom: 1px solid var\(--border-base\);/')
+        expect($css)->toMatch('/\.nav-tabs \{[^}]*height: calc\(var\(--spacing\) \* 11\);[^}]*border-bottom: 1px solid var\(--border-base\);/')
             ->toMatch('/\.nav-tab-cell \{[^}]*flex: 1 1 0;/')
             ->toMatch('/\.nav-tab-cell \+ \.nav-tab-cell \{\s*border-inline-start: 1px solid var\(--border-base\);/')
             ->toMatch('/\.nav-tab\[aria-selected="true"\] \{[^}]*box-shadow: inset 0 -2px 0 var\(--primary\);/')

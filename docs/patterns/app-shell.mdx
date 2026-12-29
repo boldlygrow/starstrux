@@ -9,13 +9,14 @@ Every page sits in the same frame, `<x-strux::layouts.app>`:
 | Part | What it is | Component |
 |---|---|---|
 | Rail | 64px of icons: the app's sections, with the logomark on top and utility links at the foot | `<x-strux::app-sidebar.rail>` |
-| Nav panel | The current section's navigation, 260px wide: a header row, a strip of tabs, then the tab's contents | `<x-strux::app-sidebar.panel>` |
+| Nav panel | The current section's navigation, 260px wide: a header row, a strip of tabs, then the tab's contents. It can be hidden, and is a drawer on a tablet in portrait | `<x-strux::app-sidebar.panel>` |
 | Header band | The page's header, on the shell: a 60px title row and a 44px bar | `<x-strux::page-header>` |
 | Page body | The page's content, from the top, its cards on the shell, scrolling on its own; a flush list is one white surface | `<x-strux::page-body>` |
 
 From `md` up, two lines run across the screen: the title row continues the
 nav panel header's line, and the page header's bar continues the line under
-the panel's tabs. Below `md` the header sits inside the inset.
+the panel's tabs. Below `md` the page
+is one column under a top bar ([Phones](#phones)).
 
 ```mermaid
 flowchart LR
@@ -209,8 +210,72 @@ its `trailing` slot:
 </x-slot:trailing>
 ```
 
-## Narrow windows
+## Tablets
 
-Below `md` the layout shows a fallback that asks for a wider window. Pass
-`responsive` to show the page instead, with a `topbar` slot above it (your
-logomark and a button that opens the nav in a drawer).
+The shell runs from `md`, which is 744px in Starstrux: every iPad, full
+screen, in portrait and landscape. Pages need nothing extra.
+
+| | Portrait (744 to 1023px) | Landscape (1024px and up) |
+|---|---|---|
+| Rail | Always there | Always there |
+| Nav panel | A drawer over the page | Docked, and can be hidden |
+| Page header | Stays put | In a window under 800px tall, the title row scrolls away and the bar stays |
+| Density | Compact | Compact under 1280px |
+
+**The nav panel's toggle** is the first button on
+`<x-strux::app-sidebar.rail>`, on every page with a panel. From `lg` it hides
+and shows the panel, on desktops too, and the browser remembers the choice.
+Below `lg` it opens the panel as a drawer; Escape, a tap on the dimmed page or
+following a link closes it. ⌘K shows a hidden panel at its Search tab.
+
+If your app has a rail of its own, put the toggle in it. Without one the panel
+stays docked at every width:
+
+```blade
+<x-strux::layouts.app.nav-toggle />
+```
+
+**The page header** stays whole on a form page, whose Save is in its title
+row, and over a flush list, whose table scrolls under its own header.
+
+**Compact density** applies on touch screens from 744 to 1279px: spacing is
+80% of its usual size and text is one step smaller (body 13px, tables and
+forms 12px, labels 11px). Buttons keep their heights, and nothing you press
+is under 24px. It never applies to a mouse, because a zoomed desktop window
+is that narrow too and its text must stay as large as the person made it. It
+works by setting `--spacing` and the `--text-*` sizes, so your own Tailwind
+utilities follow. A size in pixels doesn't.
+
+<Tip>
+  Lay a page out with container queries (`@container`) or
+  `<x-strux::form-grid>`, not `md:` and `lg:`. The page's width depends on
+  whether the nav panel is showing, and window breakpoints can't see that.
+</Tip>
+
+## Phones
+
+Below `md` the page is full width, and nothing needs turning on:
+
+- **A top bar** holds a menu button and your logo. The menu opens the rail and
+  the section's nav panel together, in one drawer. The bar stays in view as
+  the page scrolls. Fill `topbar` to draw your own; a button in it with
+  `data-strux-nav-toggle` opens the same drawer.
+- **The page itself scrolls**, not a box inside it, so Safari's toolbar shrinks
+  as you read. A table scrolls sideways within the page.
+- **A form's header stays in view** in the top bar's place, so Save is always
+  in reach. Fields are 16px on an iPhone, because Safari zooms the page in on
+  anything smaller.
+- **Spacing is compact, as on a tablet, but text keeps its size.**
+
+An iPhone turned sideways, or an iPhone Duo unfolded and turned sideways, is
+wider than 744px and gets the tablet's layout.
+
+<Tip>
+  Start every grid at one column: `grid gap-4 sm:grid-cols-3`, not
+  `grid grid-cols-3`. Put a table's most important columns first, since the
+  rest are a swipe away.
+</Tip>
+
+A narrow or zoomed desktop window gets the same layout at its usual density. To
+keep a page off small screens, pass `:responsive="false"`, which shows a
+message instead, or fill the `mobile` slot with your own.

@@ -5,7 +5,7 @@
 /* its <x-strux::page-body> draws the inset under it and scrolls, so both   */
 /* stay inside the page: a Livewire page keeps its header in its component, */
 /* where wire: actions reach it and updates re-render it.                    */
-@media (width >= 48rem) {
+@media (width >= theme(--breakpoint-md)) {
     /* A Livewire page's root (it carries wire:id) lays out as if it weren't
        there, so its header and body are rows of <main>. */
     [data-shell="page"] > [wire\:id] {
@@ -21,5 +21,121 @@
         border-radius: var(--radius-xl);
         background-color: var(--bg-base);
         box-shadow: 0 0 0 1px var(--color-border);
+    }
+}
+
+/* ----------------------------------------------------------------------- */
+/* Navigation: docked, or a drawer                                          */
+/* ----------------------------------------------------------------------- */
+/* layouts.app puts the rail and the nav panel in one <dialog                */
+/* data-shell-nav>, once, so a Livewire component in them mounts once. From  */
+/* `md` the closed dialog lays out as if it weren't there. With a toggle on  */
+/* the rail ([data-shell-has-nav]) the panel is left out below `lg` until    */
+/* the dialog opens, and from `lg` when the person has hidden it:            */
+/* layouts.app.nav-script keeps `data-nav-collapsed` on <html>.              */
+@media (width >= theme(--breakpoint-md)) {
+    [data-shell-nav] {
+        transition: none;
+
+        &:not([open]) {
+            display: contents;
+        }
+    }
+}
+
+@media (theme(--breakpoint-md) <= width < theme(--breakpoint-lg)) {
+    [data-shell-has-nav] [data-shell-nav]:not([open]) [data-shell-panel] {
+        display: none;
+    }
+
+    /* The open dialog leaves the row and takes the rail with it: hold its place */
+    [data-shell-has-nav]:has([data-shell-nav][open]) {
+        padding-inline-start: calc(var(--spacing) * 16);
+    }
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    [data-nav-collapsed] [data-shell-has-nav] [data-shell-panel] {
+        display: none;
+    }
+}
+
+/* ----------------------------------------------------------------------- */
+/* Phones: the document scrolls                                             */
+/* ----------------------------------------------------------------------- */
+@media (width < theme(--breakpoint-md)) {
+    /* An anchor or a focused control isn't left under the top bar */
+    :root:has([data-shell-topbar]) {
+        scroll-padding-top: calc(var(--spacing) * 16);
+    }
+
+    /* An older page with no page-body, and a page in the layout's `header`
+       slot, bring no surface of their own */
+    [data-shell="slot"],
+    [data-shell="page"]:not(:has([data-slot="page-body"])),
+    [data-shell="page"] [data-slot="page-body"][data-flush] {
+        background-color: var(--bg-base);
+    }
+
+    /* A flush list is white to the bottom of the screen */
+    [data-shell="page"] > [wire\:id] {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    [data-shell="page"] [data-slot="page-body"] {
+        flex: 1;
+    }
+
+    /* A form's Save stays in view: its header sticks in the top bar's place */
+    :root:has([data-slot="page-header-form"]) [data-shell-topbar] {
+        position: static;
+    }
+
+    [data-shell] [data-slot="page-header"]:has([data-slot="page-header-form"]) {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background-color: var(--bg-subtle);
+    }
+
+    /* One scroll, the page's: a table scrolls sideways only */
+    [data-shell] .fi-ta-content-ctn {
+        max-height: none;
+    }
+
+    /* The toolbar wraps here, so its bulk actions, with none to show, would
+       leave an empty row over the search */
+    [data-shell] .fi-ta-header-toolbar > :first-child:not(:has(*)) {
+        display: none;
+    }
+}
+
+/* ----------------------------------------------------------------------- */
+/* Short touch windows: the title row scrolls away, the bar stays           */
+/* ----------------------------------------------------------------------- */
+/* A tablet in landscape has about 660px of page. There <main> scrolls, not */
+/* the page-body, and the page header sticks by its bar: the title row (15  */
+/* spacing units) goes with the content and the tabs stay in reach. Not on  */
+/* a form page, whose Save is in the title row, nor on a flush list, whose  */
+/* table scrolls under its own sticky header.                               */
+@media (pointer: coarse) and (width >= theme(--breakpoint-md)) and (height < 50rem) {
+    [data-shell="page"]:has([data-slot="page-body"]:not([data-flush])):not(:has([data-slot="page-header-form"])) {
+        overflow-y: auto;
+        /* A control the keyboard reaches isn't left under the bar */
+        scroll-padding-top: calc(var(--spacing) * 14);
+
+        & [data-slot="page-header"] {
+            position: sticky;
+            top: calc(var(--spacing) * -15);
+            z-index: 10;
+            background-color: var(--bg-subtle);
+        }
+
+        & [data-slot="page-body"] {
+            flex: 1 0 auto;
+            overflow-y: visible;
+        }
     }
 }

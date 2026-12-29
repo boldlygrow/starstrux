@@ -19,16 +19,21 @@ export async function openFixture(page, name, { mode = 'light' } = {}) {
     }
     await page.waitForFunction(() => window.Alpine !== undefined);
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
-    // Colours that ease into the mode (a row's 120ms colour transition) settle first, so axe reads the final ones
-    await page.evaluate(() => Promise.all(document.getAnimations()
-        .filter((animation) => animation instanceof CSSTransition)
-        .map((animation) => animation.finished.catch(() => null))));
+    // Colours that ease into the mode (a row's 120ms colour transition) settle first
+    await settled(page);
 
     return errors;
 }
 
+/** Every CSS transition under way has finished. */
+const settled = (page) => page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((animation) => animation instanceof CSSTransition)
+    .map((animation) => animation.finished.catch(() => null))));
+
 /** No WCAG 2.2 A or AA violations, as axe sees the page now. */
 export async function expectAccessible(page, include = 'body') {
+    // A tooltip still fading out would be read at half its contrast
+    await settled(page);
     const results = await new AxeBuilder({ page })
         .include(include)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

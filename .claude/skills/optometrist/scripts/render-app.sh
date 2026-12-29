@@ -12,10 +12,13 @@
 #   workspaces|/workspaces|
 #   workspace-billing|/workspaces/bridge-operations/billing|
 #   team-settings|/settings/team|Jordan Reyes
+#   sign-in|/login|-
 #
 # "name" names the files, "path" is the page after CAPTURE_BASE, and "person" is who to sign in as for
-# that page (empty: CAPTURE_AS). Blank lines and lines starting with # are skipped. The list belongs to
-# the product (it names its routes and seeded people), so keep it in the product's repository.
+# that page: empty for CAPTURE_AS, or "-" for nobody, so the page opens signed out (a sign-in page,
+# a public page) whatever CAPTURE_AS holds, in a new browser with no cookies. Blank lines and lines
+# starting with # are skipped. The list belongs to the product (it names its routes and seeded
+# people), so keep it in the product's repository.
 #
 # capture.mjs reads CAPTURE_BASE, CAPTURE_LOGIN, CAPTURE_AS and CAPTURE_AS_SELECTOR. This script reads:
 #   RENDER_MODES      the modes to capture, default "light dark"
@@ -60,7 +63,8 @@ for mode in $modes; do
         args=(--path "$path" --out "$shot")
         [ "$mode" = dark ] && args+=(--dark)
         [ "${RENDER_FULL:-}" = 1 ] && args+=(--full)
-        [ -n "$person" ] && args+=(--as "$person")
+        # "--as=-" for a "-" person: capture.mjs signs nobody in (the = keeps the dash from reading as a flag)
+        [ -n "$person" ] && args+=("--as=$person")
         node "$here/capture.mjs" "${args[@]}" > "$out/$mode/$name.json" 2>&1
         if [ -s "$shot" ]; then
             captured=$((captured + 1))

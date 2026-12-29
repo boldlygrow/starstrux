@@ -30,16 +30,21 @@
                            (overridden by the first $errors message when invalid)
         disabled           bool                                                 false
         options            array — see above                                    null
-        id                 string — the button's id, which a <label for>        null
-                           names it by; defaults to "select-{name}", the
-                           same on every render. The native select's is
-                           "{id}-value".
+        id                 string — the id of the control a <label for>         null
+                           names and a person uses. By default that's the
+                           button (role="combobox"), and the hidden
+                           <select> holding the value is "{id}-value".
+                           With `native` it's the <select> itself, and
+                           nothing is "{id}-value". Either way it defaults
+                           to a slug of "select-{name}", the same on every
+                           render, and the helper text is "{id}-helper"
         dropdownMaxHeight  string — Tailwind max-h-* class for the list         'max-h-72'
         placement          string — 'bottom' (always open down) or 'top'        null
                            (always open up). Null opens down unless there's
                            more room above.
         native             bool   — the browser's own <select> in the same      false
-                           box: no icons, images, badges or search
+                           box: no icons, images, badges or search. The
+                           <select> keeps `id` (see `id`)
         hideToggleTitle    bool   — the button shows only the chosen option's   false
                            icon or image (its title stays for screen
                            readers); the list keeps full titles. Only when

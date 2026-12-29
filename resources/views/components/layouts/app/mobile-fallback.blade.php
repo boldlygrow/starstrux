@@ -1,9 +1,9 @@
 {{--
-    <x-strux::layouts.app.mobile-fallback> — What <x-strux::layouts.app> shows below `md` instead of the page: the
+    <x-strux::layouts.app.mobile-fallback> — What <x-strux::layouts.app> shows below `md` instead of the page, with `:responsive="false"`: the
     app's logo, a line saying why the page isn't shown and, on a phone, a Go Back button.
 
     A part of the app layout. The layout renders it in place of the page below the `md` breakpoint, unless the
-    layout has `responsive` or the page fills its `mobile` slot. Pages don't use it directly.
+    page fills its `mobile` slot. Pages don't use it directly.
 
     Notes
         The line depends on the visitor's User-Agent. On a phone or tablet (Android, iPhone, iPad and the like) it
@@ -15,7 +15,7 @@
         another site).
 
     Example
-        // What <x-strux::layouts.app> renders below `md`, with no `mobile` slot
+        // What <x-strux::layouts.app :responsive="false"> renders below `md`
         <x-strux::layouts.app.mobile-fallback />
 --}}
 @php
@@ -45,7 +45,7 @@
 
     @if ($isMobileDevice)
         <p class="text-primary max-w-sm text-base">
-            This page isn&rsquo;t supported on mobile devices. Please visit it on a desktop computer.
+            This page needs a wider screen. Turn your device sideways, or open the page on a tablet or computer.
         </p>
         <x-strux::button as="a" :href="$backUrl" text="Go Back" variant="secondary" prefixIcon="phosphor-arrow-left" />
     @else

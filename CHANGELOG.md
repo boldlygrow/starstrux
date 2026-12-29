@@ -4,6 +4,49 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-30
+
+### Breaking
+
+- **Pages show on phones, and `layouts.app` no longer asks for a wider window**
+  - Below 744px, `layouts.app` draws a top bar with your logo and a menu button, which opens the rail and the section's nav panel in one drawer. Fill `topbar` to draw your own. On a phone the whole page scrolls, a form's header stays in view with its Save, and spacing is compact while text keeps its size. The narrow-window message, where a page still asks for it, says to turn the device sideways or use a tablet or computer.
+  - **Why:** people open the apps on phones and tablets; a page that refused them was the worst answer.
+  - **How:** open your busiest pages at 390px. Grids should start at one column (`grid sm:grid-cols-3`, not `grid-cols-3`). To keep a page off small screens, pass `:responsive="false"` to `layouts.app`; a page that fills the `mobile` slot still shows that.
+- **The `md` breakpoint is 744px, from 768px**
+  - **Why:** an iPad in portrait is 744 to 834px wide; at 768px the smallest of them got the phone layout.
+  - **How:** your `md:` utilities follow by themselves. Change any media query of your own written as `48rem` or `768px` that should match to `theme(--breakpoint-md)`.
+
+### Added
+
+- **Tablets, in portrait and landscape**
+  - An iPad in portrait gets the app shell, with the section's nav panel as a drawer below 1024px. On a touch screen from 744 to 1279px wide, spacing is 80% of its usual size and text a step smaller; buttons keep their heights, and nothing you press is under 24px. In a touch window under 800px tall, the page header's title row scrolls away and its tabs stay, except on form pages and flush lists.
+- **The nav panel can be hidden, on desktops too**
+  - With the button under the logomark on `<x-strux::app-sidebar.rail>`; the browser remembers it, and Ctrl+K or Cmd+K brings the panel back. An app with its own rail adds `<x-strux::layouts.app.nav-toggle />` to it; until then its panel stays docked.
+- **`data-strux-confirm` marks an inline confirmation**
+  - A question asked in place rather than in a dialog: a `card-alert` titled "Send INV-0042?" with the confirm and Cancel under it. The design lint's `filled-button` check then passes the filled confirm inside it, as it passes a dialog's. Put the attribute on the alert, or the element around the buttons; never on a button.
+- **A page list can open a page signed out**
+  - In the page list the skills' scripts read (`name|path|person`), a person of `-` opens that page signed out, whatever `CAPTURE_AS` holds: `sign-in|/login|-`. The optometrist's `render-app.sh` and design-review's `surface-scan.mjs` honour it, and `capture.mjs` and `surface-scan.mjs` take `--as=-`. An empty person still means `CAPTURE_AS`.
+
+### Changed
+
+- **A narrow page header shows the page's name, its parent and icons**
+  - On a title row under 36rem (a phone, or a window under about 900px with the nav panel docked), the header shows the page's own name alone at 16px, and its nearest parent as a link on the line under it; the description and the sync time are hidden there. Its main action shows its icon alone, a 38px square like the "…" beside it, with its words as its accessible name and in a tooltip on hover and keyboard focus. An action without an icon, and a form's Cancel and Save, keep their words at the small size (32px). Wider headers look as before.
+  - **How:** give your page headers' `primary` action a `prefix-icon`, so a narrow header can show it.
+- **`<x-strux::crumb-trail>` is one row that fills its heading**, not inline text, its parents shortening before the page's own name.
+- **The button rules say where an Approve goes**
+  - An action that approves a record, such as an invoice or a month end, is the filled `success` button: the submit of its own small form (`type="submit"`, or in a `<form>`), which the lint passes. A page's main action that only opens a form stays outline.
+- **Form fields are 16px on an iPhone**, so Safari doesn't zoom the page in when you tap one.
+- **`<x-strux::code-chip>` uses role tokens.** It looks as it did in both modes, except its check after a copy in dark mode, now the same deeper green as in light mode (4.4:1 on a card, above the 3:1 an icon needs).
+
+### Fixed
+
+- **A page header no longer cuts off the page's own name** ("Customers / Northwind Traders / Platfo…"): the parents shorten first, and on a narrow title row the name stands alone.
+- **A record's state badge is never cut** when the tabs row is tight, such as at 1024px with the nav panel docked ("ive"). The state, other badges and bookmark always show whole; the IDs give way first, then the tabs scroll. On a phone the row wraps and they take a row of their own. An ID never shows as a sliver: under 20rem of room only the first shows, shortened, and under 7rem none.
+- **A desktop window zoomed to 200% shows the page**, not a message asking for a wider window.
+- **Screen readers no longer announce the docked navigation as a dialog.**
+- **A tap no longer opens a tooltip or a hover popover**, which could make Safari on iPhone and iPad hold the click back.
+- **The select's docs say what `id` names in each form**: by default the button, with the hidden `<select>` as `{id}-value`; with `native`, the `<select>` itself. Nothing renders differently.
+
 ## [0.7.0] - 2026-12-28
 
 ### Breaking
@@ -639,7 +682,8 @@ The first release of Starstrux. Components use the `x-strux::` namespace, such a
   - Rows added to a `form-repeater` were invisible, because Preline's copy of the template row kept its `hidden` class. They show now.
   - `dropdown`, `subnav.dropdown` and `mega-menu` no longer need the app to define `App\View\Support\ActiveLabel`.
 
-[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.7.0...main
+[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.8.0...main
+[0.8.0]: https://github.com/boldlygrow/starstrux/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/boldlygrow/starstrux/compare/0.6.2...0.7.0
 [0.6.2]: https://github.com/boldlygrow/starstrux/compare/0.6.1...0.6.2
 [0.6.1]: https://github.com/boldlygrow/starstrux/compare/0.6.0...0.6.1

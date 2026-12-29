@@ -93,6 +93,10 @@
                         return;
                     }
                     event.preventDefault();
+                    // The panel may be hidden, or a closed drawer (layouts.app.nav-script)
+                    if (root.getClientRects().length === 0) {
+                        window.dispatchEvent(new CustomEvent('strux-show-nav'));
+                    }
                     this.navTabsShow(root, 'search', true);
                     const field = root.querySelector('[data-nav-search-input]');
                     if (field) {

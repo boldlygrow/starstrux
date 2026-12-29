@@ -47,9 +47,11 @@ exports them for the capture script:
 | `SHOTS` | — | — | the session's scratch folder; screenshots never go in the repo |
 
 A sign-in flag on the command line replaces both sign-in variables, so
-`--as "Priya Raman"` works with `CAPTURE_AS` set, and `--as ''` captures
-signed out. `node <this skill's folder>/scripts/capture.mjs --help` lists
-every option.
+`--as "Priya Raman"` works with `CAPTURE_AS` set, and `--as=-` captures
+signed out (as `--as ''` does). In a page list, a person of `-` does the
+same for its page (SKILL.md, "Whole-app render"), so a sign-in page is
+captured signed out with `CAPTURE_AS` exported.
+`node <this skill's folder>/scripts/capture.mjs --help` lists every option.
 
 **Example: SiloStack.** It serves on port 8800, and its development sign-in
 at `/login` lists the seeded people. Avery Chen, the publisher's owner, sees

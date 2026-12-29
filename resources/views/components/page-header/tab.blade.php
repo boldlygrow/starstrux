@@ -26,6 +26,8 @@
     {{ $attributes->class([
         'relative inline-flex shrink-0 items-center gap-x-2 whitespace-nowrap px-1 py-3 text-sm transition-colors',
         'after:absolute after:inset-x-0 after:-bottom-px after:h-0.5',
+        // In the shell the tab fills the bar, whatever its height, and its underline sits inside it, on the bar's line
+        'shell:py-0 shell:after:bottom-0',
         'focus-visible:ring-control rounded-sm focus:outline-hidden focus-visible:ring-2',
         'text-primary-active after:bg-primary-active font-medium' => $active,
         'text-foreground hover:after:bg-border font-normal after:bg-transparent' => ! $active,

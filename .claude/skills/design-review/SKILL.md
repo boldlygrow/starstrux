@@ -47,7 +47,8 @@ It flags:
 - an `icon` on `<x-strux::page-header>`, which shows no icon tile since
   0.2.0;
 - a filled button that submits nothing (`filled-button`): not
-  `type="submit"`, not in a `<form>` or a modal;
+  `type="submit"`, not in a `<form>`, a modal or an inline confirmation
+  (an element marked `data-strux-confirm`, below);
 - a badge inside a card title (`card-title-badge`), and a card
   description of two sentences (`card-description`);
 - margins on components, `@foreach` over literal arrays, and hard-coded
@@ -151,9 +152,19 @@ says why. Tooltips open on keyboard focus too.
 **Hierarchy** (the squint test: blur your eyes)
 
 - One thing is loudest, and it's the main action or the main fact.
-- Filled buttons only submit a form or confirm a dialog (the lint's
-  `filled-button`); a page's main action and calls to action are
-  `secondary-outline`.
+- Filled buttons only submit a form or confirm a dialog or an inline
+  confirmation (the lint's `filled-button`); a page's main action and
+  calls to action are `secondary-outline`.
+- An **inline confirmation** asks its question in place instead of in a
+  dialog: a `<x-strux::card-alert>` titled with the question ("Send
+  INV-0042?"), the consequence in its body, then the confirm, filled and
+  named with the verb ("Send", `danger` for "Delete Entry"), and Cancel
+  (`secondary`), both `size="sm"`. Its container carries
+  `data-strux-confirm`, which tells the lint that the filled button
+  confirms something; nothing else marks the pattern reliably (the title
+  may be bound, Cancel translated). Put the marker on the alert or the
+  element around the buttons, never on a button: a filled button that
+  isn't a confirm still has to answer to the check.
 - Two buttons side by side are the same size; related ones (an action and
   its "…", choices of one thing, Previous / Next, related secondaries) are a
   `button-group`.
@@ -256,7 +267,10 @@ node <this skill's folder>/scripts/surface-scan.mjs --pages pages.txt > "$SHOTS/
 ```
 
 It signs in like the optometrist's `capture.mjs` (`CAPTURE_BASE`,
-`CAPTURE_LOGIN`, `CAPTURE_AS`), prints JSON on stdout and a summary on
+`CAPTURE_LOGIN`, `CAPTURE_AS`), once per person. An empty person means
+`CAPTURE_AS`, and `-` means nobody: that page opens signed out, in a context
+of its own with no cookies, whatever `CAPTURE_AS` holds, so a sign-in page
+is scanned as people see it. It prints JSON on stdout and a summary on
 stderr, one line per failure naming the page, the mode, the element and why,
 and exits 1 on any failure (2 for a usage or sign-in problem), so it can gate
 a pull request.

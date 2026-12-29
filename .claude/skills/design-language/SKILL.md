@@ -244,6 +244,12 @@ Corners stop at 8px. The radius scale itself is capped: `rounded-lg` is 6px,
 - Density: buttons 38px (small 32px, large 44px), fields about 42px, table
   rows 32px with 28px row icon buttons, chips 28px (`h-7`), count pills 20px
   (`h-5`). Pick from these heights; don't create a 34px control.
+- **Phones and tablets are compact by token, not by page.** On a touch screen
+  under 1280px, `theme-compact.css` sets `--spacing` to 80%, and from 744px
+  text a step smaller, so a page reads as if zoomed out. Grids start at one
+  column (`grid sm:grid-cols-3`). Size with the scale (`p-4`,
+  `text-sm`), never in pixels, and a page gets it for free. Never key a
+  smaller size on width alone: a zoomed desktop window is narrow too.
 
 ## States: every interactive thing has all of them
 
@@ -281,7 +287,9 @@ disagree.
   with its sync time (`meta`; other dates go in its cards), and shows its IDs
   as copyable code chips, then its state (`status` + `statusLabel`) and other
   badges, at the right end of the tabs row (the whole bar when there are no
-  tabs).
+  tabs). On a narrow title row (under 36rem) the header does with less by
+  itself: the title is the page's name alone, the line under it its nearest
+  parent, and the main action its icon, its words in a tooltip.
 - **The page header sits on the shell, and almost every page has its bar.** In the
   shell its 60px title row starts at the window's top edge, level with the
   rail's logomark row, and
@@ -295,8 +303,8 @@ disagree.
   row: a simple form, and a list with nothing to split, by exception, its
   reason noted on the page's brief. Beside a
   page with no nav panel the line runs across the rail too. The rail and the
-  panel each have a hairline on their right edge. Below `md` the header goes
-  back into the inset.
+  panel each have a hairline on their right edge. Below `md` the
+  page is one column under a top bar, and the header scrolls with it.
 - **One surface, not two, and every surface has its edge.** The page's
   body draws no panel of its own: each card sits on the shell with its own
   edge, never a card on a white panel. A Filament table on such a page is
@@ -383,7 +391,11 @@ disagree.
 - **Filled buttons only submit.** A filled button (primary, or danger,
   success, warning, tertiary) is a form's submit button (Save Changes,
   Create Workspace at the end of its form) or a dialog's confirm (Delete
-  Workspace), one per form. Everything else is `secondary-outline` (the
+  Workspace), one per form, or the confirm of an inline confirmation, a
+  `card-alert` that asks in place ("Send INV-0042?"), its container
+  marked `data-strux-confirm` ([[design-review]]). An Approve that
+  approves a record (an invoice, a month end) is the submit of its own
+  small form: filled `success`, `type="submit"`. Everything else is `secondary-outline` (the
   white raised `secondary` beside a submit in a form footer): a page's main
   action, though it opens a form ("New Workspace"), an empty state's call to
   action, a card's actions. The design lint's `filled-button` check finds
