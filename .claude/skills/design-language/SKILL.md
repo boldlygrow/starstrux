@@ -244,6 +244,12 @@ Corners stop at 8px. The radius scale itself is capped: `rounded-lg` is 6px,
 - Density: buttons 38px (small 32px, large 44px), fields about 42px, table
   rows 32px with 28px row icon buttons, chips 28px (`h-7`), count pills 20px
   (`h-5`). Pick from these heights; don't create a 34px control.
+- **Phones and tablets are compact by token, not by page.** On a touch screen
+  under 1280px, `theme-compact.css` sets `--spacing` to 80%, and from 744px
+  text a step smaller, so a page reads as if zoomed out. Grids start at one
+  column (`grid sm:grid-cols-3`). Size with the scale (`p-4`,
+  `text-sm`), never in pixels, and a page gets it for free. Never key a
+  smaller size on width alone: a zoomed desktop window is narrow too.
 
 ## States: every interactive thing has all of them
 
@@ -297,8 +303,8 @@ disagree.
   row: a simple form, and a list with nothing to split, by exception, its
   reason noted on the page's brief. Beside a
   page with no nav panel the line runs across the rail too. The rail and the
-  panel each have a hairline on their right edge. Below `md` the header goes
-  back into the inset.
+  panel each have a hairline on their right edge. Below `md` the
+  page is one column under a top bar, and the header scrolls with it.
 - **One surface, not two, and every surface has its edge.** The page's
   body draws no panel of its own: each card sits on the shell with its own
   edge, never a card on a white panel. A Filament table on such a page is

@@ -17,7 +17,7 @@
 .nav-tabs {
     display: flex;
     flex-shrink: 0;
-    height: 2.75rem; /* 44px, level with the page header's bar, so their lines meet */
+    height: calc(var(--spacing) * 11); /* 44px, level with the page header's bar, so their lines meet */
     border-bottom: 1px solid var(--border-base);
 }
 

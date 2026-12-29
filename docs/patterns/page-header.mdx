@@ -115,9 +115,9 @@ tabs. See [Forms](/patterns/forms).
 
 ## On a narrow title row
 
-When the title row is narrower than 36rem, on a phone or beside the nav
-panel in a window under about 900px, the header shows less, and the row
-stays 60px:
+When the title row is narrower than 36rem, on a phone or in a window
+under about 900px with the nav panel docked beside the page, the header
+shows less, and the row stays 60px:
 
 - The title is the page's own name alone, at 16px.
 - The line under it holds only the nearest parent, as a link: the way back.
@@ -174,4 +174,6 @@ row measures its own width.
 The IDs, state and badges keep to one row. When it runs out of room, the
 first ID chip shortens; its full value shows on hover, and its button still
 copies all of it. Beside tabs, the state, the other badges and the bookmark
-always show whole: the IDs give way first, then the tabs scroll.
+always show whole: the IDs give way first (only the first shows under 20rem
+of room, none under 7rem), then the tabs scroll. On a phone the IDs, state
+and badges take a row of their own under the tabs.

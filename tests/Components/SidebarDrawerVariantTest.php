@@ -14,7 +14,7 @@ describe('sidebar drawer', function () {
     it('is a struxDialog drawer that closes itself at md and never opens by itself', function () {
         $html = drawer();
 
-        expect($html)->toMatch('/<dialog\s+id="mobile-nav"\s+data-strux-dialog\s+data-close-at="48rem"\s+x-data="struxDialog"/')
+        expect($html)->toMatch('/<dialog\s+id="mobile-nav"\s+data-strux-dialog\s+data-close-at="46.5rem"\s+x-data="struxDialog"/')
             ->toContain('wire:ignore.self')
             ->toContain('overlay-dialog overlay-drawer')
             ->not->toMatch('/<dialog[^>]*\sopen[\s>]/')->not->toContain('lg:block');

@@ -540,7 +540,7 @@ describe('page-header status and meta', function () {
     it('makes the tabs row the 44px bar in the shell, with the sync time on the description\'s line', function () {
         $html = $this->render('<x-strux::page-header title="Nordhavn Shipping" :crumbs="[]"><x-slot:meta><span>Synced 07:42 UTC</span></x-slot:meta><x-slot:tabs><x-strux::page-header.tab href="/o" active>Overview</x-strux::page-header.tab></x-slot:tabs></x-strux::page-header>');
 
-        expect($html)->toContain('<div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 shell:h-11">')
+        expect($html)->toContain('<div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 max-md:flex-wrap shell:h-11">')
             ->toMatch('/<\/h1>\s*<p[^>]*>\s*<span[^>]*>\s*<span class="[^"]*"><span>Synced 07:42 UTC<\/span>/')
             ->not->toContain('shell:block"></div>');
     });
@@ -564,8 +564,12 @@ describe('page-header status and meta', function () {
             ->and($html)->toMatch('/<span[^>]*class="[^"]*\bshrink-0\b[^"]*"[^>]*>\s*<span>Active<\/span>/')
             ->toContain('<div class="flex shrink-0 items-center gap-2">')
             ->toContain('data-slot="page-header-trailing" class="flex shrink-0 items-center"');
-        // The IDs take only the room left (no width of their own), shortening there, and go whole under 7rem
-        expect($html)->toMatch('/<div class="@container\/ids flex w-0 min-w-0 grow justify-end">\s*<div class="[^"]*\boverflow-hidden\b[^"]*@max-\[7rem\]\/ids:hidden">.*?rsteam_01jfz8q2w7xk4m9d3t6c5vbn0a/s');
+        // The IDs take only the room left (no width of their own), the first shortening; under 20rem only the first
+        // shows, and under 7rem none: an ID goes whole
+        expect($html)->toMatch('/<div class="@container\/ids flex w-0 min-w-0 grow justify-end max-md:justify-start">\s*<div class="[^"]*\boverflow-hidden\b[^"]*@max-xs\/ids:\[&>\*:not\(:first-child\)\]:hidden @max-\[7rem\]\/ids:hidden">.*?rsteam_01jfz8q2w7xk4m9d3t6c5vbn0a/s');
+        // Below md the row wraps: the IDs, state and badges take a row of their own, from its start
+        expect($html)->toContain('<div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 max-md:flex-wrap shell:h-11">')
+            ->and($tail[1] ?? '')->toContain('max-md:w-full max-md:justify-start');
     });
 
     afterEach(fn () => Breadcrumbs::using(null));
@@ -1115,7 +1119,7 @@ describe('the shell', function () {
         $html = $this->render('<x-strux::layouts.app><x-slot:head></x-slot:head><x-slot:rail><x-strux::app-sidebar.rail><x-slot:header><a href="/">Home</a></x-slot:header></x-strux::app-sidebar.rail></x-slot:rail><x-slot:nav><x-strux::app-sidebar.panel /></x-slot:nav><div wire:id="abc"><x-strux::page-header title="Workspaces" :crumbs="[]" /><x-strux::page-body><p id="the-page">Page</p></x-strux::page-body></div></x-strux::layouts.app>');
 
         // No inset of the layout's own: the page's header, then its page-body, which is the inset from md up
-        expect($html)->toMatch('/<main\s+id="main"\s+tabindex="-1"\s+data-shell="page"\s+class="[^"]*\bmax-md:m-2\b[^"]*\bmd:overflow-hidden\b[^"]*"\s*>\s*<div wire:id="abc"><header data-slot="page-header" class="shrink-0 text-foreground">/')
+        expect($html)->toMatch('/<main\s+id="main"\s+tabindex="-1"\s+data-shell="page"\s+class="[^"]*\bmd:overflow-hidden\b[^"]*"\s*>\s*<div wire:id="abc"><header data-slot="page-header" class="shrink-0 text-foreground">/')
             ->toMatch('/<div data-slot="page-body" class="[^"]*\bshell-page:min-h-0 shell-page:flex-1 shell-page:overflow-y-auto"\s*>\s*<p id="the-page">/')
             ->not->toContain('data-shell-header')
             ->toMatch('/<aside aria-label="Primary" class="flex w-16 shrink-0 flex-col border-e border-base">/')
@@ -1134,7 +1138,7 @@ describe('the shell', function () {
         $html = $this->render('<x-strux::layouts.app><x-slot:head></x-slot:head><x-slot:rail><x-strux::app-sidebar.rail><x-slot:header><a href="/">Home</a></x-slot:header></x-strux::app-sidebar.rail></x-slot:rail><x-slot:header><x-strux::page-header title="Fleet" :crumbs="[]" /></x-slot:header><p>Page</p></x-strux::layouts.app>');
 
         // Laravel 13.49's @class writes & as &amp; in the attribute; the browser reads both the same
-        expect(html_entity_decode($html))->toContain('<div class="hidden md:contents [&_[data-rail-header]]:border-b [&_[data-rail-header]]:border-base">')
+        expect(html_entity_decode($html))->toContain('<div class="contents [&_[data-rail-header]]:border-b [&_[data-rail-header]]:border-base">')
             ->toMatch('/<div data-rail-header class="grid h-15 shrink-0 place-items-center"><a href="\/">/');
     });
 
@@ -1150,8 +1154,8 @@ describe('the shell', function () {
     it('defines the shell variant for a header in the layout\'s header slot, from md up', function () {
         $css = (string) file_get_contents(__DIR__ . '/../resources/css/index.css');
 
-        expect($css)->toMatch('/@custom-variant shell \{\s*@media \(width >= 48rem\) \{\s*:where\(\[data-shell-header\], \[data-shell="page"\]:has\(\[data-slot="page-body"\]\)\) & \{\s*@slot;/')
-            ->toMatch('/@custom-variant shell-page \{\s*@media \(width >= 48rem\) \{\s*:where\(\[data-shell="page"\]\) & \{\s*@slot;/')
+        expect($css)->toMatch('/@custom-variant shell \{\s*@media \(width >= theme\(--breakpoint-md\)\) \{\s*:where\(\[data-shell-header\], \[data-shell="page"\]:has\(\[data-slot="page-body"\]\)\) & \{\s*@slot;/')
+            ->toMatch('/@custom-variant shell-page \{\s*@media \(width >= theme\(--breakpoint-md\)\) \{\s*:where\(\[data-shell="page"\]\) & \{\s*@slot;/')
             ->toContain("@import './components/shell.css';");
     });
 
@@ -1420,7 +1424,7 @@ describe('a form\'s Cancel and Save in the page header', function () {
         $html = $this->render('<x-strux::page-header title="New Workspace" :crumbs="[]" form="new-workspace" submit-text="Create Workspace" cancel-href="/workspaces" submit-target="save" />');
 
         expect($html)->not->toContain('role="group"')
-            ->toMatch('/<div data-button-size="md" class="flex shrink-0 items-center gap-2">\s*<a[^>]*href="\/workspaces"[^>]*class="[^"]*\bbtn-secondary\b[^"]*"[^>]*>.*?Cancel.*?<\/a>\s*<button\s+type="submit"\s+class="btn btn-primary" form="new-workspace" wire:target="save"/s');
+            ->toMatch('/<div data-slot="page-header-form" data-button-size="md" class="flex shrink-0 items-center gap-2">\s*<a[^>]*href="\/workspaces"[^>]*class="[^"]*\bbtn-secondary\b[^"]*"[^>]*>.*?Cancel.*?<\/a>\s*<button\s+type="submit"\s+class="btn btn-primary" form="new-workspace" wire:target="save"/s');
     });
 
     it('puts Save last, after the main action and the "…" group', function () {
@@ -1432,7 +1436,7 @@ describe('a form\'s Cancel and Save in the page header', function () {
 
     it('takes custom buttons in its formActions slot', function () {
         expect($this->render('<x-strux::page-header title="New Workspace" :crumbs="[]"><x-slot:formActions><button id="mine">Draft</button></x-slot:formActions></x-strux::page-header>'))
-            ->toMatch('/<div data-button-size="md" class="flex shrink-0 items-center gap-2">\s*<button id="mine">Draft<\/button>/');
+            ->toMatch('/<div data-slot="page-header-form" data-button-size="md" class="flex shrink-0 items-center gap-2">\s*<button id="mine">Draft<\/button>/');
     });
 });
 

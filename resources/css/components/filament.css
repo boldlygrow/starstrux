@@ -62,16 +62,16 @@
 
 /* ----- Table metrics ---------------------------------------------------- */
 .fi-ta {
-    --strux-ta-px: 0.75rem;            /* cell side padding */
-    --strux-ta-py: 0.375rem;           /* cell top/bottom padding */
-    --strux-ta-band-px: 1rem;          /* header / toolbar / footer inset */
-    --strux-ta-head-h: 2rem;           /* column-header row height (sticky offset) */
+    --strux-ta-px: calc(var(--spacing) * 3);      /* 12px: cell side padding */
+    --strux-ta-py: calc(var(--spacing) * 1.5);    /* 6px: cell top/bottom padding */
+    --strux-ta-band-px: calc(var(--spacing) * 4); /* 16px: header / toolbar / footer inset */
+    --strux-ta-head-h: calc(var(--spacing) * 8);  /* 32px: column-header row height (sticky offset) */
     --strux-ta-text: var(--text-sm);   /* cell text: body size */
     --strux-ta-label: 0.6875rem;       /* 11px: column headers, filter labels, filter chips label */
     --strux-ta-grid: var(--color-table-line);
     --strux-ta-col-grid: transparent;  /* vertical cell lines: off by default; ->verticalLines() turns them on */
     --strux-ta-rule: var(--color-border);
-    --strux-ta-header-h: 3.75rem;      /* header band = the app sidebar's h-15 header row */
+    --strux-ta-header-h: calc(var(--spacing) * 15); /* 60px: header band = the app sidebar's h-15 header row */
     /* "This holds a value": a column search with text, the current page. */
     --strux-ta-filled: color-mix(in oklab, var(--color-primary) 12%, transparent);
 }

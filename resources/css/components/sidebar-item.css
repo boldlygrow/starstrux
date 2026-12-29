@@ -77,9 +77,12 @@
 /* Transparent border on both holds the box size so the hover/current border
    doesn't shift siblings when it appears. */
 
-.sidebar-item:not([aria-current="page"]):hover,
-.sidebar-icon:not([aria-current="page"]):not([aria-selected="true"]):hover {
-    color: var(--primary);
+/* Only where the pointer hovers: a touch screen would keep the look on the last row tapped */
+@media (hover: hover) {
+    .sidebar-item:not([aria-current="page"]):hover,
+    .sidebar-icon:not([aria-current="page"]):not([aria-selected="true"]):hover {
+        color: var(--primary);
+    }
 }
 
 .sidebar-item:focus-visible,

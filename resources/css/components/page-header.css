@@ -2,8 +2,8 @@
    The page header on a narrow title row: <x-strux::page-header>
 
    Its title row is a container named `page-header`. While it's narrower
-   than 36rem (a phone, or beside the nav panel in a window under about
-   900px) the title holds only the page's own name and the line under it
+   than 36rem (a phone, or a window under about 900px with the nav panel
+   docked) the title holds only the page's own name and the line under it
    only the nearest parent (utilities in the Blade), and its actions take
    less room, here: the buttons' sizes are component CSS (buttons.css),
    which utilities can't override. Above 36rem nothing changes.

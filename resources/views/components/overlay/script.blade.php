@@ -29,7 +29,7 @@
         `open` prop) or shown with show() leaves the page usable: no
         backdrop, no trap. Escape still closes it while focus is inside
         it, as the WAI-ARIA dialog pattern has it.
-        `data-close-at="48rem"`: the dialog closes itself once the window is
+        `data-close-at="46.5rem"`: the dialog closes itself once the window is
         that wide. A drawer whose layout hides it there (the sidebar drawer
         at md) can't leave an invisible modal over the page, and a panel
         that docks into the layout there (the sidebar at lg, the profile

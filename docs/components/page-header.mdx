@@ -156,7 +156,9 @@ a simple form (one section), or a list without views by exception.
 A wizard form puts its sections in the bar as anchor tabs
 (`href="#hosting"`, to a form section's `id`), none marked active. The eyebrow and the
 `breadcrumb` slot aren't shown there: use `crumbs`. Below `md` the
-header sits in the inset and lays out as described next.
+header scrolls with the page (a form's stays, for its Save), the IDs
+and state take a row under the tabs, and it lays out as described
+next.
 
 The band keeps a 60px minimum and grows when it holds an eyebrow,
 description and meta together. The title doesn't wrap, and the
@@ -165,8 +167,9 @@ shorten first (`<x-strux::crumb-trail>`), and only a name wider than
 the whole row truncates. When the actions don't fit beside a title
 of 12rem, they wrap to their own line under it.
 
-A narrow title row (under 36rem: a phone, or beside the nav panel in
-a window under about 900px) shows less, and the row stays 60px:
+A narrow title row (under 36rem: a phone, or a window under about
+900px with the nav panel docked beside the page) shows less, and
+the row stays 60px:
 - the title is the page's own name alone, at its 16px;
 - the line under it holds only the nearest parent, a link, the way
   back; the description and the sync time go;
@@ -188,9 +191,11 @@ title, the row breaks only when even the shortened chip doesn't fit
 (a narrow window), and on a phone it wraps as it comes. The sync
 time, at the end of the description, truncates with it.
 In the tabs row the state, badges and bookmark always show whole:
-the state is a word. The tabs keep their width while those fit
-beside them, and scroll when they don't; the IDs take the room
-left, the first one shortening, and go whole under 7rem.
+the state is a word. From `md` the tabs keep their width while
+those fit beside them, and scroll when they don't; below it the
+IDs, state and badges have a row of their own. The IDs take the
+room left, the first one shortening; under 20rem of room only the
+first shows, and under 7rem none, so an ID goes whole.
 Tabs are links between pages (or Livewire views), each with its own
 URL, not panels in the page: pass `active` on the current one, and add
 `wire:navigate` if the app uses it. For panels inside one page, use

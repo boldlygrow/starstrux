@@ -47,7 +47,7 @@ function strux_browser_page(string $name, string $html): string
         . '<script src="/vendor/livewire/livewire/dist/livewire.csp.min.js" data-csrf="test" data-update-uri="/livewire/update" data-navigate-once="true"></script>';
 
     // The test app has no Google Fonts directive and no published Livewire assets: drop the one, point at the other.
-    $html = preg_replace('/@googlefonts\([^)]*\)\)?/', '', $html);
+    $html = preg_replace('/^\s*@googlefonts\(.*\)\s*$/m', '', $html);
     $html = preg_replace('#<script[^>]*src="[^"]*livewire[^"]*\.js[^"]*"[^>]*></script>#', '', $html);
 
     if (str_contains($html, '<html')) {

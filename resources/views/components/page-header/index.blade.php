@@ -89,7 +89,9 @@
         A wizard form puts its sections in the bar as anchor tabs
         (`href="#hosting"`, to a form section's `id`), none marked active. The eyebrow and the
         `breadcrumb` slot aren't shown there: use `crumbs`. Below `md` the
-        header sits in the inset and lays out as described next.
+        header scrolls with the page (a form's stays, for its Save), the IDs
+        and state take a row under the tabs, and it lays out as described
+        next.
 
         The band keeps a 60px minimum and grows when it holds an eyebrow,
         description and meta together. The title doesn't wrap, and the
@@ -98,8 +100,9 @@
         the whole row truncates. When the actions don't fit beside a title
         of 12rem, they wrap to their own line under it.
 
-        A narrow title row (under 36rem: a phone, or beside the nav panel in
-        a window under about 900px) shows less, and the row stays 60px:
+        A narrow title row (under 36rem: a phone, or a window under about
+        900px with the nav panel docked beside the page) shows less, and
+        the row stays 60px:
         - the title is the page's own name alone, at its 16px;
         - the line under it holds only the nearest parent, a link, the way
           back; the description and the sync time go;
@@ -121,9 +124,11 @@
         (a narrow window), and on a phone it wraps as it comes. The sync
         time, at the end of the description, truncates with it.
         In the tabs row the state, badges and bookmark always show whole:
-        the state is a word. The tabs keep their width while those fit
-        beside them, and scroll when they don't; the IDs take the room
-        left, the first one shortening, and go whole under 7rem.
+        the state is a word. From `md` the tabs keep their width while
+        those fit beside them, and scroll when they don't; below it the
+        IDs, state and badges have a row of their own. The IDs take the
+        room left, the first one shortening; under 20rem of room only the
+        first shows, and under 7rem none, so an ID goes whole.
         Tabs are links between pages (or Livewire views), each with its own
         URL, not panels in the page: pass `active` on the current one, and add
         `wire:navigate` if the app uses it. For panels inside one page, use
@@ -228,8 +233,8 @@
          shrink to the band's width, so on the narrowest screens they wrap among themselves. --}}
     {{-- In the shell (`shell:`, from md up) the band is exactly 60px and never wraps: the title, one line
          of description ending in the sync time (`meta`), and the actions. Its line meets the nav panel header's. --}}
-    {{-- A container (`page-header`): while it's narrower than 36rem (a phone, or beside the nav panel in a window under
-         about 900px) the title holds only the page's own name, the line under it only the nearest parent, and the
+    {{-- A container (`page-header`): while it's narrower than 36rem (a phone, or a window under about 900px with the nav
+         panel docked) the title holds only the page's own name, the line under it only the nearest parent, and the
          actions take less room (components/page-header.css). The row's width never depends on what's in it, so its
          contents can change with it. --}}
     <div data-slot="page-header-title" class="@container/page-header min-h-15 flex flex-wrap items-center gap-x-4 gap-y-3 border-b px-4 py-2.5 shell:relative shell:h-15 shell:min-h-0 shell:flex-nowrap shell:py-0">
@@ -327,7 +332,7 @@
                 @if ($hasFormActions)
                     {{-- A form's Cancel (muted outline) and Save (filled: it submits), apart from the group: they do
                          different things. Save is rightmost and submits the form by id (`form`), from outside it. --}}
-                    <div data-button-size="md" class="flex shrink-0 items-center gap-2">
+                    <div data-slot="page-header-form" data-button-size="md" class="flex shrink-0 items-center gap-2">
                         @if (isset($formActions) && $formActions->isNotEmpty())
                             {{ $formActions }}
                         @else
@@ -343,23 +348,24 @@
     </div>
 
     @if ($hasTabs)
-        {{-- The tabs keep their full width while the state, badges and bookmark fit beside them; the IDs only take
-             the room left over. When even the state wouldn't fit, the tabs scroll: the state is a word, and stays
-             whole. --}}
-        <div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 shell:h-11">
+        {{-- From md the tabs keep their full width while the state, badges and bookmark fit beside them; the IDs
+             only take the room left over. When even the state wouldn't fit, the tabs scroll: the state is a word,
+             and stays whole. Below md the row wraps, and the IDs, state and badges take a row of their own under the
+             tabs, from its start. --}}
+        <div data-slot="page-header-bar" class="flex items-stretch gap-x-6 border-b px-4 max-md:flex-wrap shell:h-11">
             <nav aria-label="{{ $tabsLabel }}" class="flex min-w-0 gap-x-6 overflow-x-auto">
                 {{ $tabs }}
             </nav>
             @if ($hasTail)
                 {{-- The IDs, then the state and other badges last. Not clipped itself, so it's never narrower than
-                     the state, badges and bookmark; the tabs give way instead. --}}
-                <div class="flex grow items-center justify-end gap-2 py-1.5">
+                     the state, badges and bookmark; the tabs give way instead, or below md the row wraps. --}}
+                <div class="flex grow items-center justify-end gap-2 py-1.5 max-md:w-full max-md:justify-start">
                     @if ($hasIds)
                         {{-- The room the rest leaves (w-0 grow: no width of its own), a container, so the IDs sit at
-                             its end, the first one shortening, and go whole, rather than as a sliver, when it's
-                             under 7rem. --}}
-                        <div class="@container/ids flex w-0 min-w-0 grow justify-end">
-                            <div class="flex min-w-0 items-center gap-2 overflow-hidden *:shrink-0 [&>*:first-child]:shrink @max-[7rem]/ids:hidden">{{ $ids }}</div>
+                             its end (below md, on their own row, its start). The first one shortens; under 20rem of
+                             room only the first shows, and under 7rem none, so an ID goes whole, never as a sliver. --}}
+                        <div class="@container/ids flex w-0 min-w-0 grow justify-end max-md:justify-start">
+                            <div class="flex min-w-0 items-center gap-2 overflow-hidden *:shrink-0 [&>*:first-child]:shrink @max-xs/ids:[&>*:not(:first-child)]:hidden @max-[7rem]/ids:hidden">{{ $ids }}</div>
                         </div>
                     @endif
                     @if ($hasStatus)
