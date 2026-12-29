@@ -800,6 +800,17 @@ describe('code-chip', function () {
             ->and($bare)->not->toContain('code-chip-prefix');
     });
 
+    it('draws in role tokens, with nothing set for dark mode alone', function () {
+        // The chip's own markup, without its script
+        $html = strstr($this->render('<x-strux::code-chip value="okgrp_01abc" prefix="id" />'), '<script', true);
+
+        expect($html)->not->toContain('dark:')
+            ->not->toMatch('/\b(?:border-border|border-line-\d|bg-card|text-foreground)\b/')
+            ->toMatch('/<span\s+x-data="copyText"[^>]*class="[^"]*\bborder-base\b/')
+            ->toMatch('/data-slot="code-chip-prefix" class="[^"]*\bbg-base\b[^"]*\bborder-base\b/')
+            ->toMatch('/<code class="[^"]*\btext-default\b/');
+    });
+
     it('uses only CSP-safe expressions in its Alpine attributes', function () {
         preg_match_all('/\s(x-[a-z:.-]+|@[a-z.-]+)="([^"]*)"/', $this->render('<x-strux::code-chip value="x" />'), $m);
 

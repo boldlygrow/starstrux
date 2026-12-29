@@ -38,13 +38,13 @@
 <span
     x-data="copyText"
     data-copy-text="{{ $value }}"
-    {{ $attributes->class(['inline-flex max-w-full min-w-0 items-stretch overflow-hidden rounded-md border border-border align-middle font-mono text-xs dark:border-line-2']) }}
+    {{ $attributes->class(['inline-flex max-w-full min-w-0 items-stretch overflow-hidden rounded-md border border-base align-middle font-mono text-xs']) }}
 >
     @if (filled($prefix))
-        <span data-slot="code-chip-prefix" class="text-subtle bg-card flex shrink-0 items-center border-e border-border px-2 dark:border-line-2">{{ $prefix }}</span>
+        <span data-slot="code-chip-prefix" class="text-subtle bg-base flex shrink-0 items-center border-e border-base px-2">{{ $prefix }}</span>
     @endif
     <span class="bg-muted flex min-w-0 items-center gap-x-1.5 py-1 ps-2.5 pe-1.5">
-        <code class="truncate text-foreground" title="{{ $value }}">{{ $value }}</code>
+        <code class="truncate text-default" title="{{ $value }}">{{ $value }}</code>
         <button
             type="button"
             class="text-icon-subtle hover:text-default inline-flex size-4.5 shrink-0 items-center justify-center rounded-sm focus-visible:outline-2 focus-visible:outline-control"
@@ -53,7 +53,7 @@
             x-on:click="copy()"
         >
             <x-icon name="phosphor-copy" class="size-3.5" aria-hidden="true" x-show="!copied" />
-            <x-icon name="phosphor-check" class="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" x-show="copied" x-cloak />
+            <x-icon name="phosphor-check" class="size-3.5 text-emerald-600" aria-hidden="true" x-show="copied" x-cloak />
         </button>
     </span>
     <span class="sr-only" role="status" aria-live="polite"><span x-show="copied" x-cloak>Copied</span></span>
