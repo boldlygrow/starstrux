@@ -267,7 +267,10 @@ node <this skill's folder>/scripts/surface-scan.mjs --pages pages.txt > "$SHOTS/
 ```
 
 It signs in like the optometrist's `capture.mjs` (`CAPTURE_BASE`,
-`CAPTURE_LOGIN`, `CAPTURE_AS`), prints JSON on stdout and a summary on
+`CAPTURE_LOGIN`, `CAPTURE_AS`), once per person. An empty person means
+`CAPTURE_AS`, and `-` means nobody: that page opens signed out, in a context
+of its own with no cookies, whatever `CAPTURE_AS` holds, so a sign-in page
+is scanned as people see it. It prints JSON on stdout and a summary on
 stderr, one line per failure naming the page, the mode, the element and why,
 and exits 1 on any failure (2 for a usage or sign-in problem), so it can gate
 a pull request.

@@ -245,9 +245,12 @@ tables, and tables with no edge.
 1. **A page list** in the product (it names the product's routes and seeded
    people, so it never goes into Starstrux), one page per line as
    `name|path|person`. `person` is who to sign in as for that page; empty
-   means `$CAPTURE_AS`. Lines starting with `#` are comments. List every page
+   means `$CAPTURE_AS`, and `-` means nobody: the page opens signed out, in a
+   new browser with no cookies, whatever `$CAPTURE_AS` holds (`sign-in|/login|-`,
+   which a signed-in capture would never see, since the app sends a signed-in
+   person on). Lines starting with `#` are comments. List every page
    kind once: each list, a record and each of its tabs, each form, settings,
-   the empty states that matter.
+   the empty states that matter, and the pages people see signed out.
 2. **Render it** before the change and after, into separate folders:
    ```bash
    bash <this skill's folder>/scripts/render-app.sh pages.txt "$SHOTS/before"

@@ -23,11 +23,14 @@ const HELP = `Check the shell's surfaces on every page of a product built on Sta
 
 Which pages
   --pages <file>        a page list, one page per line as name|path|person (the optometrist's
-                        whole-app render uses the same file; person empty: $CAPTURE_AS)
+                        whole-app render uses the same file). person empty: $CAPTURE_AS; "-":
+                        nobody, so the page opens signed out (a sign-in page, a public page) in a
+                        new context with no cookies, whatever $CAPTURE_AS holds
   --path <path>         one page instead
   --base <url>          the running app      [$CAPTURE_BASE, default http://127.0.0.1:8000]
   --login <path|url>    the sign-in page     [$CAPTURE_LOGIN, default /login]
-  --as <text>           who to sign in as    [$CAPTURE_AS]; --as-selector <css> [$CAPTURE_AS_SELECTOR]
+  --as <text>           who to sign in as    [$CAPTURE_AS]; --as-selector <css> [$CAPTURE_AS_SELECTOR];
+                        --as=- for nobody
 
 How
   --modes <list>        light,dark (default) or one of them
@@ -53,6 +56,10 @@ const LINE_BAR = 104;
 const GUTTER = 16;
 
 class Stop extends Error {}
+
+// The person that opens a page signed out: a dash, which no one is called, where an empty field means
+// $CAPTURE_AS. The optometrist's capture.mjs and render-app.sh read it the same way.
+const SIGNED_OUT = '-';
 
 function options() {
     let parsed;
@@ -81,11 +88,12 @@ function options() {
     }
     const env = process.env;
     const flagged = v.as !== undefined || v['as-selector'] !== undefined;
+    const signedOut = (flagged ? v.as : env.CAPTURE_AS) === SIGNED_OUT;
     const o = {
         base: (v.base || env.CAPTURE_BASE || 'http://127.0.0.1:8000').replace(/\/+$/, ''),
         login: v.login || env.CAPTURE_LOGIN || '/login',
-        as: flagged ? v.as : env.CAPTURE_AS,
-        asSelector: flagged ? v['as-selector'] : env.CAPTURE_AS_SELECTOR,
+        as: signedOut ? '' : (flagged ? v.as : env.CAPTURE_AS),
+        asSelector: signedOut ? undefined : (flagged ? v['as-selector'] : env.CAPTURE_AS_SELECTOR),
         modes: (v.modes || 'light,dark').split(',').map((m) => m.trim()).filter(Boolean),
         width: Number(v.width ?? 1440),
         height: Number(v.height ?? 900),
@@ -356,22 +364,24 @@ async function main() {
     const results = [];
     try {
         for (const mode of o.modes) {
+            const open = async () => (await browser.newContext({
+                viewport: { width: o.width, height: o.height },
+                colorScheme: mode,
+                reducedMotion: 'reduce',
+            })).newPage();
             const contexts = new Map();
             for (const p of o.pages) {
+                // A "-" person opens the page signed out: a context of its own, no cookies, no sign-in
+                const signedOut = p.person === SIGNED_OUT;
                 const person = p.person || o.as || '';
                 const key = person || (o.asSelector ? `selector:${o.asSelector}` : '');
-                if (!contexts.has(key)) {
-                    const context = await browser.newContext({
-                        viewport: { width: o.width, height: o.height },
-                        colorScheme: mode,
-                        reducedMotion: 'reduce',
-                    });
-                    const page = await context.newPage();
+                if (!signedOut && !contexts.has(key)) {
+                    const page = await open();
                     if (person || o.asSelector) await signIn(page, o, person);
                     contexts.set(key, page);
                 }
-                const page = contexts.get(key);
-                const entry = { name: p.name, path: p.path, mode };
+                const page = signedOut ? await open() : contexts.get(key);
+                const entry = { name: p.name, path: p.path, mode, ...(signedOut ? { signedOut } : {}) };
                 try {
                     await page.goto(absolute(o, p.path), { waitUntil: 'networkidle' });
                     await page.evaluate(() => document.fonts.ready);
@@ -382,6 +392,7 @@ async function main() {
                 } catch (error) {
                     entry.error = error.message.split('\n')[0];
                 }
+                if (signedOut) await page.context().close();
                 results.push(entry);
             }
             for (const page of contexts.values()) await page.context().close();
