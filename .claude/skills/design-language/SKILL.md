@@ -385,7 +385,9 @@ disagree.
   Create Workspace at the end of its form) or a dialog's confirm (Delete
   Workspace), one per form, or the confirm of an inline confirmation, a
   `card-alert` that asks in place ("Send INV-0042?"), its container
-  marked `data-strux-confirm` ([[design-review]]). Everything else is `secondary-outline` (the
+  marked `data-strux-confirm` ([[design-review]]). An Approve that
+  approves a record (an invoice, a month end) is the submit of its own
+  small form: filled `success`, `type="submit"`. Everything else is `secondary-outline` (the
   white raised `secondary` beside a submit in a form footer): a page's main
   action, though it opens a form ("New Workspace"), an empty state's call to
   action, a card's actions. The design lint's `filled-button` check finds

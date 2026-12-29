@@ -14,7 +14,7 @@ function designLintLines(string $fixture, string $rule): array
     return array_map('intval', $m[1]);
 }
 
-it('passes a filled button that confirms an inline confirmation, and flags the rest', function () {
+it('passes a filled button that confirms an inline confirmation or submits a form, Approve included, and flags the rest', function () {
     $lines = file(__DIR__ . '/fixtures/design-lint/filled-buttons.blade.php');
     // Each flagged button is on the line after its "flagged" comment
     $expected = [];
@@ -24,6 +24,6 @@ it('passes a filled button that confirms an inline confirmation, and flags the r
         }
     }
 
-    expect($expected)->toHaveCount(2)
+    expect($expected)->toHaveCount(3)
         ->and(designLintLines('filled-buttons.blade.php', 'filled-button'))->toBe($expected);
 });

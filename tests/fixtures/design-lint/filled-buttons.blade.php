@@ -21,6 +21,14 @@
     <x-strux::button size="sm" text="Review Requests" />
 </x-strux::card-alert>
 
+{{-- A record's Approve, the submit of its own small form: filled success passes, in a form or as type="submit" --}}
+<form wire:submit="approve">
+    <x-strux::button variant="success" text="Approve Invoice" />
+</form>
+<x-strux::button type="submit" variant="success" form="approve-month-end" text="Approve Month End" />
+{{-- flagged: an Approve that submits nothing --}}
+<x-strux::button variant="success" text="Approve" wire:click="approve" />
+
 <x-strux::card-alert severity="info" title="Nothing to Confirm" data-strux-confirm />
 {{-- flagged: a page's main action, after a marked tag that holds nothing --}}
 <x-strux::button text="New Workspace" />
