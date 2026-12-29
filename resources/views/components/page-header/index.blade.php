@@ -90,9 +90,13 @@
         header sits in the inset and lays out as described next.
 
         The band keeps a 60px minimum and grows when it holds an eyebrow,
-        description and meta together. The title doesn't wrap; long titles
-        truncate. When the actions don't fit beside a title of 12rem (on a
-        phone), they wrap to their own line under it.
+        description and meta together. The title doesn't wrap, and the
+        page's own name stays whole while its parents give way: they
+        shorten first, and while the title is narrower than 24rem (a phone,
+        or beside the nav panel in a small window) only the nearest parent
+        shows, as the way back (<x-strux::crumb-trail>). Only a name wider
+        than the whole row truncates. When the actions don't fit beside a
+        title of 12rem (on a phone), they wrap to their own line under it.
 
         The IDs, state and badges keep to one row, under the title or in
         the tabs row: when it runs out of room the first ID chip shortens
@@ -204,7 +208,8 @@
                 <p class="eyebrow text-xs shell:hidden">{{ $eyebrow }}</p>
             @endif
 
-            <h1 class="font-heading min-w-0 truncate text-h1 font-semibold">
+            {{-- A container, so the trail shows only the nearest parent while the heading is narrower than 24rem --}}
+            <h1 class="font-heading @container/crumb-trail min-w-0 truncate text-h1 font-semibold">
                 <x-strux::crumb-trail :crumbs="$crumbs">{{ $title }}</x-strux::crumb-trail>
             </h1>
 

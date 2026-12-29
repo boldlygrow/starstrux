@@ -89,7 +89,7 @@ describe('page-header', function () {
 
         expect($html)
             ->toContain('data-slot="page-header"')
-            ->toMatch('/<h1[^>]*>\s*<span>Directory Users<\/span>\s*<\/h1>/')
+            ->toMatch('/<h1[^>]*>\s*<span data-slot="crumb-trail"[^>]*>\s*<span data-slot="crumb-trail-title"[^>]*>Directory Users<\/span>\s*<\/span>\s*<\/h1>/')
             ->toContain('Everyone your sources know about.')
             ->toContain('Import Users')
             ->not->toContain('<nav')
@@ -588,15 +588,44 @@ describe('page-header status and meta', function () {
 
         preg_match('/<h1[^>]*>.*?<\/h1>/s', $html, $h1);
         expect($h1[0])
-            ->toMatch('/<a href="\/okta"[^>]*>Okta<\/a>.*?<a href="\/okta\/groups"[^>]*>Groups<\/a>.*?<span>dept-eng<\/span>/s')
-            ->toContain('aria-hidden="true">/</span>');
+            ->toMatch('/<a href="\/okta"[^>]*>Okta<\/a>.*?<a href="\/okta\/groups"[^>]*>Groups<\/a>.*?<span data-slot="crumb-trail-title"[^>]*>dept-eng<\/span>/s')
+            ->toMatch('/aria-hidden="true"> <span[^>]*>\/<\/span> <\/span>/');
         expect($html)->not->toContain('Okta Group');
     });
 
     it('sets the whole breadcrumb title at text-h1, parents included', function () {
         $html = $this->render('<x-strux::page-header title="Nordhavn Shipping" :crumbs="[[\'label\' => \'Workspaces\', \'href\' => \'/workspaces\']]" />');
 
-        expect($html)->toMatch('/<h1 class="[^"]*\btext-h1\b[^"]*">\s*<a href="\/workspaces"/')->not->toMatch('/<h1 class="[^"]*\btext-sm\b/');
+        expect($html)->toMatch('/<h1 class="[^"]*\btext-h1\b[^"]*">\s*<span data-slot="crumb-trail"[^>]*>\s*<span data-slot="crumb-trail-parents"[^>]*>\s*<a href="\/workspaces"/')
+            ->not->toMatch('/<h1 class="[^"]*\btext-sm\b/');
+    });
+
+    it('keeps the page\'s own name whole: the parents are what shorten, and a narrow title shows only the nearest', function () {
+        $html = $this->render(<<<'BLADE'
+            <x-strux::page-header title="Platform Team" :crumbs="[['label' => 'Customers', 'href' => '/customers'], ['label' => 'Northwind Traders', 'href' => '/customers/northwind']]" />
+        BLADE);
+        $tag = function (string $pattern) use ($html): string {
+            preg_match($pattern, $html, $m);
+
+            return $m[0] ?? '';
+        };
+
+        // The h1 is the container the trail measures
+        expect($tag('/<h1 [^>]*>/'))->toContain('@container/crumb-trail');
+        // The title never shrinks: it keeps its width and truncates only when it alone is wider than the heading
+        $title = $tag('/<span data-slot="crumb-trail-title"[^>]*>/');
+        expect($title)->toMatch('/class="[^"]*\bshrink-0\b/')->toMatch('/class="[^"]*\bmax-w-full\b/')
+            ->not->toMatch('/class="[^"]*\bmin-w-0\b/');
+        // The parents shrink, each to an ellipsis no narrower than a 24px target, and clip from the start edge
+        expect($tag('/<span data-slot="crumb-trail-parents"[^>]*>/'))->toMatch('/class="[^"]*\bmin-w-0\b[^"]*\bjustify-end\b[^"]*\boverflow-hidden\b/');
+        $customers = $tag('/<a href="\/customers"[^>]*>/');
+        $northwind = $tag('/<a href="\/customers\/northwind"[^>]*>/');
+        expect($customers)->toMatch('/class="[^"]*\bmin-w-6 truncate\b/')
+            ->and($northwind)->toMatch('/class="[^"]*\bmin-w-6 truncate\b/')
+            // Under 24rem the outer parent and its slash go; the nearest stays, as the way back
+            ->and($customers)->toContain('@max-sm/crumb-trail:hidden')
+            ->and($northwind)->not->toContain('@max-sm/crumb-trail:hidden');
+        expect(substr_count($html, '@max-sm/crumb-trail:hidden'))->toBe(2);
     });
 
     it('keeps the IDs and state on one row under the title, so the state never wraps to a row of its own', function () {
@@ -965,7 +994,7 @@ describe('type: titles 600, labels 500, body and supporting text 400', function 
 
     it('sets the page title at 600', function () {
         expect($this->render('<x-strux::page-header title="Directory Users" :crumbs="[]" />'))
-            ->toMatch('/<h1 class="[^"]*font-semibold[^"]*">\s*<span[^>]*>\s*Directory Users\s*<\/span>\s*<\/h1>/');
+            ->toMatch('/<h1 class="[^"]*font-semibold[^"]*">\s*<span[^>]*>\s*<span[^>]*>\s*Directory Users\s*<\/span>\s*<\/span>\s*<\/h1>/');
     });
 
     it('sets checkbox and radio labels at 500 in the text colour, with or without a description', function (string $blade) {

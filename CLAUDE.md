@@ -297,7 +297,7 @@ boot them). CI runs it on every pull request and on `main` (`.github/workflows/t
 ```php
 it('renders a list page header with one primary action', function () {
     expect($this->render('<x-strux::page-header title="Directory Users" :crumbs="[]" />'))
-        ->toMatch('/<h1[^>]*>\s*<span[^>]*>\s*Directory Users\s*<\/span>\s*<\/h1>/');
+        ->toMatch('/<h1[^>]*>.*?<span data-slot="crumb-trail-title"[^>]*>\s*Directory Users\s*<\/span>/s');
 });
 ```
 
