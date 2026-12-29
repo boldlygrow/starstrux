@@ -93,7 +93,7 @@ Also `cancelHref` in PHP.
 | `badges` | status badges (`<x-strux::badge rounded="md">`), after the state |
 | `trailing` | a small icon toggle at the bar's right end, after the state and badges: `<x-strux::page-header.bookmark>` |
 | `meta` | short facts in mono, the sync time and dates, at the end of the description's line (a dot between each) |
-| `primary` | the page's main action, the one it's for (New Workspace, Open App): a secondary-outline button. Filled buttons only submit a form |
+| `primary` | the page's main action, the one it's for (New Workspace, Open App): a secondary-outline button, with a `prefix-icon` so a narrow header can show it as its icon alone (see Notes). Filled buttons only submit a form |
 | `menu` | `<x-strux::dropdown.item>` rows for the "\{Title\} Actions" menu, the "…" joined after the main action: every other action, a destructive one last |
 | `actions` | older, more buttons between the main action and the "…". Put them in `menu` instead |
 | `tabs` | `<x-strux::page-header.tab>` links, in a row under the band |
@@ -161,12 +161,24 @@ header sits in the inset and lays out as described next.
 The band keeps a 60px minimum and grows when it holds an eyebrow,
 description and meta together. The title doesn't wrap, and the
 page's own name stays whole while its parents give way: they
-shorten first, and while the title is narrower than 24rem (a phone,
-or beside the nav panel in a small window) only the nearest parent
-shows, as the way back, and the trail steps down to 14px
-(`<x-strux::crumb-trail>`). The row stays 60px. Only a name wider
-than the whole row truncates. When the actions don't fit beside a
-title of 12rem (on a phone), they wrap to their own line under it.
+shorten first (`<x-strux::crumb-trail>`), and only a name wider than
+the whole row truncates. When the actions don't fit beside a title
+of 12rem, they wrap to their own line under it.
+
+A narrow title row (under 36rem: a phone, or beside the nav panel in
+a window under about 900px) shows less, and the row stays 60px:
+- the title is the page's own name alone, at its 16px;
+- the line under it holds only the nearest parent, a link, the way
+  back; the description and the sync time go;
+- the main action, when it's one button with an icon and words,
+  shows its icon alone, the same 38px square as the "…" it joins.
+  Its words stay its accessible name (`aria-label`) and show in a
+  tooltip on hover and keyboard focus. An action without an icon,
+  and a form's Cancel and Save, keep their words a size down
+  (32px), the "…" with them.
+Above 36rem nothing changes. The title row is a container named
+`page-header` for it, and the sizes are in
+`resources/css/components/page-header.css`.
 
 The IDs, state and badges keep to one row, under the title or in
 the tabs row: when it runs out of room the first ID chip shortens

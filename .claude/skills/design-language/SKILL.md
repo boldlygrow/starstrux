@@ -281,7 +281,9 @@ disagree.
   with its sync time (`meta`; other dates go in its cards), and shows its IDs
   as copyable code chips, then its state (`status` + `statusLabel`) and other
   badges, at the right end of the tabs row (the whole bar when there are no
-  tabs).
+  tabs). On a narrow title row (under 36rem) the header does with less by
+  itself: the title is the page's name alone, the line under it its nearest
+  parent, and the main action its icon, its words in a tooltip.
 - **The page header sits on the shell, and almost every page has its bar.** In the
   shell its 60px title row starts at the window's top edge, level with the
   rail's logomark row, and

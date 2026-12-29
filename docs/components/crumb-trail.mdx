@@ -29,7 +29,7 @@ The page's own title.
 ## Examples
 
 ```blade
-<h1 class="@container/crumb-trail text-h1 truncate">
+<h1 class="text-h1 truncate">
     <x-strux::crumb-trail :crumbs="[['label' => 'Okta', 'href' => route('okta.overview')], ['label' => 'Groups', 'href' => route('okta.group.index')]]">dept-eng</x-strux::crumb-trail>
 </h1>
 ```
@@ -41,13 +41,9 @@ when room runs out the parents give way first. Each one shortens
 with an ellipsis, to no less than 24px so it stays a target, and
 when even that doesn't fit, the outermost go out of sight first.
 The title shortens only when it alone is wider than the heading.
-
-In a heading that's a container named `crumb-trail`
-(`@container/crumb-trail`, as the page header's `<h1>` is), while the
-heading is narrower than 24rem (on a phone, and beside the nav panel
-in a small window) only the nearest parent shows, as the way back
-one level up, and the whole trail steps down a size, to 14px
-(`text-base`) from the page header's 16px, its weights unchanged.
+On a narrow page header the title row shows the page's own name
+alone, and the nearest parent moves to the line under it
+(`<x-strux::page-header>`).
 
 <Visibility for="agents">
 Source: `resources/views/components/crumb-trail/index.blade.php`. The docblock at the top of each file is the source of truth for its props, slots and examples, and this page is generated from them by `bin/docs-components`. When they disagree, trust the docblock, and the component's `@props` for the exact defaults.

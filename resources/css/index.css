@@ -97,6 +97,7 @@
 @import './components/markdown.css';
 @import './components/overlay.css';
 @import './components/nav-tabs.css';
+@import './components/page-header.css';
 @import './components/sidebar-primary.css';
 @import './components/sidebar-item.css';
 @import './components/surfaces.css';

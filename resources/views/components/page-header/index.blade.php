@@ -60,8 +60,10 @@
         meta          short facts in mono, the sync time and dates, at the
                       end of the description's line (a dot between each)
         primary       the page's main action, the one it's for (New
-                      Workspace, Open App): a secondary-outline button.
-                      Filled buttons only submit a form
+                      Workspace, Open App): a secondary-outline button,
+                      with a `prefix-icon` so a narrow header can show it
+                      as its icon alone (see Notes). Filled buttons only
+                      submit a form
         menu          <x-strux::dropdown.item> rows for the "{Title} Actions" menu,
                       the "…" joined after the main action: every other
                       action, a destructive one last
@@ -92,12 +94,24 @@
         The band keeps a 60px minimum and grows when it holds an eyebrow,
         description and meta together. The title doesn't wrap, and the
         page's own name stays whole while its parents give way: they
-        shorten first, and while the title is narrower than 24rem (a phone,
-        or beside the nav panel in a small window) only the nearest parent
-        shows, as the way back, and the trail steps down to 14px
-        (<x-strux::crumb-trail>). The row stays 60px. Only a name wider
-        than the whole row truncates. When the actions don't fit beside a
-        title of 12rem (on a phone), they wrap to their own line under it.
+        shorten first (<x-strux::crumb-trail>), and only a name wider than
+        the whole row truncates. When the actions don't fit beside a title
+        of 12rem, they wrap to their own line under it.
+
+        A narrow title row (under 36rem: a phone, or beside the nav panel in
+        a window under about 900px) shows less, and the row stays 60px:
+        - the title is the page's own name alone, at its 16px;
+        - the line under it holds only the nearest parent, a link, the way
+          back; the description and the sync time go;
+        - the main action, when it's one button with an icon and words,
+          shows its icon alone, the same 38px square as the "…" it joins.
+          Its words stay its accessible name (`aria-label`) and show in a
+          tooltip on hover and keyboard focus. An action without an icon,
+          and a form's Cancel and Save, keep their words a size down
+          (32px), the "…" with them.
+        Above 36rem nothing changes. The title row is a container named
+        `page-header` for it, and the sizes are in
+        `resources/css/components/page-header.css`.
 
         The IDs, state and badges keep to one row, under the title or in
         the tabs row: when it runs out of room the first ID chip shortens
@@ -195,6 +209,15 @@
     // shell, in the bar under it). The sync time and dates (`meta`) end the description's line.
     $hasTrailing = isset($trailing) && $trailing->isNotEmpty();
     $hasTail = $hasStatus || $hasBadges || $hasIds || $hasTrailing;
+    // The nearest parent, which a narrow title row shows on the line under the page's name
+    $nearest = $crumbs === [] ? null : $crumbs[array_key_last($crumbs)];
+    // A narrow title row shows the main action as its icon alone, its label its name and its tooltip, when it's one
+    // button with an icon and words and no form's Cancel and Save sit beside it. Otherwise the buttons keep their
+    // words, a size down.
+    $actionLabel = $hasPrimary && ! $hasActions && ! $hasFormActions
+        ? \BoldlyGrow\Starstrux\View\Support\HeaderAction::label((string) $primary)
+        : null;
+    $narrowActions = $actionLabel !== null ? 'icon' : ($hasPrimary || $hasActions || $hasFormActions ? 'small' : null);
 @endphp
 
 <header data-slot="page-header" {{ $attributes->class(['shrink-0 text-foreground']) }}>
@@ -205,7 +228,11 @@
          shrink to the band's width, so on the narrowest screens they wrap among themselves. --}}
     {{-- In the shell (`shell:`, from md up) the band is exactly 60px and never wraps: the title, one line
          of description ending in the sync time (`meta`), and the actions. Its line meets the nav panel header's. --}}
-    <div data-slot="page-header-title" class="min-h-15 flex flex-wrap items-center gap-x-4 gap-y-3 border-b px-4 py-2.5 shell:relative shell:h-15 shell:min-h-0 shell:flex-nowrap shell:py-0">
+    {{-- A container (`page-header`): while it's narrower than 36rem (a phone, or beside the nav panel in a window under
+         about 900px) the title holds only the page's own name, the line under it only the nearest parent, and the
+         actions take less room (components/page-header.css). The row's width never depends on what's in it, so its
+         contents can change with it. --}}
+    <div data-slot="page-header-title" class="@container/page-header min-h-15 flex flex-wrap items-center gap-x-4 gap-y-3 border-b px-4 py-2.5 shell:relative shell:h-15 shell:min-h-0 shell:flex-nowrap shell:py-0">
         <div class="flex min-w-0 flex-1 basis-48 flex-col gap-0.5 shell:gap-0">
             @if ($hasBreadcrumb)
                 <div class="text-xs shell:hidden">{{ $breadcrumb }}</div>
@@ -213,17 +240,26 @@
                 <p class="eyebrow text-xs shell:hidden">{{ $eyebrow }}</p>
             @endif
 
-            {{-- A container, so the trail shows only the nearest parent, a size down, while the heading is narrower
-                 than 24rem --}}
-            <h1 class="font-heading @container/crumb-trail min-w-0 truncate text-h1 font-semibold">
+            <h1 class="font-heading min-w-0 truncate text-h1 font-semibold @max-xl/page-header:[&_[data-slot=crumb-trail-parents]]:hidden">
                 <x-strux::crumb-trail :crumbs="$crumbs">{{ $title }}</x-strux::crumb-trail>
             </h1>
 
-            @if (filled($description) || $hasMeta)
-                {{-- The sync time and dates (`meta`) end the description's line, in mono, a dot between each --}}
-                <p class="truncate text-sm font-normal">
-                    @if (filled($description)){{ $description }}@endif
-                    @if ($hasMeta)@if (filled($description))<span class="text-subtle" aria-hidden="true"> · </span>@endif<span class="text-subtle font-mono text-xs [&>*+*]:before:content-['_·_']">{{ $meta }}</span>@endif
+            @if (filled($description) || $hasMeta || $nearest !== null)
+                {{-- The sync time and dates (`meta`) end the description's line, in mono, a dot between each. On a
+                     narrow title row the line holds the nearest parent alone, the way back, and the description and
+                     times go. --}}
+                <p @class([
+                    'truncate text-sm font-normal',
+                    'hidden @max-xl/page-header:block' => ! filled($description) && ! $hasMeta,
+                    '@max-xl/page-header:hidden' => $nearest === null,
+                ])>
+                    @if ($nearest !== null)
+                        <span data-slot="page-header-parent" class="hidden @max-xl/page-header:inline">@if (filled($nearest['href'] ?? null))<x-strux::text-link :href="$nearest['href']" class="font-medium">{{ $nearest['label'] }}</x-strux::text-link>@else<span class="text-subtle font-medium">{{ $nearest['label'] }}</span>@endif</span>
+                    @endif
+                    @if (filled($description) || $hasMeta)
+                        <span class="@max-xl/page-header:hidden">@if (filled($description)){{ $description }}@endif
+                        @if ($hasMeta)@if (filled($description))<span class="text-subtle" aria-hidden="true"> · </span>@endif<span class="text-subtle font-mono text-xs [&>*+*]:before:content-['_·_']">{{ $meta }}</span>@endif</span>
+                    @endif
                 </p>
             @endif
 
@@ -252,12 +288,15 @@
         </div>
 
         @if ($hasActions || $hasPrimary || $hasMenu || $hasFormActions)
-            <div class="flex max-w-full flex-wrap items-center gap-2 shell:shrink-0 shell:flex-nowrap">
+            <div data-slot="page-header-actions" @if ($narrowActions) data-narrow="{{ $narrowActions }}" @endif class="flex max-w-full flex-wrap items-center gap-2 shell:shrink-0 shell:flex-nowrap">
                 {{-- The page's main action (`primary`), any other `actions`, then the "…" menu with the rest, joined in one
                      group: every one an outline button, 38px, whatever a page passes --}}
                 @if ($hasActions || $hasPrimary || $hasMenu)
                 <x-strux::button-group size="md" variant="secondary-outline" :aria-label="$titleText !== '' ? $titleText : 'Page'" class="max-w-full shrink-0">
-                    @if ($hasPrimary)
+                    @if ($actionLabel !== null)
+                        {{-- Its label names it and is its tooltip, which shows only while the label doesn't --}}
+                        <x-strux::tooltip :text="$actionLabel" data-slot="page-header-action">{!! \BoldlyGrow\Starstrux\View\Support\HeaderAction::named((string) $primary, $actionLabel) !!}</x-strux::tooltip>
+                    @elseif ($hasPrimary)
                         {{ $primary }}
                     @endif
                     @if ($hasActions)

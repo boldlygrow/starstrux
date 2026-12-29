@@ -50,6 +50,8 @@ exception.
 
 The title is the page's breadcrumb in 16px Libre Franklin at 600: its parents as text links,
 then the page in ink. There's no separate breadcrumb row and no icon tile.
+When room runs out the parents shorten first, so the page's own name stays
+whole.
 
 <ResponseField name="crumbs" type="array" default="null">
   The page's parents, outermost first: `[['label' => 'Workspaces', 'href' => '/workspaces']]`.
@@ -111,6 +113,24 @@ Livewire's `wire:submit` included; `submit-target` shows its spinner while
 that action runs. A wizard form also puts its sections in the bar as anchor
 tabs. See [Forms](/patterns/forms).
 
+## On a narrow title row
+
+When the title row is narrower than 36rem, on a phone or beside the nav
+panel in a window under about 900px, the header shows less, and the row
+stays 60px:
+
+- The title is the page's own name alone, at 16px.
+- The line under it holds only the nearest parent, as a link: the way back.
+  The description and the sync time go.
+- The main action shows its icon alone, the same 38px square as the "…"
+  beside it. Its words stay its name for screen readers, and show in a
+  tooltip on hover and keyboard focus, so give it a `prefix-icon`.
+- An action without an icon, and a form's Cancel and Save, keep their words
+  at the small size (32px), and the "…" goes with them.
+
+Above 36rem the header is as described above. Nothing to pass: the title
+row measures its own width.
+
 ## Props and slots
 
 <AccordionGroup>
@@ -153,4 +173,5 @@ tabs. See [Forms](/patterns/forms).
 
 The IDs, state and badges keep to one row. When it runs out of room, the
 first ID chip shortens; its full value shows on hover, and its button still
-copies all of it.
+copies all of it. Beside tabs, the state, the other badges and the bookmark
+always show whole: the IDs give way first, then the tabs scroll.
