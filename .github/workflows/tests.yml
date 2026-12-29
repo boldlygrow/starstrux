@@ -1,8 +1,7 @@
-# Render tests (tests/): compile every Blade view, render the components, and
-# run a real Filament table through the overridden table view at the Filament
-# version composer.json pins. No lock file is committed, so each run resolves
-# the newest versions composer.json allows, which is what an app gets on its
-# next update.
+# Starstrux's tests, on Boldly Grow's self-hosted runners (every one carries the
+# `self-hosted` and `linux` labels). No lock file is committed, so each run
+# resolves the newest versions composer.json allows, which is what an app gets
+# on its next update.
 name: Tests
 
 on:
@@ -15,8 +14,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Render tests (tests/): compile every Blade view, render the components, and
+  # run a real Filament table through the overridden table view.
   pest:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -33,3 +34,31 @@ jobs:
           restore-keys: composer-
       - run: composer update --prefer-dist --no-interaction --no-progress
       - run: composer test -- --ci
+
+  # Browser tests (tests/Browser): each interactive component's pointer and
+  # keyboard path in Chromium, axe in light and dark mode, and no CSP refusals.
+  browser:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.json') }}
+          restore-keys: composer-
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # A port of the run's own, so two runs on one machine don't share a server
+      - run: STRUX_BROWSER_PORT=$((20000 + RANDOM % 20000)) npm run test:browser
