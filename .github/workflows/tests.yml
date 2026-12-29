@@ -17,12 +17,19 @@ jobs:
   # Render tests (tests/): compile every Blade view, render the components, and
   # run a real Filament table through the overridden table view.
   pest:
+    name: Pest (PHP ${{ matrix.php }})
     runs-on: [self-hosted, linux]
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest PHP composer.json allows, and the newest: the select once
+        # relied on a DOM property PHP 8.4 lacks, and only 8.4 showed it.
+        php: ['8.4', '8.5']
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php }}
           tools: composer:v2
           coverage: none
       - id: composer-cache
@@ -30,8 +37,8 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ hashFiles('composer.json') }}
-          restore-keys: composer-
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.json') }}
+          restore-keys: composer-${{ matrix.php }}-
       - run: composer update --prefer-dist --no-interaction --no-progress
       - run: composer test -- --ci
 
