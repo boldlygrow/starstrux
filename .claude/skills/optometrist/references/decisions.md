@@ -122,6 +122,25 @@ menu with its own `<x-list-tabs>` and `<x-export-menu>`.
 
 ## Choices
 
+### 2026-12-30 · every product · every form · where a form's buttons go
+- Asked: a product's agreement editor kept Cancel and Save at the form's
+  end. The maintainer said: "Form buttons should stay in top right on the
+  page, or be in modal footer right aligned."
+- Chose: a form's buttons go top right in the page header
+  (`<x-strux::page-header form="…">`), or in a dialog's
+  `<x-strux::modal.footer>`, right-aligned; never at the form's end.
+- Then, shown three placements rendered for small forms inside a card (in
+  place, in the card header, or a modal), chose the modal: the card's
+  header gets a button that opens the form in a `<x-strux::modal>`, Cancel
+  and the submit in its footer.
+- And, shown three placements for signed-out pages (sign-in, a second
+  factor), chose to keep them as they are: one centred card, its submit
+  full width under its fields, marked `data-strux-standalone`.
+- Applies to: every form, in every product
+- Status: promoted → design-language Opinions ("A form's Cancel and Save
+  sit in the page header"), `docs/patterns/forms.mdx`, and the design
+  lint's `form-buttons-at-end` (2026-12-30)
+
 ### 2026-12-29 · a product · an invoice and a month end · Approve's fill
 - Asked: under "filled buttons only submit", a product's Approve buttons,
   the actions that approve an invoice and a month end, had gone to

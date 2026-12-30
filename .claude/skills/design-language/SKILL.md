@@ -382,7 +382,14 @@ disagree.
 - **A form's Cancel and Save sit in the page header**, at the title row's
   right (`<x-strux::page-header form="…">`): Save filled and rightmost,
   Cancel muted outline, not joined. None at the form's end: the header stays
-  on screen while the form scrolls.
+  on screen while the form scrolls. A dialog's form keeps its buttons in
+  `<x-strux::modal.footer>`, right-aligned. Those are the two places a
+  form's buttons go; the lint's `form-buttons-at-end` flags any other.
+  A small form inside a card (Add Task, Log Time, Record Payment) opens in a
+  modal from a button in the card's header, so at rest the card shows only
+  its content. A standalone page, one centred card that is the page's only
+  job (sign-in, a second factor, a device approval), keeps its submit full
+  width under its fields; mark its card `data-strux-standalone`.
 - **Fields go side by side when the form has room, not the window.**
   `<x-strux::form-grid :cols="3">` follows the form's own width: two
   across from 32rem of form, three from 48rem, so no field is narrower
