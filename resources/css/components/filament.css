@@ -146,10 +146,16 @@
 .fi-ta-header-toolbar > * {
     min-height: 2rem;
     column-gap: 0.5rem;
+    /* Lets a group narrow below its content's width, so the toolbar fits a phone */
+    min-width: 0;
 }
-/* The toolbar's search is 20rem; column searches fill their cell (below). */
+/* The toolbar's search is 20rem, and gives way on a narrow screen rather than
+   widening the page: at 390px a fixed 20rem with the filter and column buttons
+   came to 400px. Column searches fill their cell (below). */
 .fi-ta-header-toolbar .fi-ta-search-field {
+    flex: 0 1 20rem;
     width: 20rem;
+    min-width: 0;
     max-width: 100%;
 }
 

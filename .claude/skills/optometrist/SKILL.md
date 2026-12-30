@@ -260,7 +260,9 @@ tables, and tables with no edge.
    `CAPTURE_*` variables; `RENDER_MODES`, `RENDER_FULL` and `RENDER_PER_SHEET`
    change what it takes) and tiles the shots into numbered sheets of nine with
    `scripts/grid-sheet.py`, so page 17 is page 17 on every sheet. It exits 1 if
-   a page failed to capture. One browser at a time: a few seconds a page.
+   a page failed to capture. One browser at a time: a few seconds a page. For
+   the phone, run it again with `RENDER_WIDTH=390 RENDER_HEIGHT=844` into a
+   folder of its own: pages show on phones, so check them there too.
 3. **Scan it**: run design-review's surface scan over the same page list (see
    that skill, "The surface scan"). It checks what the eye can miss on a sheet
    of nine: edges, the flush body, the 16px start, the 60px and 104px lines.
