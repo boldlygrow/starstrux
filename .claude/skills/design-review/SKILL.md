@@ -49,6 +49,11 @@ It flags:
 - a filled button that submits nothing (`filled-button`): not
   `type="submit"`, not in a `<form>`, a modal or an inline confirmation
   (an element marked `data-strux-confirm`, below);
+- a form's submit at the form's end (`form-buttons-at-end`): a form with a
+  field whose submit is inside it, not in the page header
+  (`page-header form="…"`) or a `<x-strux::modal.footer>`. A GET filter
+  form, a form with no field, and a standalone page's card (marked
+  `data-strux-standalone`: sign-in, a second factor) pass;
 - a badge inside a card title (`card-title-badge`), and a card
   description of two sentences (`card-description`);
 - margins on components, `@foreach` over literal arrays, and hard-coded

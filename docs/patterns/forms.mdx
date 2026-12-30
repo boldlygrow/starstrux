@@ -20,7 +20,17 @@ Every create or edit form is one of two kinds, and the page picks one:
 
 Either way, the form's **Cancel** and **Save** sit in the page header, at the
 title row's right, not at the form's end. The header stays on screen while
-the form scrolls, so Save is always one click away.
+the form scrolls, so Save is always one click away. A form in a dialog keeps
+its buttons in `<x-strux::modal.footer>`, right-aligned. Those are the only two
+places a form's buttons go, and the design lint flags any other
+(`form-buttons-at-end`).
+
+A small form inside a card, such as Add Task or Record Payment, opens in a
+modal from a button in the card's header: the card shows its content at rest,
+and the modal's footer holds Cancel and the submit. A standalone page, one
+centred card that is the page's only job (sign-in, a second factor, approving
+a device), keeps its submit full width under its fields. Mark its card
+`data-strux-standalone`, so the lint knows.
 
 ## A wizard form
 

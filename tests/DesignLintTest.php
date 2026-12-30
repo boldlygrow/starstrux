@@ -27,3 +27,16 @@ it('passes a filled button that confirms an inline confirmation or submits a for
     expect($expected)->toHaveCount(3)
         ->and(designLintLines('filled-buttons.blade.php', 'filled-button'))->toBe($expected);
 });
+
+it('flags a form whose submit button sits at its end, and passes one whose buttons are in the page header or a modal footer', function () {
+    $lines = file(__DIR__ . '/fixtures/design-lint/form-buttons.blade.php');
+    $expected = [];
+    foreach ($lines as $i => $line) {
+        if (str_contains($line, 'flagged:')) {
+            $expected[] = $i + 2;
+        }
+    }
+
+    expect($expected)->toHaveCount(3)
+        ->and(designLintLines('form-buttons.blade.php', 'form-buttons-at-end'))->toBe($expected);
+});

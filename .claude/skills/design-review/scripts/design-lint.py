@@ -176,6 +176,7 @@ def lint_file(path, force_library, rules):
     findings += header_icon_findings(text)
     if not library:
         findings += filled_button_findings(text)
+        findings += form_buttons_findings(text)
         findings += card_title_badge_findings(text)
         findings += card_description_findings(text)
     return findings
@@ -223,17 +224,19 @@ MODAL_OPEN = re.compile(r'<x-strux::modal(?=[\s>])')
 OPEN_TAG = re.compile(r'<([a-zA-Z][\w:.-]*)(?=[\s/>])')
 # The marker on an inline confirmation's container: the question asked in place, not in a dialog
 CONFIRM_ATTR = re.compile(r'\sdata-strux-confirm(?=[\s=/>])')
+# The marker on a standalone page's card: a signed-out or single-purpose page that is one centred card (sign-in,
+# a second factor, a device approval), whose submit runs full width under its fields
+STANDALONE_ATTR = re.compile(r'\sdata-strux-standalone(?=[\s=/>])')
 
 
-def confirmation_spans(text):
-    """Where each inline confirmation's content runs: from the end of the
-    opening tag of an element marked data-strux-confirm (a <x-strux::card-alert>
-    or a plain <div>) to its own closing tag, counting nested tags of the same
-    name. A self-closing tag holds nothing."""
+def marked_spans(text, marker):
+    """Where the content of each element carrying `marker` (an attribute
+    regex) runs: from the start of its opening tag to its own closing tag,
+    counting nested tags of the same name. A self-closing tag holds nothing."""
     spans = []
     for m in OPEN_TAG.finditer(text):
         end = tag_end(text, m.start())
-        if not CONFIRM_ATTR.search(text[m.start():end + 1]) or text[end - 1] == '/':
+        if not marker.search(text[m.start():end + 1]) or text[end - 1] == '/':
             continue
         same = re.compile(r'<(/?)' + re.escape(m.group(1)) + r'(?=[\s/>])')
         depth, close = 1, len(text)
@@ -245,8 +248,14 @@ def confirmation_spans(text):
                     break
             elif text[tag_end(text, t.start()) - 1] != '/':
                 depth += 1
-        spans.append((end, close))
+        spans.append((m.start(), close))
     return spans
+
+
+def confirmation_spans(text):
+    """Where each inline confirmation's content runs: an element marked
+    data-strux-confirm (a <x-strux::card-alert> or a plain <div>)."""
+    return marked_spans(text, CONFIRM_ATTR)
 
 
 def filled_button_findings(text):
@@ -280,6 +289,49 @@ def filled_button_findings(text):
                       'A filled button that submits nothing. Filled buttons only submit a form (type="submit") or confirm '
                       'a dialog or an inline confirmation (data-strux-confirm on its container); a page\'s main action, '
                       'a call to action and everything else is secondary-outline.'))
+    return found
+
+
+FORM_SPAN = re.compile(r'<form(?=[\s>])(.*?)</form>', re.S)
+GET_METHOD = re.compile(r'''\smethod\s*=\s*["']get["']''', re.I)
+# A field someone fills in: a native control other than a hidden input, or a Starstrux field component
+FIELD = re.compile(r'''<(?:select|textarea)(?=[\s/>])|<input(?![^>]*\stype\s*=\s*["']hidden["'])(?=[\s/>])'''
+                   r'|<x-strux::(?:input|input-number|textarea|select|select-search|select-tags|checkbox|radio|switch'
+                   r'|choice-list|file-input|range-slider|field)(?=[\s/>])')
+SUBMIT_BUTTON = re.compile(r'''<(?:x-strux::button|button)(?=[\s/>])[^>]*?\stype\s*=\s*["']submit["']'''
+                           r'|<x-strux::input-submit(?=[\s/>])', re.S)
+MODAL_FOOTER = re.compile(r'<x-strux::modal\.footer\b(.*?)</x-strux::modal\.footer>', re.S)
+
+
+def form_buttons_findings(text):
+    """A form someone fills in (it has a field) whose submit button is inside
+    it, at its end, rather than where a form's buttons go: top right in the
+    page header (`<x-strux::page-header form="…">`, the buttons outside the
+    form, joined to it by `form`), or in a dialog's
+    `<x-strux::modal.footer>`, right-aligned. A GET form (a filter or a
+    search: Show Month, Search), a form with no field (an Approve, an
+    inline confirmation), and a form on a standalone page (inside, or on, an
+    element marked data-strux-standalone: a sign-in page that is one
+    centred card, its submit full width under its fields) pass."""
+    found = []
+    standalone = marked_spans(text, STANDALONE_ATTR)
+    for m in FORM_SPAN.finditer(text):
+        body = m.group(1)
+        opening = text[m.start():tag_end(text, m.start()) + 1]
+        if GET_METHOD.search(opening) or not FIELD.search(body):
+            continue
+        if STANDALONE_ATTR.search(opening) or any(start <= m.start() < end for start, end in standalone):
+            continue
+        footers = [(f.start(), f.end()) for f in MODAL_FOOTER.finditer(body)]
+        for b in SUBMIT_BUTTON.finditer(body):
+            if any(start <= b.start() < end for start, end in footers):
+                continue
+            found.append((text.count('\n', 0, m.start(1) + b.start()) + 1, 'warn', 'form-buttons-at-end',
+                          b.group(0).split('\n')[0][:60],
+                          'A form\'s submit button at the form\'s end. A form\'s buttons go top right in the page header '
+                          '(<x-strux::page-header form="…">, Cancel and Save outside the form, joined by `form`) or, in a '
+                          'dialog, in <x-strux::modal.footer>, right-aligned; a form inside a card opens in a modal from a button in '
+                          'the card\'s header. A GET filter form, and a standalone page marked data-strux-standalone, pass.'))
     return found
 
 
