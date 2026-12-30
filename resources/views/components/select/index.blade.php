@@ -178,7 +178,11 @@
             'badge' => $el->getAttribute('data-badge'),
             'description' => $el->getAttribute('data-description'),
         ];
-        foreach ($document->querySelector('select')?->children ?? [] as $child) {
+        // childNodes, not children: PHP 8.4's Dom\Element has no `children`, and the list came out empty there
+        foreach ($document->querySelector('select')?->childNodes ?? [] as $child) {
+            if (! $child instanceof \Dom\Element) {
+                continue;
+            }
             if ($child->localName === 'optgroup') {
                 $group = ['group' => (string) $child->getAttribute('label'), 'options' => []];
                 foreach ($child->querySelectorAll('option') as $el) {
