@@ -1,8 +1,8 @@
-# Render tests (tests/): compile every Blade view, render the components, and
-# run a real Filament table through the overridden table view at the Filament
-# version composer.json pins. No lock file is committed, so each run resolves
-# the newest versions composer.json allows, which is what an app gets on its
-# next update.
+# Starstrux's tests, on GitHub-hosted runners: the repository is public, so
+# they cost nothing, and the organization's self-hosted runners, which take
+# its private repositories' jobs, refuse public ones. No lock file is
+# committed, so each run resolves the newest versions composer.json allows,
+# which is what an app gets on its next update.
 name: Tests
 
 on:
@@ -15,7 +15,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Render tests (tests/): compile every Blade view, render the components, and
+  # run a real Filament table through the overridden table view.
   pest:
+    name: Pest (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest PHP composer.json allows, and the newest: the select once
+        # relied on a DOM property PHP 8.4 lacks, and only 8.4 showed it.
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.json') }}
+          restore-keys: composer-${{ matrix.php }}-
+      - run: composer update --prefer-dist --no-interaction --no-progress
+      - run: composer test -- --ci
+
+  # Browser tests (tests/Browser): each interactive component's pointer and
+  # keyboard path in Chromium, axe in light and dark mode, and no CSP refusals.
+  browser:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -32,4 +62,10 @@ jobs:
           key: composer-${{ hashFiles('composer.json') }}
           restore-keys: composer-
       - run: composer update --prefer-dist --no-interaction --no-progress
-      - run: composer test -- --ci
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser

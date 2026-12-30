@@ -4,7 +4,7 @@ Starstrux is Boldly Grow's UI library. Its design is in [`docs/internal/design-s
 
 ## Code Contributions
 
-Work on a branch and open a pull request on GitHub. CI (`.github/workflows/tests.yml`) runs `composer test` on every pull request; fix anything it reports before asking for review. Check a visual change in both modes, with axe, before it merges (the design-review skill has the protocol).
+Work on a branch and open a pull request on GitHub. CI (`.github/workflows/tests.yml`) runs `composer test` on PHP 8.4 and 8.5, and `npm run test:browser`, on every pull request; fix anything it reports before asking for review. Check a visual change in both modes, with axe, before it merges (the design-review skill has the protocol).
 
 ## Browser Tests
 
