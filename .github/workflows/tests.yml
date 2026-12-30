@@ -1,7 +1,8 @@
-# Starstrux's tests, on Boldly Grow's self-hosted runners (every one carries the
-# `self-hosted` and `linux` labels). No lock file is committed, so each run
-# resolves the newest versions composer.json allows, which is what an app gets
-# on its next update.
+# Starstrux's tests, on GitHub-hosted runners: the repository is public, so
+# they cost nothing, and the organization's self-hosted runners, which take
+# its private repositories' jobs, refuse public ones. No lock file is
+# committed, so each run resolves the newest versions composer.json allows,
+# which is what an app gets on its next update.
 name: Tests
 
 on:
@@ -18,7 +19,7 @@ jobs:
   # run a real Filament table through the overridden table view.
   pest:
     name: Pest (PHP ${{ matrix.php }})
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
@@ -45,7 +46,7 @@ jobs:
   # Browser tests (tests/Browser): each interactive component's pointer and
   # keyboard path in Chromium, axe in light and dark mode, and no CSP refusals.
   browser:
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -67,5 +68,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # A port of the run's own, so two runs on one machine don't share a server
-      - run: STRUX_BROWSER_PORT=$((20000 + RANDOM % 20000)) npm run test:browser
+      - run: npm run test:browser
