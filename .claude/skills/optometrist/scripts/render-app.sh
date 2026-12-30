@@ -24,6 +24,8 @@
 #   RENDER_MODES      the modes to capture, default "light dark"
 #   RENDER_FULL       1 to capture whole pages, not the first screen
 #   RENDER_PER_SHEET  shots per sheet, default 9
+#   RENDER_WIDTH      the window's width in px, default capture.mjs's 1440 (390 for a phone)
+#   RENDER_HEIGHT     the window's height in px, default capture.mjs's 900 (844 for a phone)
 #
 # It writes <out>/<mode>/<name>.png, <out>/<mode>/<name>.json (capture's line, or its error) and the
 # sheets, <out>/<mode>.png or <out>/<mode>-1.png, -2.png…; prints what failed; and exits 1 if any page
@@ -63,6 +65,8 @@ for mode in $modes; do
         args=(--path "$path" --out "$shot")
         [ "$mode" = dark ] && args+=(--dark)
         [ "${RENDER_FULL:-}" = 1 ] && args+=(--full)
+        [ -n "${RENDER_WIDTH:-}" ] && args+=(--width "$RENDER_WIDTH")
+        [ -n "${RENDER_HEIGHT:-}" ] && args+=(--height "$RENDER_HEIGHT")
         # "--as=-" for a "-" person: capture.mjs signs nobody in (the = keeps the dash from reading as a flag)
         [ -n "$person" ] && args+=("--as=$person")
         node "$here/capture.mjs" "${args[@]}" > "$out/$mode/$name.json" 2>&1
