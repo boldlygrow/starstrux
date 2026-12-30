@@ -4,6 +4,21 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-30
+
+### Added
+
+- **The design lint checks where a form's buttons are**
+  - `form-buttons-at-end` flags a form someone fills in whose submit is inside it, at its end. A form's buttons go top right in the page header (`<x-strux::page-header form="…">`, Cancel and Save outside the form, joined to it by `form`) or, in a dialog, right-aligned in `<x-strux::modal.footer>`. A GET filter form (Show Month, Search) and a form with no field (an Approve, an inline confirmation) pass.
+  - **How:** run `design-lint.py` over your views; move each flagged form's buttons as the next two entries say.
+- **`data-strux-standalone` marks a standalone page**
+  - A signed-out or single-purpose page that is one centred card, such as sign-in, a second factor or a device approval, keeps its submit full width under its fields. Put the attribute on its card, or on the form, and the lint passes it.
+
+### Changed
+
+- **A small form inside a card opens in a modal**
+  - Add Task, Log Time, Record Payment and the like: the card's header gets a button that opens the form in a `<x-strux::modal>`, with Cancel and the submit right-aligned in its footer, so at rest the card shows only its content. A card whose form is the page's only job puts its buttons in the page header instead. The design-language rules, the Forms page and the design-review skill say so.
+
 ## [0.8.1] - 2026-12-30
 
 ### Added
@@ -696,7 +711,8 @@ The first release of Starstrux. Components use the `x-strux::` namespace, such a
   - Rows added to a `form-repeater` were invisible, because Preline's copy of the template row kept its `hidden` class. They show now.
   - `dropdown`, `subnav.dropdown` and `mega-menu` no longer need the app to define `App\View\Support\ActiveLabel`.
 
-[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.8.1...main
+[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.8.2...main
+[0.8.2]: https://github.com/boldlygrow/starstrux/compare/0.8.1...0.8.2
 [0.8.1]: https://github.com/boldlygrow/starstrux/compare/0.8.0...0.8.1
 [0.8.0]: https://github.com/boldlygrow/starstrux/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/boldlygrow/starstrux/compare/0.6.2...0.7.0
