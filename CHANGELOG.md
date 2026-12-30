@@ -4,6 +4,20 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-30
+
+### Added
+
+- **The whole-app render can capture phones**
+  - The optometrist's `render-app.sh` takes `RENDER_WIDTH` and `RENDER_HEIGHT`: `RENDER_WIDTH=390 RENDER_HEIGHT=844` captures every page in the list at phone width. Pages show on phones since 0.8.0, so the skill now renders them there too.
+
+### Fixed
+
+- **A select built from `<option>` tags lists them on PHP 8.4**
+  - On PHP 8.4, a `<x-strux::select>` given its options as `<option>` and `<optgroup>` tags in its slot showed an empty list: nothing to choose, though the form still submitted the native select's value. It relied on a DOM property PHP 8.5 added. A select given `:options`, or a `native` one, was never affected.
+- **A Filament list's toolbar fits a phone**
+  - Its search box was a fixed 20rem, so with the filter and column buttons the toolbar came to about 400px and the whole page scrolled sideways on a 390px phone. The search now narrows to fit, and keeps its 20rem where there's room.
+
 ## [0.8.0] - 2026-12-30
 
 ### Breaking
@@ -682,7 +696,8 @@ The first release of Starstrux. Components use the `x-strux::` namespace, such a
   - Rows added to a `form-repeater` were invisible, because Preline's copy of the template row kept its `hidden` class. They show now.
   - `dropdown`, `subnav.dropdown` and `mega-menu` no longer need the app to define `App\View\Support\ActiveLabel`.
 
-[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.8.0...main
+[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.8.1...main
+[0.8.1]: https://github.com/boldlygrow/starstrux/compare/0.8.0...0.8.1
 [0.8.0]: https://github.com/boldlygrow/starstrux/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/boldlygrow/starstrux/compare/0.6.2...0.7.0
 [0.6.2]: https://github.com/boldlygrow/starstrux/compare/0.6.1...0.6.2
