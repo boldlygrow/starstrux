@@ -162,6 +162,17 @@ test.describe('an iPhone', () => {
         await expect(page.getByRole('link', { name: 'Workspaces' })).toBeHidden();
     });
 
+    test('a rail in an app\'s own drawer has no nav panel button, which would open a second drawer', async ({ page }) => {
+        await openFixture(page, 'shell-own-drawer');
+        await menu(page).tap();
+        await expect(page.locator('#own-drawer').getByRole('link', { name: 'Directory' })).toBeVisible();
+        await expect(toggle(page)).toHaveCount(0);
+
+        // The shell's own rail keeps it, from `md`
+        await page.setViewportSize({ width: 756, height: 900 });
+        await expect(toggle(page)).toHaveCount(1);
+    });
+
     test('keeps a form\'s Save in view, and its fields at 16px so Safari doesn\'t zoom in', async ({ page }) => {
         await openFixture(page, 'shell-form');
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

@@ -46,8 +46,9 @@
     @endisset
 
     {{-- Shows and hides the section's nav panel, on a page that has one (the layout says so). In the drawer on a phone it
-         closes the drawer, on every page. --}}
-    <div class="hidden shrink-0 justify-center pt-3 in-data-shell-has-nav:flex max-md:in-data-shell-nav:flex">
+         closes the drawer, on every page. A rail an app draws somewhere else, in a drawer of its own, has none: the
+         button works the layout's drawer, not that one. --}}
+    <div class="hidden shrink-0 justify-center pt-3 in-[[data-shell-has-nav]_[data-shell-nav]]:flex max-md:in-data-shell-nav:flex">
         <x-strux::layouts.app.nav-toggle />
     </div>
 
