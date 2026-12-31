@@ -4,6 +4,13 @@ All notable changes to `boldlygrow/starstrux`, Boldly Grow's UI library for Blad
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-30
+
+### Fixed
+
+- **An app's own phone drawer no longer shows the Navigation Panel button**
+  - In an app that fills `topbar` with a drawer of its own and repeats its `<x-strux::app-sidebar.rail>` in it, the rail's nav panel button showed there since 0.8.0. Tapping it opened the layout's drawer over the app's. The button now shows only on the rail in `layouts.app` itself.
+
 ## [0.8.2] - 2026-12-30
 
 ### Added
@@ -711,7 +718,8 @@ The first release of Starstrux. Components use the `x-strux::` namespace, such a
   - Rows added to a `form-repeater` were invisible, because Preline's copy of the template row kept its `hidden` class. They show now.
   - `dropdown`, `subnav.dropdown` and `mega-menu` no longer need the app to define `App\View\Support\ActiveLabel`.
 
-[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.8.2...main
+[Unreleased]: https://github.com/boldlygrow/starstrux/compare/0.8.3...main
+[0.8.3]: https://github.com/boldlygrow/starstrux/compare/0.8.2...0.8.3
 [0.8.2]: https://github.com/boldlygrow/starstrux/compare/0.8.1...0.8.2
 [0.8.1]: https://github.com/boldlygrow/starstrux/compare/0.8.0...0.8.1
 [0.8.0]: https://github.com/boldlygrow/starstrux/compare/0.7.0...0.8.0
