@@ -29,6 +29,10 @@ describe('layouts.app', function () {
             ->not->toContain('too narrow to display this page');
     });
 
+    it('is as tall as the window that shows, not the part behind Safari\'s toolbar, which cut off a page\'s last button', function () {
+        expect(appLayout())->toMatch('/<body class="[^"]*\bmin-h-dvh\b[^"]*\bmd:h-dvh\b[^"]*"/')->not->toMatch('/<body class="[^"]*\bh-screen\b/');
+    });
+
     it('shows the fallback below md instead when responsive is off', function () {
         expect(appLayout(':responsive="false"'))->toContain('hidden md:flex md:flex-1 md:overflow-hidden')
             ->toContain('too narrow to display this page')
