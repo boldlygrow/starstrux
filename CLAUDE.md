@@ -69,6 +69,7 @@ its docs. Use them:
 | Take one change to a pull request | `pr` |
 | Land a big effort as a sequence of pull requests | `pr-stack` |
 | Release notes and the next version | `changelog` |
+| Release Starstrux, move the products to it, and confirm their deploys | `release` |
 
 Every design question put to the person (an A/B/C/D choice) comes with the
 options rendered side by side, never as text alone.

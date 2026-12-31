@@ -414,6 +414,7 @@ Carry ui-blade's guidance over, rename `prv` to `strux`, and drop Provisionr exa
 | `ui-copy` | Microcopy; rewrite the Provisionr voice notes for Boldly Grow |
 | `shadcnblocks-port` | Porting blocks |
 | `changelog`, `commit-message` | Release notes and commit style |
+| `release` | Releasing Starstrux, upgrading the products, confirming their deploys |
 
 `CLAUDE.md` points to this spec and the skills, the way ui-blade's does.
 
