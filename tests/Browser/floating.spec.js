@@ -46,7 +46,9 @@ test.describe('floating placement', () => {
         await page.locator('#edge-tip').hover();
         await expect(bubbleOf(page, 'edge-tip')).toBeVisible();
         const [right, rightTrigger] = [await bubbleOf(page, 'edge-tip').boundingBox(), await page.locator('#edge-tip').boundingBox()];
-        expect(Math.abs(right.x + right.width - (rightTrigger.x - 6))).toBeLessThanOrEqual(0.5);
+        // Its width follows its text, which isn't a whole number of pixels, and the script places it by its width
+        // rounded (offsetWidth), so its far edge is within a pixel, not half of one
+        expect(Math.abs(right.x + right.width - (rightTrigger.x - 6))).toBeLessThanOrEqual(1);
         await expectInside(page, right);
 
         expectNoErrors(errors);
